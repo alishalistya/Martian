@@ -6,19 +6,25 @@
 //
 
 import SwiftUI
+import RealityKit
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
-    }
-}
+    @StateObject private var viewModel = ARSceneViewModel()
 
-#Preview {
-    ContentView()
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ARViewContainer(viewModel: viewModel)
+                .edgesIgnoringSafeArea(.all)
+
+            if !viewModel.isRobotSpawned {
+                Button("Spawn Robot") {
+                    viewModel.spawnRobot()
+                }
+                .padding()
+                .background(.white)
+                .clipShape(Capsule())
+                .padding(.bottom, 40)
+            }
+        }
+    }
 }
