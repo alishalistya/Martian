@@ -1,0 +1,87 @@
+//
+//  ColorSensorViewModel.swift
+//  Martian
+//
+//  Created by Filbert Naldo Wijaya on 07/08/26.
+//
+
+import ARKit
+import Combine
+import RealityKit
+
+final class ColorSensorViewModel: ObservableObject {
+    @Published var liveRGB = RGBReading()
+    @Published var lockedRGB = RGBReading()
+    @Published var state: SensorState = .aiming
+    @Published var explainStep = 0
+
+    let sensorDistance: Float = 0.08 // 8 cm
+
+    private var lockedTransform: simd_float4x4?
+    private var lightPath: LightPathEntities?
+
+    private let reticleService = SurfaceReticleService()
+    private let placementService = SensorPlacementService()
+
+    private weak var arView: ARView?
+
+    func attach(arView: ARView) {
+        self.arView = arView
+        reticleService.start(in: arView)
+    }
+
+    func onFrameUpdate(_ pixelBuffer: CVPixelBuffer) {
+        guard state == .aiming else { return }
+        let reading = ColorSamplingService.sampleCenterRGB(pixelBuffer)
+        DispatchQueue.main.async { self.liveRGB = reading }
+    }
+
+    func lockSurface() {
+        guard let arView = arView, let transform = reticleService.currentTransform else {
+            print("Surface not detected")
+            return
+        }
+        lockedTransform = transform
+        lockedRGB = liveRGB
+        state = .surfaceLocked
+        reticleService.pause()
+        placementService.place(color: lockedRGB, sensorDistance: sensorDistance, at: transform, in: arView)
+    }
+
+    func reset() {
+        if let arView = arView {
+            placementService.remove(from: arView)
+        }
+        lockedTransform = nil
+        lightPath = nil
+        explainStep = 0
+        state = .aiming
+        reticleService.resume()
+    }
+
+    func enterExplain() {
+        guard state == .surfaceLocked else { return }
+        lightPath = placementService.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+        explainStep = 0
+        updateStepVisibility()
+        state = .explaining
+    }
+
+    func nextStep() {
+        guard state == .explaining else { return }
+        explainStep = min(explainStep + 1, 4)
+        updateStepVisibility()
+    }
+
+    func prevStep() {
+        guard state == .explaining else { return }
+        explainStep = max(explainStep - 1, 0)
+        updateStepVisibility()
+    }
+
+    private func updateStepVisibility() {
+        lightPath?.incidentRay.isEnabled = explainStep >= 1
+        lightPath?.readingSpot.isEnabled = explainStep >= 2
+        lightPath?.reflectedRay.isEnabled = explainStep >= 3
+    }
+}

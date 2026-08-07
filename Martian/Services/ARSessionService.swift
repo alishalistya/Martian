@@ -9,9 +9,10 @@ import ARKit
 import RealityKit
 
 final class ARSessionService {
-    func start(on arView: ARView) {
+    func start(on arView: ARView,
+               planeDetection: ARWorldTrackingConfiguration.PlaneDetection = [.horizontal]) {
         let config = ARWorldTrackingConfiguration()
-        config.planeDetection = [.horizontal]
+        config.planeDetection = planeDetection
         arView.session.run(config)
     }
 }
