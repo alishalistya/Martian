@@ -15,7 +15,7 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var state: SensorState = .aiming
     @Published var explainStep = 0
 
-    let sensorDistance: Float = 0.08 // 8 cm
+    let sensorDistance: Float = 0.01 // 8 cm
 
     private var lockedTransform: simd_float4x4?
     private var lightPath: LightPathEntities?

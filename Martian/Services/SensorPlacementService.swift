@@ -23,7 +23,7 @@ final class SensorPlacementService {
     }
 
     private func placeLockedRing(at transform: simd_float4x4, in arView: ARView) {
-        let ring = ModelEntity(mesh: .generatePlane(width: 0.05, depth: 0.05),
+        let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
                                 materials: [RingMaterialFactory.makeRingMaterial(color: .green)])
 
         // naikin dikit biar gk ketutup surface

@@ -19,7 +19,7 @@ final class SurfaceReticleService {
     func start(in arView: ARView) {
         self.arView = arView
         let anchor = AnchorEntity(world: .zero)
-        let ring = ModelEntity(mesh: .generatePlane(width: 0.05, depth: 0.05),
+        let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
                                 materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
         ring.isEnabled = false
         anchor.addChild(ring)

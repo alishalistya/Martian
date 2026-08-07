@@ -30,33 +30,6 @@ struct HowItWorksView: View {
         ZStack {
             ColorSensorARViewContainer(viewModel: viewModel)
                 .ignoresSafeArea()
-                .scaleEffect(zoom)
-                .ignoresSafeArea()
-                .clipped()
-                .gesture(
-                    MagnifyGesture()
-                        .onChanged { value in
-                            zoom = min(max(baseZoom * value.magnification, 1.0), 4.0)
-                        }
-                        .onEnded { _ in baseZoom = zoom }
-                )
-
-            VStack {
-                HStack {
-                    Spacer()
-                    if zoom > 1.01 {
-                        Button("\(zoom, specifier: "%.1f")× ✕") {
-                            zoom = 1.0; baseZoom = 1.0
-                        }
-                        .font(.caption.bold())
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(.black.opacity(0.6), in: Capsule())
-                        .foregroundStyle(.white)
-                    }
-                }
-                Spacer()
-            }
-            .padding()
 
             VStack {
                 Spacer()
