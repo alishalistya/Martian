@@ -179,46 +179,6 @@ struct MarsCrashView: View {
         }
     }
 
-    // MARK: - Debris
-
-    @ViewBuilder
-    private func debrisPiece(
-        _ name: String,
-        size: CGFloat,
-        rotation: Double,
-        x: CGFloat,
-        y: CGFloat
-    ) -> some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(
-                width: size,
-                height: size
-            )
-            .rotationEffect(
-                .degrees(
-                    debrisDropped
-                        ? rotation
-                        : rotation - 30
-                )
-            )
-            .position(
-                x: x,
-                y: debrisDropped
-                    ? y
-                    : y - 60
-            )
-            .opacity(
-                debrisDropped
-                    ? 1
-                    : 0
-            )
-            .animation(
-                .easeOut(duration: 0.7),
-                value: debrisDropped
-            )
-    }
 }
 
 #Preview {
