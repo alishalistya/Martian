@@ -9,21 +9,11 @@ import SwiftUI
 
 struct HowItWorksView: View {
     @StateObject private var viewModel = ColorSensorViewModel()
-    @State private var zoom: CGFloat = 1.0
-    @State private var baseZoom: CGFloat = 1.0
-
+    private var isDisabledLeft: Bool { viewModel.explainStep == 1 }
+    private var isDisabledRight: Bool { viewModel.explainStep == ExplainStepLibrary.steps.count }
+    
     private var shown: RGBReading {
         viewModel.state == .aiming ? viewModel.liveRGB : viewModel.lockedRGB
-    }
-
-    private var stepText: String {
-        switch viewModel.explainStep {
-        case 1: return "1. Sensor memancarkan cahaya ke permukaan."
-        case 2: return "2. Cahaya kena satu titik."
-        case 3: return "3. Cahaya memantul kembali ke sensor."
-        case 4: return "4. Pantulannya berubah jadi angka kontinu."
-        default: return "Tap ▶ untuk lihat cara kerja sensor."
-        }
     }
 
     var body: some View {
@@ -31,20 +21,44 @@ struct HowItWorksView: View {
             ColorSensorARViewContainer(viewModel: viewModel)
                 .ignoresSafeArea()
 
+            if viewModel.state == .explaining {
+                HStack {
+                    Button { viewModel.prevStep() } label: {
+                        Image(systemName: "chevron.left.circle.fill")
+                            .font(.system(size: 48))
+                    }
+                    .disabled(isDisabledLeft)
+                    .foregroundStyle(isDisabledLeft ? .gray : .white)
+                    .padding(.leading, 20)
+                    
+                    Spacer()
+                    
+                    Button { viewModel.nextStep() } label: {
+                        Image(systemName: "chevron.right.circle.fill")
+                            .font(.system(size: 48))
+                    }
+                    .disabled(isDisabledRight)
+                    .foregroundStyle(isDisabledRight ? .gray : .white)
+                    .padding(.trailing, 20)
+                }
+            }
+            
             VStack {
                 Spacer()
-
-                if viewModel.state == .explaining {
-                    explainPanel
-                } else {
+                switch viewModel.state {
+                case .aiming:
                     aimingPanel
+                case .surfaceLocked:
+                    introBubble
+                case .explaining:
+                    explainPanel
                 }
             }
             .padding(.bottom, 50)
         }
     }
 
-    // Panel pas aiming / surfaceLocked
+    // Panel pas aiming
     private var aimingPanel: some View {
         VStack(spacing: 12) {
             HStack(spacing: 16) {
@@ -70,55 +84,59 @@ struct HowItWorksView: View {
             .padding(.horizontal, 20).padding(.vertical, 12)
             .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
 
-            if viewModel.state == .aiming {
-                actionButton("Lock Surface", .blue) { viewModel.lockSurface() }
-            } else {
-                HStack(spacing: 12) {
-                    actionButton("How it works ▶", .green) {
-                        viewModel.enterExplain()
-                    }
-                    actionButton("Reset", .orange) { viewModel.reset() }
+            actionButton("Lock Color", .blue) { viewModel.lockSurface() }
+        }
+    }
+    
+    private var introBubble: some View {
+        VStack(alignment: .leading, spacing: 14){
+            Text(
+                "This is how my color sensor actually works in real life!\nAmazing, right? How this tiny part can see all kinds of colors!"
+            )
+            .font(.headline.bold())
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            
+            HStack(spacing: 12) {
+                Spacer()
+                actionButton("Take a closer look", .blue) {
+                    viewModel.enterExplain()
                 }
+                actionButton("Reset", .orange) { viewModel.reset() }
             }
         }
+        .padding(20)
+        .background(
+            .black.opacity(0.75),
+            in: RoundedRectangle(cornerRadius: 16)
+        )
+        .padding(.horizontal, 20)
     }
 
     // Panel pas explaining
     private var explainPanel: some View {
-        VStack(spacing: 14) {
-            Text(stepText)
-                .font(.callout.bold()).foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 18).padding(.vertical, 12)
-                .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
-
-            // Angka muncul di step 4
-            if viewModel.explainStep >= 4 {
-                Text("→ (R:\(shown.r)  G:\(shown.g)  B:\(shown.b))")
-                    .font(.title3.monospaced().bold()).foregroundStyle(.white)
-                    .padding(.horizontal, 16).padding(.vertical, 10)
-                    .background(.blue.opacity(0.7), in: Capsule())
+        VStack(alignment: .leading, spacing: 14) {
+            Text(viewModel.currentExplainStep.title)
+                .font(.title3.bold())
+                .foregroundStyle(.white)
+            
+            Text(viewModel.currentExplainStep.description)
+                .font(.body)
+                .foregroundStyle(.white.opacity(0.9))
+                .fixedSize(horizontal: false, vertical: true)
+            
+            HStack(spacing: 12) {
+                Spacer()
+                actionButton("Reset", .orange) { viewModel.reset() }
             }
-
-            HStack(spacing: 24) {
-                Button { viewModel.prevStep() } label: {
-                    Image(systemName: "chevron.left.circle.fill")
-                        .font(.system(size: 48))
-                }.disabled(viewModel.explainStep == 0)
-
-                Text("\(viewModel.explainStep)/4")
-                    .font(.headline)
-                    .foregroundStyle(.white)
-
-                Button { viewModel.nextStep() } label: {
-                    Image(systemName: "chevron.right.circle.fill")
-                        .font(.system(size: 48))
-                }.disabled(viewModel.explainStep == 4)
-            }
-            .foregroundStyle(.white)
-
-            actionButton("Reset", .orange) { viewModel.reset() }
         }
+        .padding(20)
+        .background(
+            .black.opacity(0.75),
+            in: RoundedRectangle(cornerRadius: 16)
+        )
+        .padding(.horizontal, 20)
     }
 
     private func actionButton(_ title: String, _ color: Color, _ action: @escaping () -> Void) -> some View {

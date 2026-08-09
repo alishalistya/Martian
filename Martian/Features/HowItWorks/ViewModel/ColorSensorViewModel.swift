@@ -13,7 +13,7 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var liveRGB = RGBReading()
     @Published var lockedRGB = RGBReading()
     @Published var state: SensorState = .aiming
-    @Published var explainStep = 0
+    @Published var explainStep = 1
 
     let sensorDistance: Float = 0.04 // 4 cm
 
@@ -77,23 +77,27 @@ final class ColorSensorViewModel: ObservableObject {
     func enterExplain() {
         guard state == .surfaceLocked else { return }
         lightPath = placementService.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
-        explainStep = 0
+        explainStep = 1
         updateStepVisibility()
         state = .explaining
     }
 
     func nextStep() {
         guard state == .explaining else { return }
-        explainStep = min(explainStep + 1, 4)
+        explainStep = min(explainStep + 1, ExplainStepLibrary.steps.count)
         updateStepVisibility()
     }
 
     func prevStep() {
         guard state == .explaining else { return }
-        explainStep = max(explainStep - 1, 0)
+        explainStep = max(explainStep - 1, 1)
         updateStepVisibility()
     }
 
+    var currentExplainStep: ExplainStepContent {
+        ExplainStepLibrary.steps[explainStep - 1]
+    }
+    
     private func updateStepVisibility() {
         lightPath?.incidentRay.isEnabled = explainStep >= 1
         lightPath?.readingSpot.isEnabled = explainStep >= 2
