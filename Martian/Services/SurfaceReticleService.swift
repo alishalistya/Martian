@@ -9,11 +9,6 @@ import ARKit
 import Combine
 import RealityKit
 
-/// Reticle service yang dipakai bareng sama fitur yang butuh nge-track
-/// permukaan secara live (raycast tiap frame) dan nunjukin preview visual
-/// di titik itu. Bentuk reticle-nya di-inject dari luar lewat
-/// `start(in:reticle:)`, jadi tiap fitur bebas pake visual sendiri
-/// (footprint plane, ring, dll) tanpa duplikasi logic tracking-nya.
 final class SurfaceReticleService {
     private(set) var currentTransform: simd_float4x4?
 

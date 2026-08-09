@@ -15,7 +15,7 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var state: SensorState = .aiming
     @Published var explainStep = 0
 
-    let sensorDistance: Float = 0.01 // 8 cm
+    let sensorDistance: Float = 0.04 // 4 cm
 
     private var lockedTransform: simd_float4x4?
     private var lightPath: LightPathEntities?
@@ -48,7 +48,19 @@ final class ColorSensorViewModel: ObservableObject {
         lockedRGB = liveRGB
         state = .surfaceLocked
         reticleService.pause()
-        placementService.place(color: lockedRGB, sensorDistance: sensorDistance, at: transform, in: arView)
+        Task {
+            do {
+                try await placementService
+                    .place(
+                        color: lockedRGB,
+                        sensorDistance: sensorDistance,
+                        at: transform,
+                        in: arView
+                    )
+            } catch {
+                print(error)
+            }
+        }
     }
 
     func reset() {

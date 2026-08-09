@@ -12,11 +12,11 @@ final class SensorPlacementService {
     private var sensorAnchor: AnchorEntity?
     private var lockedRingEntity: ModelEntity?
 
-    func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, in arView: ARView) {
+    func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, in arView: ARView) async throws {
         placeLockedRing(at: transform, in: arView)
 
         let anchor = AnchorEntity(world: transform)
-        let body = SensorEntityFactory.make(color: color, sensorDistance: sensorDistance)
+        let body = try await SensorEntityFactory.make(color: color, sensorDistance: sensorDistance)
         anchor.addChild(body)
         arView.scene.addAnchor(anchor)
         sensorAnchor = anchor
