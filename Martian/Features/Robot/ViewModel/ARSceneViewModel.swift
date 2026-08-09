@@ -17,8 +17,9 @@ final class ARSceneViewModel: ObservableObject {
     private var floorTransform: simd_float4x4?
     private let spawnService = RobotSpawnService()
     private let model = RobotModel()
-    private let reticleService = ReticleTrackingService()
-    
+    private let reticleService = SurfaceReticleService(raycastTarget: .existingPlaneGeometry,
+                                                         raycastAlignment: .horizontal)
+
     weak var arView: ARView?
 
     func onFloorDetected(transform: simd_float4x4) {
@@ -29,7 +30,8 @@ final class ARSceneViewModel: ObservableObject {
 
     func attach(arView: ARView) {
         self.arView = arView
-        reticleService.start(in: arView, footprint: (model.width, model.depth))
+        let reticle = ReticleEntityFactory.make(width: model.width, depth: model.depth)
+        reticleService.start(in: arView, reticle: reticle)
     }
 
     func spawnRobot() {
@@ -41,7 +43,7 @@ final class ARSceneViewModel: ObservableObject {
                 try await spawnService
                     .spawn(model: model, at: transform, in: arView)
                 isRobotSpawned = true
-                reticleService.stop()
+                reticleService.pause()
             } catch {
                 print(error)
             }

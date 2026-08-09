@@ -20,14 +20,17 @@ final class ColorSensorViewModel: ObservableObject {
     private var lockedTransform: simd_float4x4?
     private var lightPath: LightPathEntities?
 
-    private let reticleService = SurfaceReticleService()
+    private let reticleService = SurfaceReticleService(raycastTarget: .estimatedPlane,
+                                                         raycastAlignment: .any)
     private let placementService = SensorPlacementService()
 
     private weak var arView: ARView?
 
     func attach(arView: ARView) {
         self.arView = arView
-        reticleService.start(in: arView)
+        let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
+                                materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
+        reticleService.start(in: arView, reticle: ring)
     }
 
     func onFrameUpdate(_ pixelBuffer: CVPixelBuffer) {
