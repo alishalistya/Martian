@@ -21,6 +21,18 @@ struct HowItWorksView: View {
             ColorSensorARViewContainer(viewModel: viewModel)
                 .ignoresSafeArea()
 
+            VStack {
+                HStack {
+                    Spacer()
+                    if viewModel.state != .aiming {
+                        zoomPill
+                    }
+                }
+                Spacer()
+            }
+            .padding(.top, 12)
+            .padding(.trailing, 16)
+            
             if viewModel.state == .explaining {
                 HStack {
                     Button { viewModel.prevStep() } label: {
@@ -145,6 +157,20 @@ struct HowItWorksView: View {
             .padding(.horizontal, 28).padding(.vertical, 12)
             .background(color, in: Capsule())
             .foregroundStyle(.white)
+    }
+    
+    private var zoomPill: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+            Text("\(viewModel.zoomPercent)%")
+                .monospacedDigit()
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.black.opacity(0.6), in: Capsule())
+        .animation(.easeOut(duration: 0.15), value: viewModel.zoomPercent)
     }
 }
 

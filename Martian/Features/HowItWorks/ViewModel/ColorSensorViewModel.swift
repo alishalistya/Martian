@@ -14,6 +14,7 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var lockedRGB = RGBReading()
     @Published var state: SensorState = .aiming
     @Published var explainStep = 1
+    @Published var zoomPercent: Int = 100
 
     let sensorDistance: Float = 0.04 // 4 cm
     private var latestPixelBuffer: CVPixelBuffer?
@@ -32,6 +33,11 @@ final class ColorSensorViewModel: ObservableObject {
         let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
                                 materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
         reticleService.start(in: arView, reticle: ring)
+        placementService.onZoomChange = { [weak self] scale in
+            DispatchQueue.main.async {
+                self?.zoomPercent = Int((scale * 100).rounded())
+            }
+        }
     }
 
     func onFrameUpdate(_ pixelBuffer: CVPixelBuffer) {

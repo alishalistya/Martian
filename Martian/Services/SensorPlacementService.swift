@@ -11,16 +11,25 @@ import Combine
 
 final class SensorPlacementService {
     private weak var arView: ARView?
+    private var trackedARAnchor: ARAnchor?
     private var sensorAnchor: AnchorEntity?
     private var sensorGroup: ModelEntity?
     private var sensorContent: Entity?
     
     private var rotationRecognizer: UIPanGestureRecognizer?
     private var scaleRecognizer: UIPinchGestureRecognizer?
+    
+    private var scaleAtStart: Float = 1
+    var onZoomChange: ((Float) -> Void)?
+    private let zoomGain: Float = 2.2
 
     func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, pixelBuffer: CVPixelBuffer?, in arView: ARView) async throws {
         self.arView = arView
-        let anchor = AnchorEntity(world: transform)
+        let arAnchor = ARAnchor(name: "colorSensor", transform: transform)
+        arView.session.add(anchor: arAnchor)
+        trackedARAnchor = arAnchor
+        
+        let anchor = AnchorEntity(anchor: arAnchor)
         
         let content = Entity()
         let body = try await SensorEntityFactory.make(color: color, sensorDistance: sensorDistance)
@@ -66,6 +75,10 @@ final class SensorPlacementService {
             arView.removeGestureRecognizer(rotate)
             rotationRecognizer = nil
         }
+        if let arAnchor = trackedARAnchor {
+            arView.session.remove(anchor: arAnchor)
+            trackedARAnchor = nil
+        }
         sensorGroup = nil
     }
     
@@ -100,8 +113,16 @@ final class SensorPlacementService {
     
     @objc private func handleScale(_ g: UIPinchGestureRecognizer) {
         guard let group = sensorGroup else { return }
-        group.transform.scale *= Float(g.scale)
-        g.scale = 1
+        switch g.state {
+        case .began:
+            scaleAtStart = group.transform.scale.x
+        case .changed:
+            let s = scaleAtStart * pow(Float(g.scale), zoomGain)
+            group.transform.scale = SIMD3(repeating: s)
+            onZoomChange?(s)
+        default:
+            break
+        }
     }
     
     @objc private func handleRotate(_ g: UIPanGestureRecognizer) {
@@ -134,5 +155,6 @@ final class SensorPlacementService {
         } else {
             group.transform = t
         }
+        onZoomChange?(scale)
     }
 }
