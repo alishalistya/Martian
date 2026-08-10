@@ -24,6 +24,10 @@ struct ARViewContainer: UIViewRepresentable {
 
     func updateUIView(_ uiView: ARView, context: Context) {}
 
+    static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
+        uiView.session.pause()
+    }
+    
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModel: viewModel)
     }

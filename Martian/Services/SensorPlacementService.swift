@@ -7,40 +7,49 @@
 
 import ARKit
 import RealityKit
+import Combine
 
 final class SensorPlacementService {
+    private weak var arView: ARView?
     private var sensorAnchor: AnchorEntity?
-    private var lockedRingEntity: ModelEntity?
+    private var sensorGroup: ModelEntity?
+    private var sensorContent: Entity?
+    
+    private var rotationRecognizer: UIPanGestureRecognizer?
+    private var scaleRecognizer: UIPinchGestureRecognizer?
 
-    func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, in arView: ARView) async throws {
-        placeLockedRing(at: transform, in: arView)
-
+    func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, pixelBuffer: CVPixelBuffer?, in arView: ARView) async throws {
+        self.arView = arView
         let anchor = AnchorEntity(world: transform)
+        
+        let content = Entity()
         let body = try await SensorEntityFactory.make(color: color, sensorDistance: sensorDistance)
-        anchor.addChild(body)
+        content.addChild(body)
+        content.addChild(makeSnapshotPlane(from: pixelBuffer))
+        
+        let center = content.visualBounds(relativeTo: content).center
+        
+        let group = ModelEntity()
+        content.position = -center
+        group.addChild(content)
+        group.position = center
+        
+        anchor.addChild(group)
         arView.scene.addAnchor(anchor)
+        
         sensorAnchor = anchor
-    }
-
-    private func placeLockedRing(at transform: simd_float4x4, in arView: ARView) {
-        let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
-                                materials: [RingMaterialFactory.makeRingMaterial(color: .green)])
-
-        // naikin dikit biar gk ketutup surface
-        var t = transform
-        t.columns.3 += transform.columns.1 * 0.001
-        let anchor = AnchorEntity(world: t)
-        anchor.addChild(ring)
-        arView.scene.addAnchor(anchor)
-        lockedRingEntity = ring
+        sensorGroup = group
+        sensorContent = content
+        
+        installGestures(on: arView)
     }
 
     func showLightPath(reflectedColor: RGBReading, sensorDistance: Float) -> LightPathEntities? {
-        guard let anchor = sensorAnchor else { return nil }
+        guard let content = sensorContent else { return nil }
         let path = LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
-        anchor.addChild(path.incidentRay)
-        anchor.addChild(path.readingSpot)
-        anchor.addChild(path.reflectedRay)
+        content.addChild(path.incidentRay)
+        content.addChild(path.readingSpot)
+        content.addChild(path.reflectedRay)
         return path
     }
 
@@ -49,7 +58,81 @@ final class SensorPlacementService {
             arView.scene.removeAnchor(anchor)
             sensorAnchor = nil
         }
-        lockedRingEntity?.parent?.removeFromParent()
-        lockedRingEntity = nil
+        if let pinch = scaleRecognizer {
+            arView.removeGestureRecognizer(pinch)
+            scaleRecognizer = nil
+        }
+        if let rotate = rotationRecognizer {
+            arView.removeGestureRecognizer(rotate)
+            rotationRecognizer = nil
+        }
+        sensorGroup = nil
+    }
+    
+    private func makeSnapshotPlane(from pixelBuffer: CVPixelBuffer?) -> ModelEntity {
+        if let pixelBuffer, let texture = try? SurfaceSnapshotService.makeSnapshotTexture(from: pixelBuffer) {
+            return SurfaceSnapshotEntity.make(texture: texture)
+        }
+        
+        let entity = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
+                                  materials: [RingMaterialFactory.makeRingMaterial(color: .green)])
+        entity.position = [0, 0.001, 0]
+        return entity
+    }
+    
+    private func installGestures(on arView: ARView) {
+        let rotate = UIPanGestureRecognizer(
+            target: self,
+            action: #selector(handleRotate(_:))
+        )
+        rotate.minimumNumberOfTouches = 1
+        rotate.maximumNumberOfTouches = 1
+        arView.addGestureRecognizer(rotate)
+        rotationRecognizer = rotate
+
+        let pinch = UIPinchGestureRecognizer(
+            target: self,
+            action: #selector(handleScale(_:))
+        )
+        arView.addGestureRecognizer(pinch)
+        scaleRecognizer = pinch
+    }
+    
+    @objc private func handleScale(_ g: UIPinchGestureRecognizer) {
+        guard let group = sensorGroup else { return }
+        group.transform.scale *= Float(g.scale)
+        g.scale = 1
+    }
+    
+    @objc private func handleRotate(_ g: UIPanGestureRecognizer) {
+        guard let group = sensorGroup else { return }
+        let t = g.translation(in: g.view)
+        let factor: Float = .pi / 180 * 0.4 // sensitivity
+
+        // horizontal swipe
+        let yaw   = simd_quatf(
+            angle: Float(t.x) * factor,
+            axis: [0, 1, 0]
+        )
+        
+        // vertical swipe
+        let pitch = simd_quatf(
+            angle: Float(t.y) * factor,
+            axis: [1, 0, 0]
+        )
+        
+        group.transform.rotation = yaw * pitch * group.transform.rotation
+        g.setTranslation(.zero, in: g.view)
+    }
+    
+    func setZoom(_ scale: Float, animated: Bool = true) {
+        guard let group = sensorGroup else { return }
+        var t = group.transform
+        t.scale = SIMD3(repeating: scale)
+        if animated, let parent = group.parent {
+            group.move(to: t, relativeTo: parent, duration: 0.4, timingFunction: .easeInOut)
+        } else {
+            group.transform = t
+        }
     }
 }

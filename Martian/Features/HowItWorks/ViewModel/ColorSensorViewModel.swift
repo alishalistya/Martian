@@ -16,6 +16,7 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var explainStep = 1
 
     let sensorDistance: Float = 0.04 // 4 cm
+    private var latestPixelBuffer: CVPixelBuffer?
 
     private var lockedTransform: simd_float4x4?
     private var lightPath: LightPathEntities?
@@ -34,6 +35,7 @@ final class ColorSensorViewModel: ObservableObject {
     }
 
     func onFrameUpdate(_ pixelBuffer: CVPixelBuffer) {
+        latestPixelBuffer = pixelBuffer
         guard state == .aiming else { return }
         let reading = ColorSamplingService.sampleCenterRGB(pixelBuffer)
         DispatchQueue.main.async { self.liveRGB = reading }
@@ -55,6 +57,7 @@ final class ColorSensorViewModel: ObservableObject {
                         color: lockedRGB,
                         sensorDistance: sensorDistance,
                         at: transform,
+                        pixelBuffer: latestPixelBuffer,
                         in: arView
                     )
             } catch {
@@ -77,6 +80,7 @@ final class ColorSensorViewModel: ObservableObject {
     func enterExplain() {
         guard state == .surfaceLocked else { return }
         lightPath = placementService.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+        placementService.setZoom(5)
         explainStep = 1
         updateStepVisibility()
         state = .explaining
