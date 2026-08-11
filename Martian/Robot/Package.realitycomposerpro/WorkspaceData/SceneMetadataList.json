@@ -1,0 +1,317 @@
+{
+  "1184C294-1F37-4E50-B6FF-9D91DE8F107A" : {
+    "objectMetadataList" : [
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Robot"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Happy"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Sad"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Confused",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Sad",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Timeline",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Confused"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Idle"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "All_Scene",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Happy",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "Idle",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1184C294-1F37-4E50-B6FF-9D91DE8F107A",
+        "Root",
+        "All_Scene"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "85745FA2-0D02-4A14-897B-002166CCEB97" : {
+    "objectMetadataList" : [
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "_materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "Robot_Head"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "FACE_idle",
+        "FACE_idle_mesh"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "FACE_sad"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Timeline"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot",
+        "Robot_Rig"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot",
+        "Robot_Rig",
+        "Robot_Base"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "FACE_confused"
+      ],
+      {
+        "disallowsFraming" : true,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "FACE_idle"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Timeline",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot",
+        "Robot_Rig",
+        "FACE_idle"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot",
+        "Robot_Rig",
+        "FACE_happy"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot_happy",
+        "Robot_Rig",
+        "FACE_sad",
+        "FACE_sad_mesh"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "85745FA2-0D02-4A14-897B-002166CCEB97",
+        "Root",
+        "Robot",
+        "Robot_Rig",
+        "FACE_confused"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  }
+}

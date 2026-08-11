@@ -66,7 +66,7 @@ struct ARViewContainer: UIViewRepresentable {
         @objc func handleTap(_ sender: UITapGestureRecognizer) {
             if coachingOverlay?.isActive == true { return }
 
-            Task { await viewModel.placeRobotAtOverlay() }
+            Task { await viewModel.placeRobotAtReticle() }
         }
     }
 }

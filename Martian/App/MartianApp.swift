@@ -9,6 +9,10 @@ import SwiftUI
 
 @main
 struct MartianApp: App {
+    init() {
+        ARECSRegistry.registerAll()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

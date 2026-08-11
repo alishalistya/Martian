@@ -8,160 +8,128 @@
 import Foundation
 import ARKit
 import RealityKit
-import Combine
 
 @Observable
 final class CalibrationViewModel: NSObject {
-    private(set) var phase: CalibrationPhase = .initializing
+
     private(set) var detectedPlaneCount: Int = 0
     private(set) var isStationPlaced: Bool = false
-    
-    private(set) var isReticleValid: Bool = false
-    private(set) var isPlacementAllowed: Bool = false
-    
     private(set) var isAssemblyOverlayBoxPlaced: Bool = false
     private(set) var isCoachingActive: Bool = false
-    
     private(set) var collectedComponentCount: Int = 0
-    
+
+    private(set) var isSessionRunning: Bool = false
+
+    /// Written by `ReticleRaycastSystem` on the render loop, read here.
+    private let placementState = PlacementState()
+
+    var isReticleValid: Bool { placementState.reticle.isValid }
+    var isPlacementAllowed: Bool { placementState.reticle.isPlacementAllowed }
+
+    var phase: CalibrationPhase {
+        if isStationPlaced { return .placed }
+        guard isSessionRunning else { return .initializing }
+        if isReticleValid || detectedPlaneCount > 0 { return .aiming }
+        return .searchingForSurface
+    }
+
+    // MARK: - Scene
+
     private weak var arView: ARView?
-    
-    private var stationAnchor: AnchorEntity?
-    
-    // Reticle Setup
-    private var reticleAnchor: AnchorEntity?
-    private var reticleEntity: Entity?
-    private var reticleUpdateSubscription: Cancellable?
-    
-    private var lastValidReticleTransform: simd_float4x4?
-    
+
+    /// The placed robot gets its own world anchor.
+    private var placementAnchor: AnchorEntity?
+
     private let entityFactory: EntityFactory
-    
+
     init(entityFactory: EntityFactory = PlaceholderEntityFactory()) {
         self.entityFactory = entityFactory
         super.init()
     }
-    
+
+    // MARK: - Session lifecycle
+
     func configureSession(for arView: ARView) {
         self.arView = arView
         arView.session.delegate = self
         arView.automaticallyConfigureSession = false
-        
+
         let configuration = ARWorldTrackingConfiguration()
         configuration.planeDetection = [.horizontal, .vertical]
         configuration.environmentTexturing = .automatic
-        
+
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
             configuration.sceneReconstruction = .mesh
         }
-        
+
         arView.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
-        phase = .searchingForSurface
-        
-        setUpReticle(in: arView)
+
+        setUpPlacementScene(in: arView)
+        isSessionRunning = true
     }
-    
+
     func resetCalibration() {
-        stationAnchor?.removeFromParent()
-        stationAnchor = nil
+        guard let arView else { return }
+
+        removePlacedRobots(from: arView)
+
         isStationPlaced = false
         isAssemblyOverlayBoxPlaced = false
-        isReticleValid = false
-        isPlacementAllowed = false
         isCoachingActive = true
-        lastValidReticleTransform = nil
         detectedPlaneCount = 0
-        phase = .searchingForSurface
-        
-        if let arView {
-            configureSession(for: arView)
-        }
+        isSessionRunning = false
+        placementState.reticle = .unavailable
+
+        configureSession(for: arView)
     }
-    
+
     func setCoachingActive(_ active: Bool) {
         isCoachingActive = active
-        
+        updatePlacementSession { $0.isCoachingActive = active }
+
         if active {
-            isReticleValid = false
-            isPlacementAllowed = false
-            reticleEntity?.isEnabled = false
+            placementState.reticle = .unavailable
         }
     }
-    
-    private func setUpReticle(in arView: ARView) {
-        tearDownReticle()
-        
+
+    // MARK: - Scene setup
+
+    private func setUpPlacementScene(in arView: ARView) {
+        placementAnchor?.removeFromParent()
+
         let anchor = AnchorEntity(world: matrix_identity_float4x4)
+        anchor.name = "PlacementSession"
+        anchor.components.set(
+            ARPlacementSessionComponent(
+                arView: arView,
+                state: placementState,
+                isCoachingActive: isCoachingActive
+            )
+        )
+
         let reticle = entityFactory.makeReticle()
         reticle.isEnabled = false // hidden until the first valid hit
         anchor.addChild(reticle)
+
         arView.scene.addAnchor(anchor)
-        
-        reticleAnchor = anchor
-        reticleEntity = reticle
-        
-        reticleUpdateSubscription = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
-            self?.updateReticle()
-        }
+        placementAnchor = anchor
     }
-    
-    private func updateReticle() {
-        guard !isStationPlaced, !isCoachingActive, let arView, let reticleEntity else { return }
-        
-        let center = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
-        
-        if let result = raycastResult(from: arView, at: center, alignment: .horizontal) {
-            apply(result, isPlacementAllowed: true, to: reticleEntity)
-        } else if let result = raycastResult(from: arView, at: center, alignment: .vertical) {
-            apply(result, isPlacementAllowed: false, to: reticleEntity)
-        } else {
-            isReticleValid = false
-            isPlacementAllowed = false
-            reticleEntity.isEnabled = false
-        }
-        
-        if isReticleValid, phase != .placed {
-            phase = .aiming
-        }
+
+    private func updatePlacementSession(_ mutate: (inout ARPlacementSessionComponent) -> Void) {
+        guard let anchor = placementAnchor,
+              var session = anchor.components[ARPlacementSessionComponent.self]
+        else { return }
+
+        mutate(&session)
+        anchor.components.set(session)
     }
-    
-    private func raycastResult(
-        from arView: ARView,
-        at point: CGPoint,
-        alignment: ARRaycastQuery.TargetAlignment
-    ) -> ARRaycastResult? {
-        guard let query = arView.makeRaycastQuery(from: point, allowing: .estimatedPlane, alignment: alignment) else {
-            return nil
-        }
-        return arView.session.raycast(query).first
-    }
-    
-    private func apply(_ result: ARRaycastResult, isPlacementAllowed allowed: Bool, to reticle: Entity) {
-        reticle.transform = Transform(matrix: result.worldTransform)
-        reticle.isEnabled = true
-        isReticleValid = true
-        lastValidReticleTransform = result.worldTransform
-        
-        if isPlacementAllowed != allowed {
-            entityFactory.updateReticleAppearance(reticle, isPlacementAllowed: allowed)
-        }
-        isPlacementAllowed = allowed
-    }
-    
-    private func tearDownReticle() {
-        reticleUpdateSubscription?.cancel()
-        reticleUpdateSubscription = nil
-        reticleAnchor?.removeFromParent()
-        reticleAnchor = nil
-        reticleEntity = nil
-    }
-    
-    func placeRobotAtOverlay() async {
+
+    // MARK: - Placement
+
+    func placeRobotAtReticle() async {
         guard
             !isStationPlaced,
-            isReticleValid,
-            isPlacementAllowed,
-            let transform = lastValidReticleTransform,
+            let transform = placementState.reticle.placementTransform,
             let arView
         else { return }
 
@@ -169,67 +137,83 @@ final class CalibrationViewModel: NSObject {
         let robot = await entityFactory.makeRobot()
         robot.position = .zero
         anchor.addChild(robot)
-        
         arView.scene.addAnchor(anchor)
-        stationAnchor = anchor
-        
+        orientRobotTowardCamera(robot, in: arView)
+        RobotEntity.loopIdleAnimation(on: robot)
+
         isStationPlaced = true
-        phase = .placed
-        tearDownReticle()
+
+        updatePlacementSession { $0.isPlacementEnabled = false }
+        placementState.reticle = .unavailable
+        removeReticles(from: arView)
     }
-    
-//    func spawnAssemblyOverlayBox() {
-//        guard isStationPlaced, !isAssemblyOverlayBoxPlaced, let anchor = stationAnchor else { return }
-//        
-//        let assemblyOverlay = entityFactory.makeAssemblyOverlayBox()
-//        assemblyOverlay.position = SIMD3<Float>(0, 0.05, CalibrationConfig.assemblyOverlayOffsetFromRobot)
-//        anchor.addChild(assemblyOverlay)
-//        
-//        isAssemblyOverlayBoxPlaced = true
-//    }
+
+    /// Yaws the robot to face the camera at placement time, keeping it upright.
+    private func orientRobotTowardCamera(_ robot: Entity, in arView: ARView) {
+        let robotPosition = robot.position(relativeTo: nil)
+        var cameraPosition = arView.cameraTransform.translation
+        cameraPosition.y = robotPosition.y
+
+        guard simd_length(cameraPosition - robotPosition) > .ulpOfOne else { return }
+        robot.look(at: cameraPosition, from: robotPosition, relativeTo: nil)
+        robot.orientation *= simd_quatf(angle: CalibrationConfig.robotForwardYawOffset, axis: [0, 1, 0])
+    }
+
+    // MARK: - Scene queries
+
+    private func removeReticles(from arView: ARView) {
+        let query = EntityQuery(where: .has(ReticleComponent.self))
+        for reticle in Array(arView.scene.performQuery(query)) {
+            reticle.removeFromParent()
+        }
+    }
+
+    private func removePlacedRobots(from arView: ARView) {
+        let query = EntityQuery(where: .has(RobotComponent.self))
+        for robot in Array(arView.scene.performQuery(query)) {
+            // Each robot sits under its own world anchor, which goes with it.
+            (robot.anchor ?? robot).removeFromParent()
+        }
+    }
 }
 
+// MARK: - ARSessionDelegate
+
 extension CalibrationViewModel: ARSessionDelegate {
-    
+
     func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
         refreshPlaneCount(with: session)
     }
-    
+
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
         refreshPlaneCount(with: session)
     }
-    
+
     func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
         refreshPlaneCount(with: session)
     }
-    
+
     private func refreshPlaneCount(with session: ARSession) {
         guard let frame = session.currentFrame else { return }
-        
+
         let usablePlanes = frame.anchors
             .compactMap { $0 as? ARPlaneAnchor }
             .filter { max($0.extent.x, $0.extent.z) >= CalibrationConfig.minimumPlaneExtent }
-        
+
         DispatchQueue.main.async { [weak self] in
             guard let self, !self.isStationPlaced else { return }
             self.detectedPlaneCount = usablePlanes.count
-            
-            if usablePlanes.isEmpty {
-                self.phase = .searchingForSurface
-            } else if self.phase == .searchingForSurface {
-                self.phase = .aiming
-            }
         }
     }
-    
+
     func session(_ session: ARSession, didFailWithError error: Error) {
         print("AR Session failed: \(error.localizedDescription)")
     }
-    
+
     func sessionWasInterrupted(_ session: ARSession) {
         print("AR Session interrupted.")
     }
-    
+
     func sessionInterruptionEnded(_ session: ARSession) {
         resetCalibration()
     }

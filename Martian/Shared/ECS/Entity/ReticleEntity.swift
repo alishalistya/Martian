@@ -31,6 +31,9 @@ enum ReticleEntity {
 
         updateAppearance(of: root, isPlacementAllowed: true)
 
+        // The tag that lets ReticleRaycastSystem/ReticleAppearanceSystem find it.
+        root.components.set(ReticleComponent(isPlacementAllowed: true, appliedPlacementAllowed: true))
+
         return root
     }
 

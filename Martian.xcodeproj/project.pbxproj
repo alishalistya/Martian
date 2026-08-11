@@ -6,13 +6,30 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		83087BB817FE4F94A6667158 /* Robot in Frameworks */ = {isa = PBXBuildFile; productRef = 1BA9EE93297C4BA397F8E42E /* Robot */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		E225F84C301C406500C256D0 /* Martian.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Martian.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E29FEC08302B529B00603CED /* Exceptions for "Martian" folder in "Martian" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Robot,
+			);
+			target = E225F84B301C406500C256D0 /* Martian */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E225F84E301C406500C256D0 /* Martian */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E29FEC08302B529B00603CED /* Exceptions for "Martian" folder in "Martian" target */,
+			);
 			path = Martian;
 			sourceTree = "<group>";
 		};
@@ -23,6 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83087BB817FE4F94A6667158 /* Robot in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +83,7 @@
 			);
 			name = Martian;
 			packageProductDependencies = (
+				1BA9EE93297C4BA397F8E42E /* Robot */,
 			);
 			productName = Martian;
 			productReference = E225F84C301C406500C256D0 /* Martian.app */;
@@ -94,6 +113,9 @@
 			);
 			mainGroup = E225F843301C406500C256D0;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E225F84D301C406500C256D0 /* Products */;
 			projectDirPath = "";
@@ -334,6 +356,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Robot;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1BA9EE93297C4BA397F8E42E /* Robot */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */;
+			productName = Robot;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E225F844301C406500C256D0 /* Project object */;
 }

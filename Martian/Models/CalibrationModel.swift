@@ -29,6 +29,10 @@ enum CalibrationPhase: Equatable {
 
 enum CalibrationConfig {
     static let robotTargetHeight: Float = 0.2
+    /// The Robot asset's modeled front isn't RealityKit's default -Z forward,
+    /// so `look(at:from:)` alone leaves it facing 90° to the left of the
+    /// camera. This corrects the yaw so the model's actual front faces it.
+    static let robotForwardYawOffset: Float = .pi / 2
     static let assemblyOverlayOffsetFromRobot: Float = 0.18
     static let minimumPlaneExtent: Float = 0.25
     static let reticleDiameter: Float = 0.12
