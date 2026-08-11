@@ -55,13 +55,18 @@ final class SensorPlacementCoordinator {
         installGestures(on: arView)
     }
 
-    func showLightPath(reflectedColor: RGBReading, sensorDistance: Float) -> LightPathEntities? {
+    func showLightPath(reflectedColor: RGBReading, sensorDistance: Float) async -> LightPathEntities? {
         guard let content = sensorContent else { return nil }
         if content.components[ExplainStepComponent.self] == nil {
             content.components.set(ExplainStepComponent())
         }
-        let path = LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
-        content.addChild(path.incidentRay)
+        let path = await LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
+        for (index, ray) in path.incidentRays.enumerated() {
+            content.addChild(ray)
+            // Only animate now that the ray is part of the live ARView scene.
+            // Small stagger so the 4 LEDs don't all snap on in perfect unison.
+            LightRayAssetFactory.playShineIn(ray, delay: Double(index) * 0.08)
+        }
         content.addChild(path.readingSpot)
         content.addChild(path.reflectedRay)
         return path

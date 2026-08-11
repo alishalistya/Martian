@@ -11,7 +11,7 @@ enum SurfaceSnapshotEntity {
     static func make(texture: TextureResource) -> ModelEntity {
         var material = UnlitMaterial()
         material.color = .init(texture: .init(texture))
-        let mesh = MeshResource.generatePlane(width: 0.012, depth: 0.012)
+        let mesh = MeshResource.generatePlane(width: 0.03, depth: 0.03)
         
         let entity = ModelEntity(mesh: mesh, materials: [material])
         entity.name = "surfaceSnapshot"

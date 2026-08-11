@@ -87,11 +87,13 @@ final class ColorSensorViewModel: ObservableObject {
 
     func enterExplain() {
         guard state == .surfaceLocked else { return }
-        _ = placementCoordinator.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
         placementCoordinator.setZoom(5)
         explainStep = 1
-        pushExplainStep()
         state = .explaining
+        Task { @MainActor in
+            _ = await placementCoordinator.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+            pushExplainStep()
+        }
     }
 
     func nextStep() {
