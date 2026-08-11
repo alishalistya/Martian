@@ -1,0 +1,258 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "Reality Composer Pro Version 2.0 (494.60.2)"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root"
+{
+    reorder nameChildren = ["All_Scene", "Robot", "RCP_BehaviorsContainer", "OnAddedToScene", "Idle", "Happy", "Sad", "Confused"]
+    def RealityKitTimeline "All_Scene"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 12
+                uniform token info:id = "55756E96-78EE-4AAA-A4D2-2A7DC701C658"
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+    }
+
+    def "Robot" (
+        active = true
+        customData = {
+            float3 rotationEulerHint = (-1.5707964, 0, 0)
+        }
+        references = @Robot.usdz@
+    )
+    {
+        quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        float3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "AnimationLibrary"
+        {
+            token info:id = "RealityKit.AnimationLibrary"
+
+            def RealityKitAnimationFile "default_subtree_animation"
+            {
+                uniform bool looping = 1
+                uniform string name = "default subtree animation"
+            }
+
+            def RealityKitClipDefinition "Clip_default_subtree_animation"
+            {
+                uniform string[] clipNames = ["Idle", "Transition 1", "Happy", "Transition 2", "Sad", "Transition 3", "Confused", "Transition 4"]
+                uniform string sourceAnimationName = "default subtree animation"
+                uniform double[] startTimes = [0, 3.838, 4.067722222222222, 5.918611111111112, 6.065111111111111, 8.90038888888889, 9.530611111111112, 11.763666666666667]
+            }
+
+            def RealityKitAnimationFile "Idle"
+            {
+                uniform bool looping = 1
+                uniform string name = "Idle"
+            }
+
+            def RealityKitAnimationFile "Happy"
+            {
+                uniform bool looping = 1
+                uniform string name = "Happy"
+            }
+
+            def RealityKitAnimationFile "Sad"
+            {
+                uniform bool looping = 1
+                uniform string name = "Sad"
+            }
+
+            def RealityKitAnimationFile "Confused"
+            {
+                uniform bool looping = 1
+                uniform string name = "Confused"
+            }
+        }
+
+        over "_materials"
+        {
+            over "FACE_GLOW"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+            }
+
+            over "BODY"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+            }
+
+            over "Material_001"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+                string[] ui:nodegraph:realitykit:node:attributesShowingChildren = ["outputs:realitykit:vertex"]
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (0, 110.5)
+                int ui:nodegraph:realitykit:subgraphOutputs:stackingOrder = 3
+            }
+
+            over "GLOW"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (0, 110.5)
+                int ui:nodegraph:realitykit:subgraphOutputs:stackingOrder = 1
+            }
+
+            over "SCREEN"
+            {
+                token outputs:mtlx:surface
+                token outputs:realitykit:vertex
+                float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (0, 110.5)
+            }
+        }
+
+        def RealityKitComponent "RCP_BehaviorsContainer"
+        {
+            uniform token info:id = "RCP.BehaviorsContainer"
+        }
+    }
+
+    def RealityKitComponent "RCP_BehaviorsContainer"
+    {
+        rel behaviors = </Root/OnAddedToScene>
+        uniform token info:id = "RCP.BehaviorsContainer"
+    }
+
+    def Preliminary_Behavior "OnAddedToScene"
+    {
+        rel actions = </Root/OnAddedToScene/Action>
+        uniform bool exclusive
+        rel triggers = </Root/OnAddedToScene/Trigger>
+
+        def Preliminary_Trigger "Trigger"
+        {
+            rel affectedObjects = </Root>
+            token info:id = "SceneTransition"
+        }
+
+        def Preliminary_Action "Action"
+        {
+            rel affectedObjects = </Root>
+            rel animationLibraryKey = </Root/All_Scene>
+            rel animationLibraryKeyOverrideKey = </Root/OnAddedToScene/Trigger>
+            token info:id = "PlayTimeline"
+            int loops = 0
+            int performCount = 1
+            token type = "serial"
+        }
+    }
+
+    def RealityKitTimeline "Idle"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Idle"
+                int blendLayer = 500
+                double duration = 3.838
+                uniform token info:id = "5F9C5FBD-B7DB-4B19-90BF-486B35252C27"
+                double loopCount = 0
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+    }
+
+    def RealityKitTimeline "Happy"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Happy"
+                int blendLayer = 500
+                double duration = 1.85088888888889
+                uniform token info:id = "CA80CEF9-1EA2-47D9-89A2-27489CE6501A"
+                double loopCount = 0
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+    }
+
+    def RealityKitTimeline "Sad"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Sad"
+                int blendLayer = 500
+                double duration = 2.835277777777778
+                uniform token info:id = "9C8ED7BA-97A4-416A-9CAB-99CEC0EC9271"
+                double loopCount = 0
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+    }
+
+    def RealityKitTimeline "Confused"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Confused"
+                int blendLayer = 500
+                double duration = 2.2330555555555556
+                uniform token info:id = "36EC2318-9166-49B0-8F59-B556C0F066A2"
+                double loopCount = 0
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+    }
+}
+
