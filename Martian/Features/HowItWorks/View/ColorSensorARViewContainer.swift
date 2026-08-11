@@ -15,6 +15,7 @@ struct ColorSensorARViewContainer: UIViewRepresentable {
     private let sessionService = ARSessionService()
 
     func makeUIView(context: Context) -> ARView {
+        ECSBootstrap.registerAll()
         let arView = ARView(frame: .zero)
         arView.session.delegate = context.coordinator
         sessionService.start(on: arView, planeDetection: [.horizontal, .vertical])

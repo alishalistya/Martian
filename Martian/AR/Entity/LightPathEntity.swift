@@ -24,11 +24,13 @@ enum LightPathEntityFactory {
                                     materials: [UnlitMaterial(color: .yellow)])
         incident.position = [-rayOffset, cy, 0]
         incident.isEnabled = false
+        incident.components.set(ExplainStepVisibilityComponent(minStep: 1))
 
         let spot = ModelEntity(mesh: .generatePlane(width: 0.010, depth: 0.010),
                                 materials: [RingMaterialFactory.makeSpotMaterial()])
         spot.position = [0, 0.001, 0]
         spot.isEnabled = false
+        spot.components.set(ExplainStepVisibilityComponent(minStep: 2))
 
         let refColor = UIColor(red: CGFloat(reflectedColor.r) / 255,
                                 green: CGFloat(reflectedColor.g) / 255,
@@ -37,6 +39,7 @@ enum LightPathEntityFactory {
                                      materials: [UnlitMaterial(color: refColor)])
         reflected.position = [rayOffset, cy, 0]
         reflected.isEnabled = false
+        reflected.components.set(ExplainStepVisibilityComponent(minStep: 3))
 
         return LightPathEntities(incidentRay: incident, readingSpot: spot, reflectedRay: reflected)
     }

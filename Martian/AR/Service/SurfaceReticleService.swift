@@ -10,7 +10,9 @@ import Combine
 import RealityKit
 
 final class SurfaceReticleService {
-    private(set) var currentTransform: simd_float4x4?
+    var currentTransform: simd_float4x4? {
+        reticleEntity?.components[SurfaceTrackingComponent.self]?.currentTransform
+    }
 
     private let raycastTarget: ARRaycastQuery.Target
     private let raycastAlignment: ARRaycastQuery.TargetAlignment
@@ -27,6 +29,8 @@ final class SurfaceReticleService {
 
     func start(in arView: ARView, reticle: ModelEntity) {
         self.arView = arView
+        reticle.components.set(SurfaceTrackingComponent(raycastTarget: raycastTarget,
+                                                          raycastAlignment: raycastAlignment))
         let anchor = AnchorEntity(world: .zero)
         reticle.isEnabled = false
         anchor.addChild(reticle)
@@ -37,6 +41,7 @@ final class SurfaceReticleService {
 
     func resume() {
         guard let arView = arView else { return }
+        reticleEntity?.components[SurfaceTrackingComponent.self]?.isTracking = true
         updateSubscription = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
             self?.raycastAndUpdate()
         }
@@ -45,22 +50,16 @@ final class SurfaceReticleService {
     func pause() {
         updateSubscription?.cancel()
         updateSubscription = nil
-        reticleEntity?.isEnabled = false
-        currentTransform = nil
+        reticleEntity?.components[SurfaceTrackingComponent.self]?.isTracking = false
+        reticleEntity?.components[SurfaceTrackingComponent.self]?.currentTransform = nil
     }
 
     private func raycastAndUpdate() {
         guard let arView = arView else { return }
         let center = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
-        guard let result = arView.raycast(from: center,
-                                           allowing: raycastTarget,
-                                           alignment: raycastAlignment).first else {
-            reticleEntity?.isEnabled = false
-            currentTransform = nil
-            return
-        }
-        reticleEntity?.isEnabled = true
-        reticleEntity?.setTransformMatrix(result.worldTransform, relativeTo: nil)
-        currentTransform = result.worldTransform
+        let result = arView.raycast(from: center,
+                                     allowing: raycastTarget,
+                                     alignment: raycastAlignment).first
+        reticleEntity?.components[SurfaceTrackingComponent.self]?.currentTransform = result?.worldTransform
     }
 }

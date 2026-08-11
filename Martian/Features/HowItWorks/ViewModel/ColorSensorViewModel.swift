@@ -20,12 +20,12 @@ final class ColorSensorViewModel: ObservableObject {
     private var latestPixelBuffer: CVPixelBuffer?
 
     private var lockedTransform: simd_float4x4?
-    private var lightPath: LightPathEntities?
 
     private let reticleService = SurfaceReticleService(raycastTarget: .estimatedPlane,
                                                          raycastAlignment: .any)
-    private let placementService = SensorPlacementService()
+    private let placementCoordinator = SensorPlacementCoordinator()
 
+    private var zoomSyncSubscription: Cancellable?
     private weak var arView: ARView?
 
     func attach(arView: ARView) {
@@ -33,9 +33,12 @@ final class ColorSensorViewModel: ObservableObject {
         let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
                                 materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
         reticleService.start(in: arView, reticle: ring)
-        placementService.onZoomChange = { [weak self] scale in
-            DispatchQueue.main.async {
-                self?.zoomPercent = Int((scale * 100).rounded())
+
+        zoomSyncSubscription = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
+            guard let self, let scale = self.placementCoordinator.contentEntity?.components[ZoomableComponent.self]?.scale else { return }
+            let percent = Int((scale * 100).rounded())
+            if percent != self.zoomPercent {
+                self.zoomPercent = percent
             }
         }
     }
@@ -58,7 +61,7 @@ final class ColorSensorViewModel: ObservableObject {
         reticleService.pause()
         Task {
             do {
-                try await placementService
+                try await placementCoordinator
                     .place(
                         color: lockedRGB,
                         sensorDistance: sensorDistance,
@@ -74,10 +77,9 @@ final class ColorSensorViewModel: ObservableObject {
 
     func reset() {
         if let arView = arView {
-            placementService.remove(from: arView)
+            placementCoordinator.remove(from: arView)
         }
         lockedTransform = nil
-        lightPath = nil
         explainStep = 0
         state = .aiming
         reticleService.resume()
@@ -85,32 +87,30 @@ final class ColorSensorViewModel: ObservableObject {
 
     func enterExplain() {
         guard state == .surfaceLocked else { return }
-        lightPath = placementService.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
-        placementService.setZoom(5)
+        _ = placementCoordinator.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+        placementCoordinator.setZoom(5)
         explainStep = 1
-        updateStepVisibility()
+        pushExplainStep()
         state = .explaining
     }
 
     func nextStep() {
         guard state == .explaining else { return }
         explainStep = min(explainStep + 1, ExplainStepLibrary.steps.count)
-        updateStepVisibility()
+        pushExplainStep()
     }
 
     func prevStep() {
         guard state == .explaining else { return }
         explainStep = max(explainStep - 1, 1)
-        updateStepVisibility()
+        pushExplainStep()
     }
 
     var currentExplainStep: ExplainStepContent {
         ExplainStepLibrary.steps[explainStep - 1]
     }
-    
-    private func updateStepVisibility() {
-        lightPath?.incidentRay.isEnabled = explainStep >= 1
-        lightPath?.readingSpot.isEnabled = explainStep >= 2
-        lightPath?.reflectedRay.isEnabled = explainStep >= 3
+
+    private func pushExplainStep() {
+        placementCoordinator.contentEntity?.components[ExplainStepComponent.self]?.currentStep = explainStep
     }
 }
