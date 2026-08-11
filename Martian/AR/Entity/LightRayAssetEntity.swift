@@ -163,4 +163,31 @@ enum LightRayAssetFactory {
             rayContainer.move(to: end, relativeTo: rayContainer.parent, duration: duration, timingFunction: .easeOut)
         }
     }
+
+    /// Same "shine in" grow motion as `playShineIn`, but looping forever:
+    /// the beam grows from its fixed top (source) point to full length,
+    /// snaps back to collapsed, and grows again, indefinitely. `delay`
+    /// staggers the start of each ray's loop so all 4 don't pulse in
+    /// perfect unison. Only call this after `rayContainer` has been added to
+    /// a live scene - RealityKit only advances animations for entities that
+    /// are part of an active `Scene`.
+    static func playShineInLoop(_ rayContainer: Entity, duration: TimeInterval = 3.0, delay: TimeInterval = 0) {
+        let fullScaleY = rayContainer.transform.scale.y
+
+        var shrunk = rayContainer.transform
+        shrunk.scale.y = max(fullScaleY * 0.02, 0.0001)
+        rayContainer.transform = shrunk
+
+        var grown = rayContainer.transform
+        grown.scale.y = fullScaleY
+
+        let growAnimation = FromToByAnimation(from: shrunk, to: grown, duration: duration,
+                                               timing: .easeOut, bindTarget: .transform)
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak rayContainer] in
+            guard let rayContainer else { return }
+            guard let resource = try? AnimationResource.generate(with: growAnimation) else { return }
+            rayContainer.playAnimation(resource.repeat(duration: .infinity))
+        }
+    }
 }
