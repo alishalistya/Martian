@@ -112,13 +112,13 @@ final class SensorPlacementService {
     }
     
     @objc private func handleScale(_ g: UIPinchGestureRecognizer) {
-        guard let group = sensorGroup else { return }
+        guard let content = sensorContent else { return }
         switch g.state {
         case .began:
-            scaleAtStart = group.transform.scale.x
+            scaleAtStart = content.transform.scale.x
         case .changed:
             let s = scaleAtStart * pow(Float(g.scale), zoomGain)
-            group.transform.scale = SIMD3(repeating: s)
+            content.transform.scale = SIMD3(repeating: s)
             onZoomChange?(s)
         default:
             break
@@ -147,13 +147,13 @@ final class SensorPlacementService {
     }
     
     func setZoom(_ scale: Float, animated: Bool = true) {
-        guard let group = sensorGroup else { return }
-        var t = group.transform
+        guard let content = sensorContent else { return }
+        var t = content.transform
         t.scale = SIMD3(repeating: scale)
-        if animated, let parent = group.parent {
-            group.move(to: t, relativeTo: parent, duration: 0.4, timingFunction: .easeInOut)
+        if animated, let parent = content.parent {
+            content.move(to: t, relativeTo: parent, duration: 0.4, timingFunction: .easeInOut)
         } else {
-            group.transform = t
+            content.transform = t
         }
         onZoomChange?(scale)
     }
