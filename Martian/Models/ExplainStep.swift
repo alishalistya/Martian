@@ -24,7 +24,7 @@ enum ExplainStepLibrary {
         ),
         ExplainStepContent(
             title: "Step 3: Detect the Colors",
-            description: "Now my RGB Sensor Chip gets to work! It measures how much red, green, and blue light comes back to me."
+            description: "Now my RGB Sensor Chip gets to work! The reflected light enters my sensor, where tiny color filters separate the red, green, and blue light. My photodiodes then detect each color and turn the light into electrical current!"
         ),
         ExplainStepContent(
             title: "Step 4: Turn Light Into Signals",
@@ -32,7 +32,7 @@ enum ExplainStepLibrary {
         ),
         ExplainStepContent(
             title: "Step 5: I Know the Color!",
-            description: "Ta-da! Now I know the object's color! Pretty cool, right?"
+            description: "The signal then reaches Arduino, my brain! It reads the signal and turns it into color data. Ta-da! Now I know the color!"
         )
     ]
 }
