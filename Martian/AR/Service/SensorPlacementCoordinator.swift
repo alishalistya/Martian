@@ -63,8 +63,6 @@ final class SensorPlacementCoordinator {
         let path = await LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
         for (index, ray) in path.incidentRays.enumerated() {
             content.addChild(ray)
-            // Only animate now that the ray is part of the live ARView scene.
-            // Small stagger so the 4 LEDs don't all pulse in perfect unison.
             LightRayAssetFactory.playShineInLoop(ray, delay: Double(index) * 0)
         }
         content.addChild(path.readingSpot)

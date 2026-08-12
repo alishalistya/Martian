@@ -15,21 +15,9 @@ struct LightPathEntities {
 }
 
 enum LightPathEntityFactory {
-    /// Visual length of each incident ray beam.
+    
     static var rayLength: Float = 0.0045
-
-    /// Height of each ray's top (source) point above the reading plane
-    /// (y = 0). Set equal to `rayLength` so the beam's bottom just touches
-    /// the surface; make it larger to leave a visible gap between the beam
-    /// and the surface, or smaller to have the beam start lower / poke
-    /// through the surface.
     static var raySourceHeight: Float = 0.047
-
-    /// Local (x, z) offsets around the centered incident-ray position, one
-    /// per LED, arranged as a small 2x2 cluster. These are a starting guess
-    /// (the actual LED positions can't be read back out of the compiled
-    /// sensor .usdz), so nudge each pair directly to line the beams up with
-    /// the real LEDs once you can see them live in AR.
     static var ledOffsets: [SIMD2<Float>] = [
         SIMD2(-0.005, -0.009),
         SIMD2(-0.005,  0.009),
@@ -44,8 +32,6 @@ enum LightPathEntityFactory {
         let rays = await LightRayAssetFactory.makeIncidentRays(count: ledOffsets.count, rayHeight: rayLength)
         var incidentRays: [Entity] = []
         for (ray, offset) in zip(rays, ledOffsets) {
-            // ray's local origin is anchored at its top (source) edge, so it
-            // hangs down toward the reading plane at y = 0.
             ray.position = [offset.x, raySourceHeight, offset.y]
             ray.isEnabled = false
             ray.components.set(ExplainStepVisibilityComponent(minStep: 1))
