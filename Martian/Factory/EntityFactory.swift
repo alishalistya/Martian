@@ -10,4 +10,6 @@ import RealityKit
 protocol EntityFactory {
     func makeRobot() async -> Entity
     func makeReticle() -> Entity
+
+    func startIdleAnimation(on robot: Entity)
 }

@@ -15,4 +15,8 @@ struct PlaceholderEntityFactory: EntityFactory {
     func makeReticle() -> Entity {
         ReticleEntity.makeReticle()
     }
+
+    func startIdleAnimation(on robot: Entity) {
+        RobotEntity.loopIdleAnimation(on: robot)
+    }
 }
