@@ -29,6 +29,7 @@ enum SensorEntityFactory {
         
         let centerOffset = body.visualBounds(relativeTo: nil).center
         
+        // to be removed
         let faceColor = UIColor(red: CGFloat(color.r) / 255,
                                 green: CGFloat(color.g) / 255,
                                 blue: CGFloat(color.b) / 255, alpha: 1)

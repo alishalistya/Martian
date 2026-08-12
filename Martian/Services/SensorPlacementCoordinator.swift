@@ -15,6 +15,7 @@ final class SensorPlacementCoordinator {
     private var sensorAnchor: AnchorEntity?
     private var sensorGroup: ModelEntity?
     private var sensorContent: Entity?
+    private var timelineScene: Entity?
 
     private var rotationRecognizer: UIPanGestureRecognizer?
     private var scaleRecognizer: UIPinchGestureRecognizer?
@@ -70,6 +71,51 @@ final class SensorPlacementCoordinator {
         return path
     }
 
+    /// Loads the "BayerFilterAnimation" Reality Composer Pro scene (once) and attaches it
+    /// under the sensor content, so its authored Timelines (Step2, Step4, ...) can be played.
+    func loadStepTimelines() async {
+        guard timelineScene == nil, let content = sensorContent else { return }
+        do {
+            let scene = try await StepTimelineFactory.loadScene()
+            content.addChild(scene)
+            timelineScene = scene
+            // Hide every Step*Components group until a step actually activates one -
+            // otherwise everything the scene contains shows up at once.
+            StepTimelineFactory.showOnlyStepComponents(0, in: scene)
+        } catch {
+            print("SensorPlacementCoordinator: failed to load step timelines - \(error)")
+        }
+    }
+
+    /// Shows only the current step's Step*Components group and, if one is mapped,
+    /// plays its Reality Composer Pro Timeline. Currently only Step 2 and Step 4 have
+    /// authored Timelines wired up; other steps still get their components filtered,
+    /// they just don't trigger a Timeline animation yet.
+    func playStepTimeline(forStep step: Int) {
+        guard let scene = timelineScene else { return }
+
+        // Stop whatever the previous step was running before re-filtering, so a
+        // half-finished Timeline can't keep mutating entities for a step we've left.
+        StepTimelineFactory.stopAllTimelines(in: scene)
+        StepTimelineFactory.showOnlyStepComponents(step, in: scene)
+
+        guard let name = Self.timelineName(for: step) else { return }
+        do {
+            try StepTimelineFactory.playTimeline(named: name, on: scene)
+        } catch {
+            let libraries = StepTimelineFactory.debugFindAnimationLibraries(in: scene)
+            print("SensorPlacementCoordinator: failed to play timeline \(name) - \(error). Animation library entries: \(libraries)")
+        }
+    }
+
+    private static func timelineName(for step: Int) -> String? {
+        switch step {
+        case 2: return "Step2"
+        case 4: return "Step4"
+        default: return nil
+        }
+    }
+
     func remove(from arView: ARView) {
         if let anchor = sensorAnchor {
             arView.scene.removeAnchor(anchor)
@@ -89,6 +135,7 @@ final class SensorPlacementCoordinator {
         }
         sensorGroup = nil
         sensorContent = nil
+        timelineScene = nil
     }
 
     private func makeSnapshotPlane(from pixelBuffer: CVPixelBuffer?) -> ModelEntity {

@@ -92,6 +92,7 @@ final class ColorSensorViewModel: ObservableObject {
         state = .explaining
         Task { @MainActor in
             _ = await placementCoordinator.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+            await placementCoordinator.loadStepTimelines()
             pushExplainStep()
         }
     }
@@ -114,5 +115,6 @@ final class ColorSensorViewModel: ObservableObject {
 
     private func pushExplainStep() {
         placementCoordinator.contentEntity?.components[ExplainStepComponent.self]?.currentStep = explainStep
+        placementCoordinator.playStepTimeline(forStep: explainStep)
     }
 }
