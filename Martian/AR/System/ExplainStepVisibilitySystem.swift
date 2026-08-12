@@ -21,7 +21,7 @@ struct ExplainStepVisibilitySystem: System {
 
         for entity in context.scene.performQuery(Self.visibilityQuery) {
             guard let visibility = entity.components[ExplainStepVisibilityComponent.self] else { continue }
-            entity.isEnabled = currentStep >= visibility.minStep
+            entity.isEnabled = visibility.isVisible(at: currentStep)
         }
     }
 }

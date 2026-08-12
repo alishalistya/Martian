@@ -34,7 +34,9 @@ enum LightPathEntityFactory {
         for (ray, offset) in zip(rays, ledOffsets) {
             ray.position = [offset.x, raySourceHeight, offset.y]
             ray.isEnabled = false
-            ray.components.set(ExplainStepVisibilityComponent(minStep: 1))
+            // The incident cones belong to Step 1 only - they're hidden again as soon as
+            // the user moves on, rather than lingering behind the later steps.
+            ray.components.set(ExplainStepVisibilityComponent(minStep: 1, maxStep: 1))
             incidentRays.append(ray)
         }
 

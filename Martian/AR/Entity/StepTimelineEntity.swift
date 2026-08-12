@@ -93,7 +93,12 @@ enum StepTimelineFactory {
         transitionDuration: TimeInterval = 0,
         looping: Bool = false
     ) throws -> AnimationPlaybackController {
-        guard let handle = findTimeline(named: name, in: scene, looping: looping) else {
+        // When a loop is requested but Reality Composer Pro didn't emit a looping twin for
+        // this Timeline, fall back to the one-shot rather than failing outright.
+        let handle = findTimeline(named: name, in: scene, looping: looping)
+            ?? (looping ? findTimeline(named: name, in: scene, looping: false) : nil)
+
+        guard let handle else {
             throw StepTimelineError.missingAnimation(name)
         }
         handle.host.stopAllAnimations()
@@ -108,6 +113,52 @@ enum StepTimelineFactory {
         for child in root.children {
             stopAllTimelines(in: child)
         }
+    }
+
+    /// The authored pose of every entity in the scene, captured once straight after load.
+    ///
+    /// Needed because stopping a Timeline part-way leaves its targets wherever the actions
+    /// had dragged them. A `moveTo` action tweens *from the entity's current transform*, so
+    /// replaying a step from a half-animated pose starts in the wrong place — the step never
+    /// looks like it ran from the beginning.
+    struct SceneBaseline {
+        fileprivate let transforms: [Entity.ID: Transform]
+        fileprivate let enabled: [Entity.ID: Bool]
+    }
+
+    /// Records the pose of `root` and every descendant. Call this immediately after loading
+    /// the scene, before any Timeline or visibility filtering has run.
+    static func captureBaseline(of root: Entity) -> SceneBaseline {
+        var transforms: [Entity.ID: Transform] = [:]
+        var enabled: [Entity.ID: Bool] = [:]
+
+        func visit(_ entity: Entity) {
+            transforms[entity.id] = entity.transform
+            enabled[entity.id] = entity.isEnabled
+            for child in entity.children {
+                visit(child)
+            }
+        }
+        visit(root)
+
+        return SceneBaseline(transforms: transforms, enabled: enabled)
+    }
+
+    /// Resets every entity in `root` back to its captured pose, so the next Timeline plays
+    /// from the start rather than from wherever the last one was interrupted.
+    static func restoreBaseline(_ baseline: SceneBaseline, in root: Entity) {
+        func visit(_ entity: Entity) {
+            if let transform = baseline.transforms[entity.id] {
+                entity.transform = transform
+            }
+            if let isEnabled = baseline.enabled[entity.id] {
+                entity.isEnabled = isEnabled
+            }
+            for child in entity.children {
+                visit(child)
+            }
+        }
+        visit(root)
     }
 
     /// Shows only the "Step{step}Components" group inside `scene`, hiding every other

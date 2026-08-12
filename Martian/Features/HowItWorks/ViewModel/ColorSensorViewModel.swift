@@ -115,6 +115,6 @@ final class ColorSensorViewModel: ObservableObject {
 
     private func pushExplainStep() {
         placementCoordinator.contentEntity?.components[ExplainStepComponent.self]?.currentStep = explainStep
-        placementCoordinator.playStepTimeline(forStep: explainStep)
+        placementCoordinator.applyExplainStep(explainStep)
     }
 }

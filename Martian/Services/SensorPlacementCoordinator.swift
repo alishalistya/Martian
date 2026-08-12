@@ -16,6 +16,8 @@ final class SensorPlacementCoordinator {
     private var sensorGroup: ModelEntity?
     private var sensorContent: Entity?
     private var timelineScene: Entity?
+    private var timelineBaseline: StepTimelineFactory.SceneBaseline?
+    private var lightPath: LightPathEntities?
 
     private var rotationRecognizer: UIPanGestureRecognizer?
     private var scaleRecognizer: UIPinchGestureRecognizer?
@@ -62,12 +64,14 @@ final class SensorPlacementCoordinator {
             content.components.set(ExplainStepComponent())
         }
         let path = await LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
-        for (index, ray) in path.incidentRays.enumerated() {
+        for ray in path.incidentRays {
             content.addChild(ray)
-            LightRayAssetFactory.playShineInLoop(ray, delay: Double(index) * 0)
         }
         content.addChild(path.readingSpot)
         content.addChild(path.reflectedRay)
+        lightPath = path
+        // The shine loop is Step 1's animation, so it's started by `applyExplainStep`
+        // rather than here - otherwise it would run through every step.
         return path
     }
 
@@ -79,6 +83,9 @@ final class SensorPlacementCoordinator {
             let scene = try await StepTimelineFactory.loadScene()
             content.addChild(scene)
             timelineScene = scene
+            // Snapshot the authored pose before anything touches it, so every step can be
+            // replayed from a clean start instead of from a half-finished Timeline.
+            timelineBaseline = StepTimelineFactory.captureBaseline(of: scene)
             // Hide every Step*Components group until a step actually activates one -
             // otherwise everything the scene contains shows up at once.
             StepTimelineFactory.showOnlyStepComponents(0, in: scene)
@@ -87,24 +94,46 @@ final class SensorPlacementCoordinator {
         }
     }
 
-    /// Shows only the current step's Step*Components group and, if one is mapped,
-    /// plays its Reality Composer Pro Timeline. Currently only Step 2 and Step 4 have
-    /// authored Timelines wired up; other steps still get their components filtered,
-    /// they just don't trigger a Timeline animation yet.
-    func playStepTimeline(forStep step: Int) {
+    /// Makes the scene reflect `step`: shows only that step's Step*Components group, runs
+    /// Step 1's procedural light-ray loop only while Step 1 is current, and plays the
+    /// mapped Reality Composer Pro Timeline (looping) for the steps that have one.
+    func applyExplainStep(_ step: Int) {
+        applyLightRayLoop(forStep: step)
+
         guard let scene = timelineScene else { return }
 
         // Stop whatever the previous step was running before re-filtering, so a
         // half-finished Timeline can't keep mutating entities for a step we've left.
         StepTimelineFactory.stopAllTimelines(in: scene)
+
+        // Rewind to the authored pose. Without this, a step interrupted part-way leaves its
+        // entities mid-animation and replaying it tweens out of that stale pose instead of
+        // running the step from the beginning.
+        if let baseline = timelineBaseline {
+            StepTimelineFactory.restoreBaseline(baseline, in: scene)
+        }
+
         StepTimelineFactory.showOnlyStepComponents(step, in: scene)
 
         guard let name = Self.timelineName(for: step) else { return }
         do {
-            try StepTimelineFactory.playTimeline(named: name, on: scene)
+            try StepTimelineFactory.playTimeline(named: name, on: scene, looping: true)
         } catch {
             let libraries = StepTimelineFactory.debugFindAnimationLibraries(in: scene)
             print("SensorPlacementCoordinator: failed to play timeline \(name) - \(error). Animation library entries: \(libraries)")
+        }
+    }
+
+    /// The incident light rays are Step 1's animation, so their loop runs only while
+    /// Step 1 is the current step and is stopped on every other step.
+    private func applyLightRayLoop(forStep step: Int) {
+        guard let rays = lightPath?.incidentRays else { return }
+        for ray in rays {
+            if step == 1 {
+                LightRayAssetFactory.playShineInLoop(ray)
+            } else {
+                LightRayAssetFactory.stopShineLoop(ray)
+            }
         }
     }
 
@@ -133,9 +162,17 @@ final class SensorPlacementCoordinator {
             arView.session.remove(anchor: arAnchor)
             trackedARAnchor = nil
         }
+        if let rays = lightPath?.incidentRays {
+            for ray in rays {
+                LightRayAssetFactory.stopShineLoop(ray)
+                LightRayAssetFactory.forgetShineLoop(ray)
+            }
+        }
         sensorGroup = nil
         sensorContent = nil
         timelineScene = nil
+        timelineBaseline = nil
+        lightPath = nil
     }
 
     private func makeSnapshotPlane(from pixelBuffer: CVPixelBuffer?) -> ModelEntity {
