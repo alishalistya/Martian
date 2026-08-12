@@ -1,8 +1,10 @@
 //
-//  CalibrationViewModel.swift
+//  MissionViewModel.swift
 //  Martian
 //
 //  Created by Shem Josh Lowell on 07/08/26.
+//  Backs the whole mission, not a single phase: it owns the ARSession for the
+//  lifetime of the screen so phases can swap overlays without restarting it.
 //
 
 import Foundation
@@ -10,7 +12,7 @@ import ARKit
 import RealityKit
 
 @Observable
-final class CalibrationViewModel: NSObject {
+final class MissionViewModel: NSObject {
 
     private(set) var detectedPlaneCount: Int = 0
     private(set) var isStationPlaced: Bool = false
@@ -20,11 +22,28 @@ final class CalibrationViewModel: NSObject {
 
     private(set) var isSessionRunning: Bool = false
 
-    /// Written by `ReticleRaycastSystem` on the render loop, read here.
     private let placementState = PlacementState()
 
     var isReticleValid: Bool { placementState.reticle.isValid }
     var isPlacementAllowed: Bool { placementState.reticle.isPlacementAllowed }
+
+    // Start from .story state
+    private(set) var missionPhase: MissionPhase = .story
+
+    // Function to move the mission phase
+    func advanceMissionPhase() {
+        guard let next = missionPhase.next else { return }
+        missionPhase = next
+        syncPlacementEnabled()
+    }
+
+    private func syncPlacementEnabled() {
+        updatePlacementSession { $0.isPlacementEnabled = missionPhase.allowsPlacement }
+
+        if !missionPhase.allowsPlacement {
+            placementState.reticle = .unavailable
+        }
+    }
 
     var phase: CalibrationPhase {
         if isStationPlaced { return .placed }
@@ -34,21 +53,28 @@ final class CalibrationViewModel: NSObject {
     }
 
     // MARK: - Scene
-
+    
     private weak var arView: ARView?
 
-    /// The placed robot gets its own world anchor.
     private var placementAnchor: AnchorEntity?
 
     private let entityFactory: EntityFactory
 
-    init(entityFactory: EntityFactory = PlaceholderEntityFactory()) {
+    init(
+        entityFactory: EntityFactory = PlaceholderEntityFactory(),
+        startingPhase: MissionPhase = .story
+    ) {
         self.entityFactory = entityFactory
+        #if DEBUG
+        self.missionPhase = MissionPhase.debugOverride ?? startingPhase
+        #else
+        self.missionPhase = startingPhase
+        #endif
         super.init()
     }
 
     // MARK: - Session lifecycle
-
+    
     func configureSession(for arView: ARView) {
         self.arView = arView
         arView.session.delegate = self
@@ -79,6 +105,8 @@ final class CalibrationViewModel: NSObject {
         detectedPlaneCount = 0
         isSessionRunning = false
         placementState.reticle = .unavailable
+        
+        missionPhase = .calibration
 
         configureSession(for: arView)
     }
@@ -93,7 +121,7 @@ final class CalibrationViewModel: NSObject {
     }
 
     // MARK: - Scene setup
-
+    
     private func setUpPlacementScene(in arView: ARView) {
         placementAnchor?.removeFromParent()
 
@@ -103,7 +131,8 @@ final class CalibrationViewModel: NSObject {
             ARPlacementSessionComponent(
                 arView: arView,
                 state: placementState,
-                isCoachingActive: isCoachingActive
+                isCoachingActive: isCoachingActive,
+                isPlacementEnabled: missionPhase.allowsPlacement
             )
         )
 
@@ -128,6 +157,7 @@ final class CalibrationViewModel: NSObject {
 
     func placeRobotAtReticle() async {
         guard
+            missionPhase.allowsPlacement,
             !isStationPlaced,
             let transform = placementState.reticle.placementTransform,
             let arView
@@ -139,16 +169,16 @@ final class CalibrationViewModel: NSObject {
         anchor.addChild(robot)
         arView.scene.addAnchor(anchor)
         orientRobotTowardCamera(robot, in: arView)
-        RobotEntity.loopIdleAnimation(on: robot)
+        entityFactory.startIdleAnimation(on: robot)
 
         isStationPlaced = true
 
-        updatePlacementSession { $0.isPlacementEnabled = false }
-        placementState.reticle = .unavailable
+        // When the robot placed, it will continue to the next mission
+        advanceMissionPhase()
         removeReticles(from: arView)
     }
 
-    /// Yaws the robot to face the camera at placement time, keeping it upright.
+    // Robot faced into the camera
     private func orientRobotTowardCamera(_ robot: Entity, in arView: ARView) {
         let robotPosition = robot.position(relativeTo: nil)
         var cameraPosition = arView.cameraTransform.translation
@@ -171,7 +201,6 @@ final class CalibrationViewModel: NSObject {
     private func removePlacedRobots(from arView: ARView) {
         let query = EntityQuery(where: .has(RobotComponent.self))
         for robot in Array(arView.scene.performQuery(query)) {
-            // Each robot sits under its own world anchor, which goes with it.
             (robot.anchor ?? robot).removeFromParent()
         }
     }
@@ -179,7 +208,7 @@ final class CalibrationViewModel: NSObject {
 
 // MARK: - ARSessionDelegate
 
-extension CalibrationViewModel: ARSessionDelegate {
+extension MissionViewModel: ARSessionDelegate {
 
     func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
         refreshPlaneCount(with: session)

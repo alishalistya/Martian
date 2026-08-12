@@ -10,7 +10,7 @@ import ARKit
 import RealityKit
 
 struct ARViewContainer: UIViewRepresentable {
-    let viewModel: CalibrationViewModel
+    let viewModel: MissionViewModel
     
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
@@ -30,6 +30,11 @@ struct ARViewContainer: UIViewRepresentable {
     func updateUIView(_ uiView: ARView, context: Context) {
         // Intentionally empty. All state flows one-way: ARSession -> ViewModel -> SwiftUI.
         // We don't push SwiftUI state back into the ARView here to avoid feedback loops.
+    }
+
+    // State to leave AR View if going into story/end story phase
+    static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
+        uiView.session.pause()
     }
     
     func makeCoordinator() -> Coordinator {
@@ -56,10 +61,10 @@ struct ARViewContainer: UIViewRepresentable {
     }
     
     final class Coordinator: NSObject {
-        let viewModel: CalibrationViewModel
+        let viewModel: MissionViewModel
         weak var coachingOverlay: ARCoachingOverlayView?
         
-        init(viewModel: CalibrationViewModel) {
+        init(viewModel: MissionViewModel) {
             self.viewModel = viewModel
         }
         

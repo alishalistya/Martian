@@ -31,6 +31,7 @@ enum DesignTokens {
         static let hudIconPointSize: CGFloat = 22
         static let primaryActionDiameter: CGFloat = 56
         static let primaryActionIconPointSize: CGFloat = 24
+        static let appTitlePointSize: CGFloat = 52
     }
 
     enum Stroke {
@@ -61,6 +62,7 @@ enum DesignTokens {
     }
 
     enum Typography {
+        static let appTitle: Font = .system(size: Size.appTitlePointSize, weight: .heavy, design: .rounded)
         static let instruction: Font = .subheadline.weight(.medium)
         static let buttonLabel: Font = .subheadline.weight(.semibold)
         static let badgeLabel: Font = .caption2.weight(.bold)

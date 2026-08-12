@@ -9,6 +9,16 @@
 import RealityKit
 
 struct ReticleComponent: Component {
+
+    // Reticle Entity consist of 3 parts
+    enum Part: String {
+        case ring = "ReticleRing"
+        case dash = "ReticleDash"
+        case dot = "ReticleDot"
+    }
+
     var isPlacementAllowed: Bool = true
+
+    // Check if it can be applied on the surface
     var appliedPlacementAllowed: Bool?
 }
