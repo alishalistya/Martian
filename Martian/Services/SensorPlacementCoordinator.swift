@@ -19,6 +19,13 @@ final class SensorPlacementCoordinator {
     private var timelineBaseline: StepTimelineFactory.SceneBaseline?
     private var lightPath: LightPathEntities?
 
+    /// Step 3 is built in code from the RCP assets rather than played from an authored
+    /// timeline, so the number of bars getting through each filter colour can follow the
+    /// locked reading.
+    private var lockedReading: RGBReading?
+    private var bayerStep: BayerFilterStepEntities?
+    private let bayerAnimator = BayerStepAnimator()
+
     private var rotationRecognizer: UIPanGestureRecognizer?
     private var scaleRecognizer: UIPinchGestureRecognizer?
 
@@ -60,6 +67,7 @@ final class SensorPlacementCoordinator {
 
     func showLightPath(reflectedColor: RGBReading, sensorDistance: Float) async -> LightPathEntities? {
         guard let content = sensorContent else { return nil }
+        lockedReading = reflectedColor
         if content.components[ExplainStepComponent.self] == nil {
             content.components.set(ExplainStepComponent())
         }
@@ -115,6 +123,8 @@ final class SensorPlacementCoordinator {
 
         StepTimelineFactory.showOnlyStepComponents(step, in: scene)
 
+        applyBayerStep(step, in: scene)
+
         guard let name = Self.timelineName(for: step) else { return }
         do {
             try StepTimelineFactory.playTimeline(named: name, on: scene, looping: true)
@@ -122,6 +132,43 @@ final class SensorPlacementCoordinator {
             let libraries = StepTimelineFactory.debugFindAnimationLibraries(in: scene)
             print("SensorPlacementCoordinator: failed to play timeline \(name) - \(error). Animation library entries: \(libraries)")
         }
+    }
+
+    /// Step 3 is generated from the locked RGB reading the first time it's shown, then
+    /// started and stopped as the user moves through the steps.
+    ///
+    /// The build is deferred to here (rather than done at load) because it needs the colour
+    /// captured by "Lock Surface", which isn't known when the scene is first loaded.
+    private func applyBayerStep(_ step: Int, in scene: Entity) {
+        guard step == 3 else {
+            bayerAnimator.stop()
+            return
+        }
+
+        if bayerStep == nil {
+            guard let reading = lockedReading else { return }
+            do {
+                bayerStep = try BayerFilterStepFactory.make(reading: reading, in: scene)
+            } catch {
+                print("SensorPlacementCoordinator: failed to build Step 3 - \(error)")
+                return
+            }
+        }
+
+        guard let bayerStep else { return }
+        BayerFilterStepFactory.applyGroupVisibility(in: scene)
+        bayerAnimator.start(bayerStep)
+    }
+
+    /// How many bars get through per filter colour for the locked reading — useful for
+    /// driving the Step 3 caption text.
+    func bayerPassCounts() -> [BayerCellFilter: Int] {
+        guard let cells = bayerStep?.cells else { return [:] }
+        var counts: [BayerCellFilter: Int] = [:]
+        for cell in cells where cell.passesLight {
+            counts[cell.filter, default: 0] += 1
+        }
+        return counts
     }
 
     /// The incident light rays are Step 1's animation, so their loop runs only while
@@ -168,6 +215,10 @@ final class SensorPlacementCoordinator {
                 LightRayAssetFactory.forgetShineLoop(ray)
             }
         }
+        bayerAnimator.stop()
+        bayerStep = nil
+        lockedReading = nil
+
         sensorGroup = nil
         sensorContent = nil
         timelineScene = nil
