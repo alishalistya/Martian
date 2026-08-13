@@ -160,6 +160,42 @@ enum BayerFilterStepFactory {
     /// Prints the measured alignment numbers once per build — useful while tuning.
     static var logAlignment = true
 
+    /// Strips the light that shipped inside `bayer_filter.usdz`.
+    ///
+    /// The asset was exported from Blender with the scene's default lamp still in it — a
+    /// `SphereLight` at `/root/Light/Light`, intensity 318, radius 0.1. RealityKit imports
+    /// that as a real light, so simply showing Step 3 floods the whole AR scene. Step 2's
+    /// assets carry no light, which is why only Step 3 looks blown out.
+    static var removeAssetLights = true
+
+    /// Removes any light components found under `root`.
+    ///
+    /// Scoped to `Step3Components` by its caller on purpose: Step 1's light ray relies on a
+    /// real `SpotLightComponent`, and that lives under `Step1Components`.
+    @discardableResult
+    static func stripLights(from root: Entity) -> Int {
+        guard removeAssetLights else { return 0 }
+
+        var removed = 0
+        func visit(_ entity: Entity) {
+            if entity.components.has(PointLightComponent.self) {
+                entity.components.remove(PointLightComponent.self)
+                removed += 1
+            }
+            if entity.components.has(SpotLightComponent.self) {
+                entity.components.remove(SpotLightComponent.self)
+                removed += 1
+            }
+            if entity.components.has(DirectionalLightComponent.self) {
+                entity.components.remove(DirectionalLightComponent.self)
+                removed += 1
+            }
+            for child in entity.children { visit(child) }
+        }
+        visit(root)
+        return removed
+    }
+
     /// Gives each arriving white bar the same scale as the coloured bar it hands off to.
     ///
     /// The asset authors them differently — white is `(1, 3, 1)`, coloured `(0.9, 2.25, 0.9)` —
@@ -220,6 +256,13 @@ enum BayerFilterStepFactory {
     /// position within it. Returns the filter entity.
     @discardableResult
     static func applyStaging(in step3: Entity) -> Entity? {
+        // Kill the asset's stowaway lamp before anything else, so entering Step 3 doesn't
+        // light up the whole scene.
+        let removedLights = stripLights(from: step3)
+        if removedLights > 0, logAlignment {
+            print("BayerFilterStep: removed \(removedLights) light component(s) from \(step3GroupName)")
+        }
+
         // Place the filter first - it's part of what gets measured when compensating for
         // the rotation below.
         let filter = child(named: filterName, of: step3)
