@@ -31,7 +31,7 @@ final class SensorPlacementCoordinator {
 
     var contentEntity: Entity? { sensorContent }
 
-    func place(color: RGBReading, sensorDistance: Float, at transform: simd_float4x4, pixelBuffer: CVPixelBuffer?, in arView: ARView) async throws {
+    func place(sensorDistance: Float, at transform: simd_float4x4, pixelBuffer: CVPixelBuffer?, in arView: ARView) async throws {
         self.arView = arView
         let arAnchor = ARAnchor(name: "colorSensor", transform: transform)
         arView.session.add(anchor: arAnchor)
@@ -40,7 +40,7 @@ final class SensorPlacementCoordinator {
         let anchor = AnchorEntity(anchor: arAnchor)
 
         let content = Entity()
-        let body = try await SensorEntityFactory.make(color: color, sensorDistance: sensorDistance)
+        let body = try await SensorEntityFactory.make(sensorDistance: sensorDistance)
         content.addChild(body)
         content.addChild(makeSnapshotPlane(from: pixelBuffer))
         content.components.set(ZoomableComponent())

@@ -110,7 +110,7 @@ enum BayerFilterStepFactory {
 
     static var minimumThroughLengthFactor: Float = 0.15
 
-    static var throughLengthScale: Float = 1.5
+    static var throughLengthScale: Float = 1.0
 
     static func lengthFactor(passing: Int, outOf total: Int) -> Float {
         guard scaleThroughBarsByChannel, total > 0 else { return throughLengthScale }

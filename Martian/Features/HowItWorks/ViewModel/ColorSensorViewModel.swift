@@ -63,7 +63,6 @@ final class ColorSensorViewModel: ObservableObject {
             do {
                 try await placementCoordinator
                     .place(
-                        color: lockedRGB,
                         sensorDistance: sensorDistance,
                         at: transform,
                         pixelBuffer: latestPixelBuffer,
