@@ -30,32 +30,4 @@ enum RingMaterialFactory {
         material.blending = .transparent(opacity: 1.0)
         return material
     }
-
-    static func makeSpotMaterial() -> UnlitMaterial {
-        let size = 256
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
-        let image = renderer.image { ctx in
-            let cg = ctx.cgContext
-            let center = CGPoint(x: size / 2, y: size / 2)
-            let colors = [UIColor.white.withAlphaComponent(0.95).cgColor,
-                          UIColor.white.withAlphaComponent(0.0).cgColor] as CFArray
-            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                       colors: colors,
-                                       locations: [0.0, 1.0])!
-            cg.drawRadialGradient(gradient,
-                                  startCenter: center, startRadius: 0,
-                                  endCenter: center, endRadius: CGFloat(size / 2),
-                                  options: [])
-        }
-
-        var material = UnlitMaterial()
-        if let cg = image.cgImage,
-           let texture = try? TextureResource(image: cg, options: .init(semantic: .color)) {
-            material.color = .init(tint: .white.withAlphaComponent(0.999), texture: .init(texture))
-        } else {
-            material.color = .init(tint: .white.withAlphaComponent(0.6))
-        }
-        material.blending = .transparent(opacity: 1.0)
-        return material
-    }
 }

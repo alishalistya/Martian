@@ -63,18 +63,16 @@ final class SensorPlacementCoordinator {
         installGestures(on: arView)
     }
 
-    func showLightPath(reflectedColor: RGBReading, sensorDistance: Float) async -> LightPathEntities? {
+    func showLightPath(reflectedColor: RGBReading) async -> LightPathEntities? {
         guard let content = sensorContent else { return nil }
         lockedReading = reflectedColor
         if content.components[ExplainStepComponent.self] == nil {
             content.components.set(ExplainStepComponent())
         }
-        let path = await LightPathEntityFactory.make(sensorDistance: sensorDistance, reflectedColor: reflectedColor)
+        let path = await LightPathEntityFactory.make()
         for ray in path.incidentRays {
             content.addChild(ray)
         }
-        content.addChild(path.readingSpot)
-        content.addChild(path.reflectedRay)
         lightPath = path
         return path
     }

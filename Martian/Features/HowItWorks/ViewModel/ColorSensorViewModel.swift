@@ -91,7 +91,7 @@ final class ColorSensorViewModel: ObservableObject {
         explainStep = 1
         state = .explaining
         Task { @MainActor in
-            _ = await placementCoordinator.showLightPath(reflectedColor: lockedRGB, sensorDistance: sensorDistance)
+            _ = await placementCoordinator.showLightPath(reflectedColor: lockedRGB)
             await placementCoordinator.loadStepTimelines()
             pushExplainStep()
         }
