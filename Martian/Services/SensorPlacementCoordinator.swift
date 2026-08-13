@@ -19,9 +19,7 @@ final class SensorPlacementCoordinator {
     private var timelineBaseline: StepTimelineFactory.SceneBaseline?
     private var lightPath: LightPathEntities?
 
-    /// Step 3 is built in code from the RCP assets rather than played from an authored
-    /// timeline, so the number of bars getting through each filter colour can follow the
-    /// locked reading.
+    // for step 3
     private var lockedReading: RGBReading?
     private var bayerStep: BayerFilterStepEntities?
     private let bayerAnimator = BayerStepAnimator()
@@ -78,45 +76,29 @@ final class SensorPlacementCoordinator {
         content.addChild(path.readingSpot)
         content.addChild(path.reflectedRay)
         lightPath = path
-        // The shine loop is Step 1's animation, so it's started by `applyExplainStep`
-        // rather than here - otherwise it would run through every step.
         return path
     }
 
-    /// Loads the "BayerFilterAnimation" Reality Composer Pro scene (once) and attaches it
-    /// under the sensor content, so its authored Timelines (Step2, Step4, ...) can be played.
+    // load BayerFilterAnimation from RCP
     func loadStepTimelines() async {
         guard timelineScene == nil, let content = sensorContent else { return }
         do {
             let scene = try await StepTimelineFactory.loadScene()
             content.addChild(scene)
             timelineScene = scene
-            // Snapshot the authored pose before anything touches it, so every step can be
-            // replayed from a clean start instead of from a half-finished Timeline.
             timelineBaseline = StepTimelineFactory.captureBaseline(of: scene)
-            // Hide every Step*Components group until a step actually activates one -
-            // otherwise everything the scene contains shows up at once.
             StepTimelineFactory.showOnlyStepComponents(0, in: scene)
         } catch {
             print("SensorPlacementCoordinator: failed to load step timelines - \(error)")
         }
     }
 
-    /// Makes the scene reflect `step`: shows only that step's Step*Components group, runs
-    /// Step 1's procedural light-ray loop only while Step 1 is current, and plays the
-    /// mapped Reality Composer Pro Timeline (looping) for the steps that have one.
     func applyExplainStep(_ step: Int) {
         applyLightRayLoop(forStep: step)
 
         guard let scene = timelineScene else { return }
-
-        // Stop whatever the previous step was running before re-filtering, so a
-        // half-finished Timeline can't keep mutating entities for a step we've left.
         StepTimelineFactory.stopAllTimelines(in: scene)
 
-        // Rewind to the authored pose. Without this, a step interrupted part-way leaves its
-        // entities mid-animation and replaying it tweens out of that stale pose instead of
-        // running the step from the beginning.
         if let baseline = timelineBaseline {
             StepTimelineFactory.restoreBaseline(baseline, in: scene)
         }
@@ -134,11 +116,6 @@ final class SensorPlacementCoordinator {
         }
     }
 
-    /// Step 3 is generated from the locked RGB reading the first time it's shown, then
-    /// started and stopped as the user moves through the steps.
-    ///
-    /// The build is deferred to here (rather than done at load) because it needs the colour
-    /// captured by "Lock Surface", which isn't known when the scene is first loaded.
     private func applyBayerStep(_ step: Int, in scene: Entity) {
         guard step == 3 else {
             bayerAnimator.stop()
@@ -160,8 +137,6 @@ final class SensorPlacementCoordinator {
         bayerAnimator.start(bayerStep)
     }
 
-    /// How many bars get through per filter colour for the locked reading — useful for
-    /// driving the Step 3 caption text.
     func bayerPassCounts() -> [BayerCellFilter: Int] {
         guard let cells = bayerStep?.cells else { return [:] }
         var counts: [BayerCellFilter: Int] = [:]
@@ -171,8 +146,6 @@ final class SensorPlacementCoordinator {
         return counts
     }
 
-    /// The incident light rays are Step 1's animation, so their loop runs only while
-    /// Step 1 is the current step and is stopped on every other step.
     private func applyLightRayLoop(forStep step: Int) {
         guard let rays = lightPath?.incidentRays else { return }
         for ray in rays {

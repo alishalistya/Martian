@@ -18,6 +18,7 @@ struct BayerCell {
     let incoming: Entity
     let through: Entity
     let passesLight: Bool
+    let lengthFactor: Float
 }
 
 struct BayerFilterStepEntities {
@@ -104,6 +105,26 @@ enum BayerFilterStepFactory {
     }
 
     static var matchIncomingBarToThrough = true
+
+    static var scaleThroughBarsByChannel = true
+
+    static var minimumThroughLengthFactor: Float = 0.15
+
+    static var throughLengthScale: Float = 1.5
+
+    static func lengthFactor(passing: Int, outOf total: Int) -> Float {
+        guard scaleThroughBarsByChannel, total > 0 else { return throughLengthScale }
+        let share = min(max(Float(passing) / Float(total), 0), 1)
+        let shape = minimumThroughLengthFactor + (1 - minimumThroughLengthFactor) * share
+        return shape * throughLengthScale
+    }
+
+    static func applyThroughBarLengths(to cells: [BayerCell]) {
+        guard scaleThroughBarsByChannel else { return }
+        for cell in cells where cell.passesLight {
+            cell.through.transform.scale.y *= cell.lengthFactor
+        }
+    }
 
     static func applyBarScaleMatch(to cells: [BayerCell]) {
         guard matchIncomingBarToThrough else { return }
@@ -204,6 +225,7 @@ enum BayerFilterStepFactory {
         let zs = uniqueSorted(collected.map { $0.position.z }).reversed().map { $0 }
 
         var passing = Set<Int>()
+        var lengthFactors: [BayerCellFilter: Float] = [:]
         for filter in BayerCellFilter.allCases {
             let indices = collected.indices
                 .filter { collected[$0].filter == filter }
@@ -212,6 +234,7 @@ enum BayerFilterStepFactory {
                     return (a.z, a.x) > (b.z, b.x)
                 }
             let count = passingCellCount(for: filter, reading: reading, cellCount: indices.count)
+            lengthFactors[filter] = lengthFactor(passing: count, outOf: indices.count)
             for offset in spreadIndices(count: count, outOf: indices.count) {
                 passing.insert(indices[offset])
             }
@@ -229,7 +252,8 @@ enum BayerFilterStepFactory {
                                     position: item.position,
                                     incoming: item.incoming,
                                     through: item.through,
-                                    passesLight: passes))
+                                    passesLight: passes,
+                                    lengthFactor: lengthFactors[item.filter] ?? 1))
         }
 
         if matchIncomingBarToThrough {

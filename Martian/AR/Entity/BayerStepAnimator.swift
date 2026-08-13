@@ -24,6 +24,7 @@ final class BayerStepAnimator {
         let token = generation
 
         BayerFilterStepFactory.applyBarScaleMatch(to: entities.cells)
+        BayerFilterStepFactory.applyThroughBarLengths(to: entities.cells)
 
         baseTransforms.removeAll()
         baseHalfHeights.removeAll()
@@ -31,6 +32,7 @@ final class BayerStepAnimator {
             baseTransforms[cell.incoming.id] = cell.incoming.transform
             baseTransforms[cell.through.id] = cell.through.transform
             baseHalfHeights[cell.incoming.id] = cell.incoming.visualBounds(relativeTo: cell.incoming.parent).extents.y / 2
+            baseHalfHeights[cell.through.id] = cell.through.visualBounds(relativeTo: cell.through.parent).extents.y / 2
         }
 
         runCycle(token)
@@ -69,7 +71,7 @@ final class BayerStepAnimator {
                     self.placeAtHandoff(cell, travel: entities.incomingTravel)
                     cell.incoming.isEnabled = false
                     cell.through.isEnabled = true
-                    self.move(cell.through, byY: -entities.throughTravel,
+                    self.move(cell.through, byY: -entities.throughTravel * cell.lengthFactor,
                               duration: BayerFilterStepFactory.throughDuration)
                 } else {
                     self.squash(cell.incoming, travel: entities.incomingTravel,
@@ -124,6 +126,12 @@ final class BayerStepAnimator {
         var handoff = throughBase
         handoff.translation = incomingBase.translation
         handoff.translation.y -= travel
+
+        if let incomingHalf = baseHalfHeights[cell.incoming.id],
+           let throughHalf = baseHalfHeights[cell.through.id] {
+            handoff.translation.y -= (incomingHalf - throughHalf)
+        }
+
         cell.through.transform = handoff
     }
 
