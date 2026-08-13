@@ -15,7 +15,6 @@ struct LightPathEntities {
 }
 
 enum LightPathEntityFactory {
-    
     static var rayLength: Float = 0.0045
     static var raySourceHeight: Float = 0.047
     static var ledOffsets: [SIMD2<Float>] = [
@@ -34,8 +33,6 @@ enum LightPathEntityFactory {
         for (ray, offset) in zip(rays, ledOffsets) {
             ray.position = [offset.x, raySourceHeight, offset.y]
             ray.isEnabled = false
-            // The incident cones belong to Step 1 only - they're hidden again as soon as
-            // the user moves on, rather than lingering behind the later steps.
             ray.components.set(ExplainStepVisibilityComponent(minStep: 1, maxStep: 1))
             incidentRays.append(ray)
         }

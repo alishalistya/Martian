@@ -31,7 +31,6 @@ enum RingMaterialFactory {
         return material
     }
 
-    // Soft radial gradient used as the light "reading spot" on a surface
     static func makeSpotMaterial() -> UnlitMaterial {
         let size = 256
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))

@@ -12,7 +12,6 @@ enum LightRayAssetError: Error {
 }
 
 enum LightRayAssetFactory {
-
     static var targetDiameter: Float = 0.005
     static var lightColor: UIColor = .white
     static var lightIntensityScale: Float = 0.001
@@ -29,7 +28,6 @@ enum LightRayAssetFactory {
         do {
             let scene = try await Entity(named: sceneName, in: howITWorksBundle)
             
-            // only take the light ray from all entities
             for child in scene.children where child.name != step1ComponentsName {
                 child.isEnabled = false
             }
@@ -103,16 +101,8 @@ enum LightRayAssetFactory {
         }
     }
 
-    /// The ray's authored full-length Y scale, captured the first time a loop is started
-    /// and then kept for the lifetime of the entity.
-    ///
-    /// This must never be re-derived from `transform.scale.y` after a loop has run: stopping
-    /// mid-grow leaves the live transform holding a partial scale, so re-reading it would
-    /// lower the ceiling every time the loop restarted (shrink -> half, then shrink -> quarter).
     private static var loopFullScaleY: [Entity.ID: Float] = [:]
 
-    /// Bumped on every play/stop so a delayed start that has since been cancelled can tell
-    /// it's stale and bail out instead of reviving a loop for a step we've already left.
     private static var loopGeneration: [Entity.ID: Int] = [:]
 
     static func playShineInLoop(_ rayContainer: Entity, duration: TimeInterval = 3.0, delay: TimeInterval = 0) {
@@ -122,8 +112,6 @@ enum LightRayAssetFactory {
         let generation = (loopGeneration[rayContainer.id] ?? 0) + 1
         loopGeneration[rayContainer.id] = generation
 
-        // Clear any in-flight animation so the new loop starts from t = 0 rather than
-        // blending out of whatever the previous one was mid-way through.
         rayContainer.stopAllAnimations()
 
         var shrunk = rayContainer.transform
@@ -150,11 +138,6 @@ enum LightRayAssetFactory {
         }
     }
 
-    /// Stops a running shine loop and restores the ray to its full length, so it reads as
-    /// a steady beam rather than a stump frozen mid-grow.
-    ///
-    /// The captured full scale is deliberately *kept* — the next `playShineInLoop` needs it
-    /// to animate back out to the original length.
     static func stopShineLoop(_ rayContainer: Entity) {
         loopGeneration[rayContainer.id] = (loopGeneration[rayContainer.id] ?? 0) + 1
         rayContainer.stopAllAnimations()
@@ -166,7 +149,6 @@ enum LightRayAssetFactory {
         }
     }
 
-    /// Drops the cached loop state for a ray that's being torn down.
     static func forgetShineLoop(_ rayContainer: Entity) {
         loopFullScaleY.removeValue(forKey: rayContainer.id)
         loopGeneration.removeValue(forKey: rayContainer.id)
