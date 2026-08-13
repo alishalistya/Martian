@@ -66,7 +66,7 @@ struct HowItWorksView: View {
                     explainPanel
                 }
             }
-            .padding(.bottom, 50)
+            .padding(40)
         }
     }
 
@@ -103,7 +103,7 @@ struct HowItWorksView: View {
     private var introBubble: some View {
         VStack(alignment: .leading, spacing: 14){
             Text(
-                "This is how my color sensor actually works in real life!\nAmazing, right? How this tiny part can see all kinds of colors!"
+                "This is how my color sensor looks like in real life!\nIt's tiny, but it can recognize all kinds of colors. \nAmazing, right?"
             )
             .font(.headline.bold())
             .foregroundStyle(.white)
@@ -128,25 +128,11 @@ struct HowItWorksView: View {
 
     // Panel pas explaining
     private var explainPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(viewModel.currentExplainStep.title)
-                .font(.title3.bold())
-                .foregroundStyle(.white)
-            
-            Text(viewModel.currentExplainStep.description)
-                .font(.body)
-                .foregroundStyle(.white.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
-            
-            HStack(spacing: 12) {
-                Spacer()
-                actionButton("Reset", .orange) { viewModel.reset() }
-            }
-        }
-        .padding(20)
-        .background(
-            .black.opacity(0.75),
-            in: RoundedRectangle(cornerRadius: 16)
+        StepBubble(
+            title: viewModel.currentExplainStep.title,
+            description: viewModel.currentExplainStep.description,
+            currentStep: viewModel.explainStep,
+            totalSteps: ExplainStepLibrary.steps.count
         )
         .padding(.horizontal, 20)
     }

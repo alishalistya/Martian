@@ -15,24 +15,24 @@ struct ExplainStepContent {
 enum ExplainStepLibrary {
     static let steps: [ExplainStepContent] = [
         ExplainStepContent(
-            title: "Step 1: Shine the Light",
-            description: "First, my LED Lamp shines a bright white light onto an object. This helps me 'see' the object's color, even when the room isn't very bright!"
+            title: " Step 1: Shine the Light",
+            description: "First, my LED Lamp shines a bright white light onto an object. \nThis helps me 'see' the object's color, even when the room isn't very bright!"
         ),
         ExplainStepContent(
-            title: "Step 2: Light Bounces Back",
-            description: "When the light hits the object, some of it bounces back toward me. The color of the object changes which colors of light are reflected!"
+            title: " Step 2: Light Bounces Back",
+            description: "When the light hits the object, some of it bounces back toward me. \nThe color of the object changes which colors of light are reflected!"
         ),
         ExplainStepContent(
-            title: "Step 3: Detect the Colors",
-            description: "Now my RGB Sensor Chip gets to work! The reflected light enters my sensor, where tiny color filters separate the red, green, and blue light. My photodiodes then detect each color and turn the light into electrical current!"
+            title: " Step 3: Detect the Colors",
+            description: "Now my RGB Sensor Chip gets to work! \nThe reflected light enters my sensor, where tiny color filters separate the red, green, and blue light. \nMy photodiodes then detect each color and turn the light into electrical current!"
         ),
         ExplainStepContent(
-            title: "Step 4: Turn Light Into Signals",
-            description: "Now the sensor turns the light it detects into electrical signals. These signals carry information about the color back to my brain!"
+            title: " Step 4: Turn Light Into Signals",
+            description: "Now the sensor turns the light it detects into electrical signals. \nThese signals carry information about the color back to my brain!"
         ),
         ExplainStepContent(
-            title: "Step 5: I Know the Color!",
-            description: "The signal then reaches Arduino, my brain! It reads the signal and turns it into color data. Ta-da! Now I know the color!"
+            title: " Step 5: I Know the Color!",
+            description: "The signal then reaches Arduino, my brain! \nIt reads the signals and how much red, green, and blue light the sensor detected. \nTogether, these 3 values tell me the color! \nTa-da! Now I know the color!"
         )
     ]
 }
