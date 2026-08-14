@@ -104,9 +104,9 @@ final class SensorPlacementCoordinator {
         StepTimelineFactory.showOnlyStepComponents(step, in: scene)
         StepTimelineFactory.applyHiddenEntities(forStep: step, in: scene)
 
-        LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
-
         applyBayerStep(step, in: scene)
+
+        LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
 
         guard let name = Self.timelineName(for: step) else { return }
         do {
@@ -121,6 +121,7 @@ final class SensorPlacementCoordinator {
         guard step == 3 else {
             bayerAnimator.stop()
             BayerFilterStepFactory.cancelEntranceAnimations()
+            BayerFilterStepFactory.clearFilterRestBounds()
             return
         }
 

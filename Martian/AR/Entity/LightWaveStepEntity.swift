@@ -18,6 +18,8 @@ struct LightWaveStage {
     var beamHeight: Float
     var position: SIMD3<Float>
     var rotationDegrees: SIMD3<Float>?
+
+    var alignsToFilter: Bool = false
 }
 
 enum LightWaveStageFactory {
@@ -28,8 +30,9 @@ enum LightWaveStageFactory {
                           position: SIMD3<Float>(0, 0.020, 0)),
         3: LightWaveStage(groupName: "Step3Components",
                           entityName: "LightWaveRevised",
-                          beamHeight: 0.060,
-                          position: SIMD3<Float>(0, 0.110, 0))
+                          beamHeight: 0.025,
+                          position: SIMD3<Float>(0, 0.035, 0),
+                          alignsToFilter: true)
     ]
 
     static var logPlacement = true
@@ -46,6 +49,13 @@ enum LightWaveStageFactory {
     static var removeAssetLights = true
 
     static var flattenBeamShading = true
+
+    static var alignBeamToFilter = true
+
+    static var beamSurfaceGap: Float = 0.002
+    static var beamFilterGap: Float = 0.002
+
+    static var surfaceEntityName = "surfaceSnapshot"
 
     static func apply(forStep step: Int, in scene: Entity, reading: RGBReading? = nil) {
         guard let stage = stages[step],
@@ -73,6 +83,8 @@ enum LightWaveStageFactory {
                              * simd_quatf(angle: radians.z, axis: [0, 0, 1])
         }
 
+        let aligned = stage.alignsToFilter && alignBeam(wave, in: group)
+
         if logPlacement {
             let after = wave.visualBounds(relativeTo: group).extents
             print("""
@@ -80,8 +92,58 @@ enum LightWaveStageFactory {
               height  \(before) -> \(after.y)   (target \(stage.beamHeight))
               extents \(after)
               position \(wave.position)
+              aligned \(aligned)
             """)
         }
+    }
+
+    @discardableResult
+    private static func alignBeam(_ wave: Entity, in group: Entity) -> Bool {
+        guard alignBeamToFilter,
+              let filter = BayerFilterStepFactory.filterRestBounds,
+              let surfaceY = surfaceHeight(in: group) else { return false }
+
+        let bottom: Float
+        let top: Float
+        if surfaceY > filter.max.y {
+            bottom = filter.max.y + beamFilterGap
+            top = surfaceY - beamSurfaceGap
+        } else {
+            bottom = surfaceY + beamSurfaceGap
+            top = filter.min.y - beamFilterGap
+        }
+
+        let height = top - bottom
+        guard height > 0 else {
+            if logPlacement {
+                print("""
+                LightWave align skipped: no room
+                  surface Y     = \(surfaceY)
+                  filter bounds = \(filter.min.y) ... \(filter.max.y)
+                """)
+            }
+            return false
+        }
+
+        let current = wave.visualBounds(relativeTo: group).extents.y
+        guard current > 0 else { return false }
+
+        wave.transform.scale *= (height / current)
+
+        let centre = wave.visualBounds(relativeTo: group).center.y
+        let delta = (bottom + height / 2) - centre
+        wave.setPosition(wave.position(relativeTo: group) + SIMD3<Float>(0, delta, 0),
+                          relativeTo: group)
+
+        return true
+    }
+
+    private static func surfaceHeight(in group: Entity) -> Float? {
+        var root = group
+        while let parent = root.parent { root = parent }
+
+        guard let surface = findDescendant(named: surfaceEntityName, in: root) else { return nil }
+        return group.convert(position: .zero, from: surface).y
     }
 
     private static func tintColour(for reading: RGBReading?) -> UIColor? {

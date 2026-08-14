@@ -59,6 +59,12 @@ enum BayerFilterStepFactory {
 
     static var filterScale: Float = 0.1
 
+    static private(set) var filterRestBounds: BoundingBox?
+
+    static func clearFilterRestBounds() {
+        filterRestBounds = nil
+    }
+
     static var photodiodeEntityName = "Comp___Photodiode"
 
     static var animateAssemblyEntrance = true
@@ -189,6 +195,8 @@ enum BayerFilterStepFactory {
         let filter = child(named: filterName, of: step3)
         filter?.position = filterPosition + filterOffset
         filter?.transform.scale = SIMD3(repeating: filterScale)
+
+        filterRestBounds = filter.map { $0.visualBounds(relativeTo: step3) }
 
         step3.transform.scale = SIMD3(repeating: groupScale)
         step3.position = groupPosition

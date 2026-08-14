@@ -441,3 +441,28 @@ Do not touch `isEnabled` yourself.
 `groupScale`, `groupPosition`, `groupRotationDegrees`, `filterPosition`, `throughTravel`,
 `blockedSquashFactor`, and the phase durations. `autoAlignBarsToFilter` keeps the bars landing
 on the filter surface as you move it, so the two do not need tuning in lockstep.
+
+**Positioning the step 3 light wave.** Do not hand-tune it. `LightWaveStageFactory.alignBeamToFilter`
+measures the gap between the surface snapshot and the filter's resting bounds and fits the beam
+into it, so it tracks `filterPosition` and `groupScale` automatically. Only `beamSurfaceGap` and
+`beamFilterGap` are meant to be adjusted; the `beamHeight` / `position` in `stages[3]` are a
+fallback for when alignment is switched off.
+
+Alignment is **opt-in per stage** via `LightWaveStage.alignsToFilter`, and only step 3 sets it.
+`filterRestBounds` is a static measured in `Step3Components` local space, so letting any other
+stage read it would place that stage's beam from a foreign coordinate space — step 2's wave
+would silently move the first time the user visited step 3 and came back. `applyBayerStep`
+also clears the bounds on leaving step 3, so a stale value cannot outlive the step.
+
+Two traps live here. `Step3Components` carries a **180° flip about X**, so a larger local `y`
+puts an entity *lower* in the world and the filter's world-facing underside is its local
+`max.y` — `alignBeam` derives the side from geometry rather than assuming it. And the surface
+snapshot is **not** part of step 3: it is a sibling of the timeline scene, pinned at content
+`y = 0.001` by `SurfaceSnapshotEntity`, so nothing you change inside `Step3Components` moves it.
+
+**Order of operations in `applyExplainStep`.** `LightWaveStageFactory.apply` must run *after*
+`applyBayerStep`. `restoreBaseline` rewinds the filter to its authored pose on every step
+entry, and only `BayerFilterStepFactory.applyStaging` moves it back to `filterPosition` —
+aligning the beam before that would measure the wrong pose. `applyStaging` caches
+`filterRestBounds` at that moment precisely so the beam can be aligned against a resting
+filter rather than one mid-entrance-tween.
