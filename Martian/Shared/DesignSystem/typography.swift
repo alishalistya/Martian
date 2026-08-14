@@ -7,12 +7,22 @@
 
 import SwiftUI
 
-struct typography: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
+enum Typography {
+    static let title = Font.custom("SudoVar-Bold", size: 65)
+    static let caption = Font.custom("SudoVar-Regular", size: 35)
+    static let label = Font.custom("SudoVar-Regular", size: 20)
 }
 
-#Preview {
-    typography()
+extension View {
+    func titleText(_ color: Color = Palette.textPrimary) -> some View {
+        font(Typography.title).foregroundStyle(color)
+    }
+
+    func captionText(_ color: Color = Palette.textPrimary) -> some View {
+        font(Typography.caption).foregroundStyle(color)
+    }
+
+    func labelText(_ color: Color = Palette.textPrimary) -> some View {
+        font(Typography.label).foregroundStyle(color)
+    }
 }
