@@ -71,6 +71,31 @@ enum BayerFilterStepFactory {
 
     static var photodiodeOffset = SIMD3<Float>.zero
 
+    static var forcePhotodiodeOpaque = true
+
+    static var photodiodeDoubleSided = true
+
+    static func makeOpaque(_ root: Entity) {
+        guard forcePhotodiodeOpaque else { return }
+
+        func visit(_ entity: Entity) {
+            if var model = entity.components[ModelComponent.self] {
+                model.materials = model.materials.map { material in
+                    guard var pbr = material as? PhysicallyBasedMaterial else { return material }
+                    pbr.blending = .opaque
+                    pbr.opacityThreshold = nil
+                    if photodiodeDoubleSided {
+                        pbr.faceCulling = .none
+                    }
+                    return pbr
+                }
+                entity.components.set(model)
+            }
+            for child in entity.children { visit(child) }
+        }
+        visit(root)
+    }
+
     private static var photodiodeBaseScale: SIMD3<Float>?
 
     private static var photodiodeBasePosition: SIMD3<Float>?
@@ -249,6 +274,8 @@ enum BayerFilterStepFactory {
             let basePosition = photodiodeBasePosition ?? diode.position
             photodiodeBasePosition = basePosition
             diode.position = basePosition + photodiodeOffset
+
+            makeOpaque(diode)
         }
 
         filterRestBounds = filter.map { $0.visualBounds(relativeTo: step3) }
