@@ -57,6 +57,21 @@ enum BayerFilterStepFactory {
 
     static var filterOffset = SIMD3<Float>.zero
 
+    static var filterScale: Float = 0.1
+
+    static var filterStartScale: Float = 0.03
+    static var filterStartPosition = SIMD3<Float>(0, -0.04, 0)
+
+    static var animateFilterEntrance = true
+    static var filterGrowDuration: TimeInterval = 2.03
+
+    static var barsWaitForFilterEntrance = true
+
+    static var barStartDelay: TimeInterval {
+        guard animateFilterEntrance, barsWaitForFilterEntrance else { return 0 }
+        return filterGrowDuration
+    }
+
     static var autoAlignBarsToFilter = true
 
     static var filterContactGap: Float = 0
@@ -108,9 +123,9 @@ enum BayerFilterStepFactory {
 
     static var scaleThroughBarsByChannel = true
 
-    static var minimumThroughLengthFactor: Float = 0.15
+    static var minimumThroughLengthFactor: Float = 0.25
 
-    static var throughLengthScale: Float = 1.0
+    static var throughLengthScale: Float = 1
 
     static func lengthFactor(passing: Int, outOf total: Int) -> Float {
         guard scaleThroughBarsByChannel, total > 0 else { return throughLengthScale }
@@ -162,6 +177,7 @@ enum BayerFilterStepFactory {
 
         let filter = child(named: filterName, of: step3)
         filter?.position = filterPosition + filterOffset
+        filter?.transform.scale = SIMD3(repeating: filterScale)
 
         step3.transform.scale = SIMD3(repeating: groupScale)
         step3.position = groupPosition
@@ -184,6 +200,24 @@ enum BayerFilterStepFactory {
         }
 
         return filter
+    }
+
+    static func playFilterEntrance(in scene: Entity) {
+        guard animateFilterEntrance,
+              let step3 = findDescendant(named: step3GroupName, in: scene),
+              let filter = child(named: filterName, of: step3) else { return }
+
+        let target = filter.transform
+
+        var start = target
+        start.scale = SIMD3(repeating: filterStartScale)
+        start.translation = filterStartPosition
+        filter.transform = start
+
+        filter.move(to: target,
+                     relativeTo: filter.parent,
+                     duration: filterGrowDuration,
+                     timingFunction: .easeInOut)
     }
 
     static func make(reading: RGBReading, in scene: Entity) throws -> BayerFilterStepEntities {

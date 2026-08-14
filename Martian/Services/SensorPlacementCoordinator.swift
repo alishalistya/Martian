@@ -137,7 +137,8 @@ final class SensorPlacementCoordinator {
 
         guard let bayerStep else { return }
         BayerFilterStepFactory.applyGroupVisibility(in: scene)
-        bayerAnimator.start(bayerStep)
+        BayerFilterStepFactory.playFilterEntrance(in: scene)
+        bayerAnimator.start(bayerStep, after: BayerFilterStepFactory.barStartDelay)
     }
 
     func bayerPassCounts() -> [BayerCellFilter: Int] {

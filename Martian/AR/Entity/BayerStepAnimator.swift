@@ -16,7 +16,7 @@ final class BayerStepAnimator {
 
     var isRunning: Bool { entities != nil }
 
-    func start(_ entities: BayerFilterStepEntities) {
+    func start(_ entities: BayerFilterStepEntities, after delay: TimeInterval = 0) {
         stop()
 
         self.entities = entities
@@ -35,7 +35,19 @@ final class BayerStepAnimator {
             baseHalfHeights[cell.through.id] = cell.through.visualBounds(relativeTo: cell.through.parent).extents.y / 2
         }
 
-        runCycle(token)
+        guard delay > 0 else {
+            runCycle(token)
+            return
+        }
+
+        for cell in entities.cells {
+            cell.incoming.isEnabled = false
+            cell.through.isEnabled = false
+        }
+
+        schedule(after: delay, token: token) { [weak self] in
+            self?.runCycle(token)
+        }
     }
 
     func stop() {
