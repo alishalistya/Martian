@@ -12,15 +12,25 @@ enum LightWaveTint {
     case reflectedReading
 }
 
+struct LightWaveStage {
+    var groupName: String
+    var entityName: String
+    var beamHeight: Float
+    var position: SIMD3<Float>
+    var rotationDegrees: SIMD3<Float>?
+}
+
 enum LightWaveStageFactory {
-    static var groupName = "Step2Components"
-    static var entityName = "LightWave"
-
-    static var beamHeight: Float = 0.035
-
-    static var position = SIMD3<Float>(0, 0.020, 0)
-
-    static var rotationDegrees: SIMD3<Float>?
+    static var stages: [Int: LightWaveStage] = [
+        2: LightWaveStage(groupName: "Step2Components",
+                          entityName: "LightWave",
+                          beamHeight: 0.030,
+                          position: SIMD3<Float>(0, 0.020, 0)),
+        3: LightWaveStage(groupName: "Step3Components",
+                          entityName: "LightWaveRevised",
+                          beamHeight: 0.060,
+                          position: SIMD3<Float>(0, 0.110, 0))
+    ]
 
     static var logPlacement = true
 
@@ -37,9 +47,10 @@ enum LightWaveStageFactory {
 
     static var flattenBeamShading = true
 
-    static func apply(in scene: Entity, reading: RGBReading? = nil) {
-        guard let group = scene.findEntity(named: groupName),
-              let wave = findDescendant(named: entityName, in: group) else { return }
+    static func apply(forStep step: Int, in scene: Entity, reading: RGBReading? = nil) {
+        guard let stage = stages[step],
+              let group = scene.findEntity(named: stage.groupName),
+              let wave = findDescendant(named: stage.entityName, in: group) else { return }
 
         if removeAssetLights {
             stripLights(from: wave)
@@ -52,10 +63,10 @@ enum LightWaveStageFactory {
         let before = wave.visualBounds(relativeTo: group).extents.y
         guard before > 0 else { return }
 
-        wave.transform.scale *= (beamHeight / before)
-        wave.position = position
+        wave.transform.scale *= (stage.beamHeight / before)
+        wave.position = stage.position
 
-        if let degrees = rotationDegrees {
+        if let degrees = stage.rotationDegrees {
             let radians = degrees * (.pi / 180)
             wave.orientation = simd_quatf(angle: radians.x, axis: [1, 0, 0])
                              * simd_quatf(angle: radians.y, axis: [0, 1, 0])
@@ -65,8 +76,8 @@ enum LightWaveStageFactory {
         if logPlacement {
             let after = wave.visualBounds(relativeTo: group).extents
             print("""
-            LightWave placement:
-              height  \(before) -> \(after.y)   (target \(beamHeight))
+            LightWave placement (step \(step), \(stage.entityName)):
+              height  \(before) -> \(after.y)   (target \(stage.beamHeight))
               extents \(after)
               position \(wave.position)
             """)

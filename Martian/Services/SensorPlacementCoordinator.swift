@@ -104,9 +104,7 @@ final class SensorPlacementCoordinator {
         StepTimelineFactory.showOnlyStepComponents(step, in: scene)
         StepTimelineFactory.applyHiddenEntities(forStep: step, in: scene)
 
-        if step == 2 {
-            LightWaveStageFactory.apply(in: scene, reading: lockedReading)
-        }
+        LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
 
         applyBayerStep(step, in: scene)
 
@@ -122,6 +120,7 @@ final class SensorPlacementCoordinator {
     private func applyBayerStep(_ step: Int, in scene: Entity) {
         guard step == 3 else {
             bayerAnimator.stop()
+            BayerFilterStepFactory.cancelEntranceAnimations()
             return
         }
 
@@ -137,7 +136,7 @@ final class SensorPlacementCoordinator {
 
         guard let bayerStep else { return }
         BayerFilterStepFactory.applyGroupVisibility(in: scene)
-        BayerFilterStepFactory.playFilterEntrance(in: scene)
+        BayerFilterStepFactory.playEntranceAnimations(in: scene)
         bayerAnimator.start(bayerStep, after: BayerFilterStepFactory.barStartDelay)
     }
 
@@ -193,6 +192,7 @@ final class SensorPlacementCoordinator {
             }
         }
         bayerAnimator.stop()
+        BayerFilterStepFactory.cancelEntranceAnimations()
         bayerStep = nil
         lockedReading = nil
 

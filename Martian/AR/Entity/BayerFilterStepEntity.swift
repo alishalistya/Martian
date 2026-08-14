@@ -59,17 +59,28 @@ enum BayerFilterStepFactory {
 
     static var filterScale: Float = 0.1
 
-    static var filterStartScale: Float = 0.03
-    static var filterStartPosition = SIMD3<Float>(0, -0.04, 0)
+    static var photodiodeEntityName = "Comp___Photodiode"
 
-    static var animateFilterEntrance = true
+    static var animateAssemblyEntrance = true
+
+    static var assemblyStartScaleFactor: Float = 0.3
+
+    static var assemblyStartOffset = SIMD3<Float>(0, -0.06, 0)
+
+    static var assemblyGrowDuration: TimeInterval = 2.03
+
+    static var filterRestScale: Float = 0.03
+
+    static var filterRestPosition = SIMD3<Float>(0, -0.04, 0)
+
+    static var animateFilterGrowth = true
     static var filterGrowDuration: TimeInterval = 2.03
 
-    static var barsWaitForFilterEntrance = true
+    static var barsWaitForEntrance = true
 
     static var barStartDelay: TimeInterval {
-        guard animateFilterEntrance, barsWaitForFilterEntrance else { return 0 }
-        return filterGrowDuration
+        guard barsWaitForEntrance, animateAssemblyEntrance else { return 0 }
+        return assemblyGrowDuration + (animateFilterGrowth ? filterGrowDuration : 0)
     }
 
     static var autoAlignBarsToFilter = true
@@ -202,22 +213,74 @@ enum BayerFilterStepFactory {
         return filter
     }
 
-    static func playFilterEntrance(in scene: Entity) {
-        guard animateFilterEntrance,
+    private static var entranceGeneration = 0
+
+    static func cancelEntranceAnimations() {
+        entranceGeneration += 1
+    }
+
+    static func playEntranceAnimations(in scene: Entity) {
+        guard animateAssemblyEntrance,
               let step3 = findDescendant(named: step3GroupName, in: scene),
-              let filter = child(named: filterName, of: step3) else { return }
+              let diode = child(named: photodiodeEntityName, of: step3) else { return }
 
-        let target = filter.transform
+        entranceGeneration += 1
+        let token = entranceGeneration
 
-        var start = target
-        start.scale = SIMD3(repeating: filterStartScale)
-        start.translation = filterStartPosition
-        filter.transform = start
+        let pivot = diode.position
+        let factor = assemblyStartScaleFactor
 
-        filter.move(to: target,
-                     relativeTo: filter.parent,
-                     duration: filterGrowDuration,
+        func startPose(for target: Transform) -> Transform {
+            var start = target
+            start.scale = target.scale * factor
+            start.translation = pivot + (target.translation - pivot) * factor + assemblyStartOffset
+            return start
+        }
+
+        let diodeTarget = diode.transform
+        playEntrance(diode, from: startPose(for: diodeTarget), to: diodeTarget,
+                     duration: assemblyGrowDuration, token: token)
+
+        guard let filter = child(named: filterName, of: step3) else { return }
+
+        let filterFinal = filter.transform
+
+        var filterRest = filterFinal
+        filterRest.scale = SIMD3(repeating: filterRestScale)
+        filterRest.translation = filterRestPosition
+
+        playEntrance(filter, from: startPose(for: filterRest), to: filterRest,
+                     duration: assemblyGrowDuration, token: token)
+
+        guard animateFilterGrowth else { return }
+        scheduleMove(filter, to: filterFinal, duration: filterGrowDuration,
+                     delay: assemblyGrowDuration, token: token)
+    }
+
+    private static func playEntrance(_ entity: Entity,
+                                      from start: Transform,
+                                      to target: Transform,
+                                      duration: TimeInterval,
+                                      token: Int) {
+        entity.transform = start
+        entity.move(to: target,
+                     relativeTo: entity.parent,
+                     duration: duration,
                      timingFunction: .easeInOut)
+    }
+
+    private static func scheduleMove(_ entity: Entity,
+                                      to target: Transform,
+                                      duration: TimeInterval,
+                                      delay: TimeInterval,
+                                      token: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak entity] in
+            guard let entity, token == entranceGeneration else { return }
+            entity.move(to: target,
+                         relativeTo: entity.parent,
+                         duration: duration,
+                         timingFunction: .easeInOut)
+        }
     }
 
     static func make(reading: RGBReading, in scene: Entity) throws -> BayerFilterStepEntities {
