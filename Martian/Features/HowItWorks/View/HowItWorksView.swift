@@ -11,9 +11,15 @@ struct HowItWorksView: View {
     @StateObject private var viewModel = ColorSensorViewModel()
     private var isDisabledLeft: Bool { viewModel.explainStep == 1 }
     private var isDisabledRight: Bool { viewModel.explainStep == ExplainStepLibrary.steps.count }
-    
+
+    private let accent = Color(red: 0.42, green: 0.86, blue: 0.55)
+
     private var shown: RGBReading {
         viewModel.state == .aiming ? viewModel.liveRGB : viewModel.lockedRGB
+    }
+
+    private var showsRGBValue: Bool {
+        viewModel.state == .explaining && viewModel.explainStep == ExplainStepLibrary.steps.count
     }
 
     var body: some View {
@@ -32,31 +38,27 @@ struct HowItWorksView: View {
             }
             .padding(.top, 12)
             .padding(.trailing, 16)
-            
+
             if viewModel.state == .explaining {
                 HStack {
-                    Button { viewModel.prevStep() } label: {
-                        Image(systemName: "chevron.left.circle.fill")
-                            .font(.system(size: 48))
-                    }
-                    .disabled(isDisabledLeft)
-                    .foregroundStyle(isDisabledLeft ? .gray : .white)
-                    .padding(.leading, 20)
-                    
+                    navButton("chevron.left", disabled: isDisabledLeft) { viewModel.prevStep() }
+                        .padding(.leading, 20)
+
                     Spacer()
-                    
-                    Button { viewModel.nextStep() } label: {
-                        Image(systemName: "chevron.right.circle.fill")
-                            .font(.system(size: 48))
-                    }
-                    .disabled(isDisabledRight)
-                    .foregroundStyle(isDisabledRight ? .gray : .white)
-                    .padding(.trailing, 20)
+
+                    navButton("chevron.right", disabled: isDisabledRight) { viewModel.nextStep() }
+                        .padding(.trailing, 20)
                 }
             }
-            
-            VStack {
+
+            VStack(spacing: 0) {
                 Spacer()
+
+                if showsRGBValue {
+                    RGBValueOverlay(reading: shown, accent: accent)
+                    Spacer()
+                }
+
                 switch viewModel.state {
                 case .aiming:
                     aimingPanel
@@ -67,6 +69,7 @@ struct HowItWorksView: View {
                 }
             }
             .padding(40)
+            .animation(.easeInOut(duration: 0.2), value: showsRGBValue)
         }
     }
 
@@ -99,7 +102,7 @@ struct HowItWorksView: View {
             actionButton("Lock Color", .blue) { viewModel.lockSurface() }
         }
     }
-    
+
     private var introBubble: some View {
         VStack(alignment: .leading, spacing: 14){
             Text(
@@ -109,7 +112,7 @@ struct HowItWorksView: View {
             .foregroundStyle(.white)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            
+
             HStack(spacing: 12) {
                 Spacer()
                 actionButton("Take a closer look", .blue) {
@@ -137,6 +140,26 @@ struct HowItWorksView: View {
         .padding(.horizontal, 20)
     }
 
+    private func navButton(_ systemName: String,
+                            disabled: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(disabled ? Color.white.opacity(0.3) : accent)
+                .frame(width: 68, height: 76)
+                .background(
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(.black.opacity(disabled ? 0.2 : 0.35))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(.white.opacity(0.12), lineWidth: 1)
+                )
+        }
+        .disabled(disabled)
+    }
+
     private func actionButton(_ title: String, _ color: Color, _ action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .font(.headline.bold())
@@ -144,7 +167,7 @@ struct HowItWorksView: View {
             .background(color, in: Capsule())
             .foregroundStyle(.white)
     }
-    
+
     private var zoomPill: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")

@@ -66,6 +66,9 @@ struct StepBubble: View {
                     .padding(.top, 40)
 
                 PageSlider(total: totalSteps, current: currentStep, activeColor: accent)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(.white.opacity(0.14)))
             }
             .padding(.horizontal, 40)
             .padding(.bottom, 12)

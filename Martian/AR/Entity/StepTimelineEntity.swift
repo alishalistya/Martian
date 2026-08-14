@@ -142,6 +142,12 @@ enum StepTimelineFactory {
         }
     }
 
+    static var stepsHidingScene: Set<Int> = [5]
+
+    static func applySceneVisibility(forStep step: Int, in scene: Entity) {
+        scene.isEnabled = !stepsHidingScene.contains(step)
+    }
+
     static func availableAnimationNames(in scene: Entity) -> [String] {
         scene.availableAnimations.map { $0.name ?? "<unnamed>" }
     }

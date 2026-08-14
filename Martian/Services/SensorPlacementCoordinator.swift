@@ -108,6 +108,8 @@ final class SensorPlacementCoordinator {
 
         LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
 
+        StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)
+
         guard let name = Self.timelineName(for: step) else { return }
         do {
             try StepTimelineFactory.playTimeline(named: name, on: scene, looping: true)

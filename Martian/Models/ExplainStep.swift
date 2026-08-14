@@ -32,7 +32,7 @@ enum ExplainStepLibrary {
         ),
         ExplainStepContent(
             title: " Step 5: I Know the Color!",
-            description: "The signal then reaches Arduino, my brain! \nIt reads the signals and how much red, green, and blue light the sensor detected. \nTogether, these 3 values tell me the color! \nTa-da! Now I know the color!"
+            description: "The signal then reaches Arduino, my brain! \nIt reads the signals and measures how much red, green, and blue light the sensor detected. \nTogether, these 3 values tell me the color! \nTa-da! Now I know the color!"
         )
     ]
 }
