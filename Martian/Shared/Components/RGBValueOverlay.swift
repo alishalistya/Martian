@@ -7,8 +7,8 @@ import SwiftUI
 
 struct RGBValueOverlay: View {
     let reading: RGBReading
-    var accent: Color = Color(red: 0.42, green: 0.86, blue: 0.55)
-    var cardColor: Color = Color(red: 0.2, green: 0.2, blue: 0.22).opacity(0.55)
+    var accent: Color = Palette.accentDefault
+    var cardColor: Color = Palette.backgroundOverlay
 
     private var swatch: Color {
         Color(red: Double(reading.r) / 255,
@@ -19,7 +19,7 @@ struct RGBValueOverlay: View {
     var body: some View {
         VStack(spacing: 18) {
             Text("RGB VALUE")
-                .font(.system(.title, design: .monospaced).bold())
+                .font(Typography.caption)
                 .foregroundStyle(accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -57,7 +57,7 @@ struct RGBValueOverlay: View {
                 .monospacedDigit()
                 .frame(width: 120, alignment: .leading)
         }
-        .font(.system(size: 40, weight: .bold, design: .monospaced))
+        .font(Typography.caption)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
     }

@@ -12,7 +12,7 @@ struct HowItWorksView: View {
     private var isDisabledLeft: Bool { viewModel.explainStep == 1 }
     private var isDisabledRight: Bool { viewModel.explainStep == ExplainStepLibrary.steps.count }
 
-    private let accent = Color(red: 0.42, green: 0.86, blue: 0.55)
+    private let accent = Palette.accentDefault
 
     private var shown: RGBReading {
         viewModel.state == .aiming ? viewModel.liveRGB : viewModel.lockedRGB
@@ -27,17 +27,17 @@ struct HowItWorksView: View {
             ColorSensorARViewContainer(viewModel: viewModel)
                 .ignoresSafeArea()
 
-            VStack {
-                HStack {
-                    Spacer()
-                    if viewModel.state != .aiming {
-                        zoomPill
-                    }
-                }
-                Spacer()
-            }
-            .padding(.top, 12)
-            .padding(.trailing, 16)
+//            VStack {
+//                HStack {
+//                    Spacer()
+//                    if viewModel.state != .aiming {
+//                        zoomPill
+//                    }
+//                }
+//                Spacer()
+//            }
+//            .padding(.top, 12)
+//            .padding(.trailing, 16)
 
             if viewModel.state == .explaining {
                 HStack {

@@ -26,12 +26,12 @@ struct RibbonShape: Shape {
 
 struct StepBanner: View {
     let title: String
-    var fill: Color = Color(red: 0.42, green: 0.86, blue: 0.55)
+    var fill: Color = Palette.accentDefault
     var textColor: Color = .black
 
     var body: some View {
         Text(title)
-            .font(.system(.title3, design: .monospaced).bold())
+            .font(Typography.caption.bold())
             .foregroundStyle(textColor)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -46,8 +46,8 @@ struct StepBubble: View {
     let description: String
     let currentStep: Int
     let totalSteps: Int
-    var accent: Color = Color(red: 0.42, green: 0.86, blue: 0.55)
-    var cardColor: Color = Color(red: 0.2, green: 0.2, blue: 0.22).opacity(0.92)
+    var accent: Color = Palette.accentDefault
+    var cardColor: Color = Palette.backgroundOverlay
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,7 +58,7 @@ struct StepBubble: View {
 
             VStack(spacing: 16) {
                 Text(description)
-                    .font(.system(.body, design: .monospaced))
+                    .font(Typography.caption)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
