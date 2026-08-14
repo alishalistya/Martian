@@ -25,6 +25,7 @@ final class BayerStepAnimator {
 
         BayerFilterStepFactory.applyBarScaleMatch(to: entities.cells)
         BayerFilterStepFactory.applyThroughBarLengths(to: entities.cells)
+        BayerFilterStepFactory.applyBarGrid(to: entities)
 
         baseTransforms.removeAll()
         baseHalfHeights.removeAll()

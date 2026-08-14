@@ -40,7 +40,7 @@ enum BayerFilterStepError: Error {
 enum BayerFilterStepFactory {
     static var groupScale: Float = 0.2
 
-    static var groupPosition = SIMD3<Float>(0, 0.010, 0)
+    static var groupPosition = SIMD3<Float>(0, 0.0085, 0)
 
     static var groupRotationDegrees = SIMD3<Float>(180, 0, 0)
 
@@ -150,7 +150,7 @@ enum BayerFilterStepFactory {
 
     static var minimumThroughLengthFactor: Float = 0.25
 
-    static var throughLengthScale: Float = 1
+    static var throughLengthScale: Float = 1.25
 
     static func lengthFactor(passing: Int, outOf total: Int) -> Float {
         guard scaleThroughBarsByChannel, total > 0 else { return throughLengthScale }
@@ -170,6 +170,43 @@ enum BayerFilterStepFactory {
         guard matchIncomingBarToThrough else { return }
         for cell in cells {
             cell.incoming.transform.scale = cell.through.transform.scale
+        }
+    }
+
+    static var barGridScale: Float = 0.80
+
+    static var barThicknessScale: Float = 1
+
+    static func applyBarGrid(to entities: BayerFilterStepEntities) {
+        let spread = barGridScale
+        let thickness = barGridScale * barThicknessScale
+        guard spread != 1 || thickness != 1 else { return }
+
+        let step3 = entities.step3
+        let bars = entities.cells.flatMap { [$0.incoming, $0.through] }
+        guard !bars.isEmpty else { return }
+
+        let pivot: SIMD3<Float>
+        if let bounds = filterRestBounds {
+            pivot = bounds.center
+        } else {
+            var sum = SIMD3<Float>.zero
+            for bar in bars { sum += bar.position(relativeTo: step3) }
+            pivot = sum / Float(bars.count)
+        }
+
+        for bar in bars {
+            let p = bar.position(relativeTo: step3)
+            bar.setPosition(SIMD3(pivot.x + (p.x - pivot.x) * spread,
+                                   p.y,
+                                   pivot.z + (p.z - pivot.z) * spread),
+                             relativeTo: step3)
+            bar.transform.scale.x *= thickness
+            bar.transform.scale.z *= thickness
+        }
+
+        if logAlignment {
+            print("BayerFilterStep: bar grid spread \(spread), thickness \(thickness), pivot \(pivot)")
         }
     }
 
