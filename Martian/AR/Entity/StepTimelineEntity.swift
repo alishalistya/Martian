@@ -115,6 +115,25 @@ enum StepTimelineFactory {
         visit(root)
     }
 
+    static var hiddenEntitiesByStep: [Int: [String]] = [
+        2: ["PlaneObject_Temp_"]
+    ]
+
+    static func applyHiddenEntities(forStep step: Int, in scene: Entity) {
+        guard let names = hiddenEntitiesByStep[step], !names.isEmpty,
+              let group = scene.findEntity(named: "Step\(step)Components") else { return }
+
+        let wanted = Set(names)
+        func visit(_ entity: Entity) {
+            if wanted.contains(entity.name) {
+                entity.isEnabled = false
+                return
+            }
+            for child in entity.children { visit(child) }
+        }
+        visit(group)
+    }
+
     static func showOnlyStepComponents(_ step: Int, in scene: Entity) {
         let activeName = "Step\(step)Components"
         for groupName in stepComponentGroupNames {

@@ -102,6 +102,11 @@ final class SensorPlacementCoordinator {
         }
 
         StepTimelineFactory.showOnlyStepComponents(step, in: scene)
+        StepTimelineFactory.applyHiddenEntities(forStep: step, in: scene)
+
+        if step == 2 {
+            LightWaveStageFactory.apply(in: scene, reading: lockedReading)
+        }
 
         applyBayerStep(step, in: scene)
 
