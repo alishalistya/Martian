@@ -40,7 +40,7 @@ enum BayerFilterStepError: Error {
 enum BayerFilterStepFactory {
     static var groupScale: Float = 0.2
 
-    static var groupPosition = SIMD3<Float>(0, 0.005, 0)
+    static var groupPosition = SIMD3<Float>(0, 0.010, 0)
 
     static var groupRotationDegrees = SIMD3<Float>(180, 0, 0)
 
@@ -53,11 +53,11 @@ enum BayerFilterStepFactory {
              * simd_quatf(angle: radians.z, axis: [0, 0, 1])
     }
 
-    static var filterPosition = SIMD3<Float>(0, 0.02, 0)
+    static var filterPosition = SIMD3<Float>(0, 0, 0)
 
     static var filterOffset = SIMD3<Float>.zero
 
-    static var filterScale: Float = 0.1
+    static var filterScale: Float = 0.08
 
     static private(set) var filterRestBounds: BoundingBox?
 
@@ -66,6 +66,14 @@ enum BayerFilterStepFactory {
     }
 
     static var photodiodeEntityName = "Comp___Photodiode"
+
+    static var photodiodeScale: Float = 0.8
+
+    static var photodiodeOffset = SIMD3<Float>.zero
+
+    private static var photodiodeBaseScale: SIMD3<Float>?
+
+    private static var photodiodeBasePosition: SIMD3<Float>?
 
     static var animateAssemblyEntrance = true
 
@@ -77,7 +85,7 @@ enum BayerFilterStepFactory {
 
     static var filterRestScale: Float = 0.03
 
-    static var filterRestPosition = SIMD3<Float>(0, -0.04, 0)
+    static var filterRestPosition = SIMD3<Float>(0, -0.05, 0)
 
     static var animateFilterGrowth = true
     static var filterGrowDuration: TimeInterval = 2.03
@@ -195,6 +203,16 @@ enum BayerFilterStepFactory {
         let filter = child(named: filterName, of: step3)
         filter?.position = filterPosition + filterOffset
         filter?.transform.scale = SIMD3(repeating: filterScale)
+
+        if let diode = child(named: photodiodeEntityName, of: step3) {
+            let baseScale = photodiodeBaseScale ?? diode.transform.scale
+            photodiodeBaseScale = baseScale
+            diode.transform.scale = baseScale * photodiodeScale
+
+            let basePosition = photodiodeBasePosition ?? diode.position
+            photodiodeBasePosition = basePosition
+            diode.position = basePosition + photodiodeOffset
+        }
 
         filterRestBounds = filter.map { $0.visualBounds(relativeTo: step3) }
 
