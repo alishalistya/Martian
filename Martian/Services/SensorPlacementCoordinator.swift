@@ -114,6 +114,10 @@ final class SensorPlacementCoordinator {
             RGBWaveFactory.cancelReveal()
         }
 
+        if step == 4 {
+            Step4StageFactory.apply(in: scene)
+        }
+
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)
 
         guard let name = Self.timelineName(for: step) else { return }
