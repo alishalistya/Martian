@@ -116,9 +116,9 @@ enum BayerFilterStepFactory {
 
     static var assemblyGrowDuration: TimeInterval = 2.03
 
-    static var filterRestScale: Float = 0.03
+    static var filterRestScale: Float = 0.025
 
-    static var filterRestPosition = SIMD3<Float>(0, -0.05, 0)
+    static var filterRestPosition = SIMD3<Float>(0, -0.05, -0.0015)
 
     static var animateFilterGrowth = true
     static var filterGrowDuration: TimeInterval = 2.03
