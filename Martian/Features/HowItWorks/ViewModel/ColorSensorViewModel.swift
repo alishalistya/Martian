@@ -8,6 +8,7 @@
 import ARKit
 import Combine
 import RealityKit
+import SwiftUI
 
 final class ColorSensorViewModel: ObservableObject {
     @Published var liveRGB = RGBReading()
@@ -22,6 +23,8 @@ final class ColorSensorViewModel: ObservableObject {
 
     var showsZoomTip: Bool { showsGestureTips && !hasZoomed }
     var showsRotateTip: Bool { showsGestureTips && !hasRotated }
+
+    let reticleColor = UIColor(Palette.accentDefault)
 
     let sensorDistance: Float = 0.04 // 4 cm
     private var latestPixelBuffer: CVPixelBuffer?
@@ -47,7 +50,7 @@ final class ColorSensorViewModel: ObservableObject {
             self.hasRotated = true
         }
         let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
-                                materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
+                                materials: [RingMaterialFactory.makeRingMaterial(color: reticleColor)])
         reticleService.start(in: arView, reticle: ring)
 
         zoomSyncSubscription = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in

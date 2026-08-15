@@ -29,6 +29,11 @@ struct HowItWorksView: View {
         ZStack {
             ColorSensorARViewContainer(viewModel: viewModel)
                 .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard viewModel.state == .aiming else { return }
+                    viewModel.lockSurface()
+                }
 
 //            VStack {
 //                HStack {
@@ -43,6 +48,10 @@ struct HowItWorksView: View {
 //            .padding(.trailing, 16)
 
             VStack {
+                if viewModel.state == .aiming {
+                    aimingHint
+                }
+
                 if viewModel.state == .explaining,
                    viewModel.showsZoomTip || viewModel.showsRotateTip {
                     gestureTips
@@ -50,6 +59,7 @@ struct HowItWorksView: View {
                 Spacer()
             }
             .padding(.top, 16)
+            .padding(.horizontal, 20)
             .animation(.easeInOut(duration: 0.25), value: viewModel.showsZoomTip)
             .animation(.easeInOut(duration: 0.25), value: viewModel.showsRotateTip)
 
@@ -75,7 +85,7 @@ struct HowItWorksView: View {
 
                 switch viewModel.state {
                 case .aiming:
-                    aimingPanel
+                    EmptyView()
                 case .surfaceLocked:
                     introBubble
                 case .explaining:
@@ -88,33 +98,24 @@ struct HowItWorksView: View {
     }
 
     // Panel pas aiming
-    private var aimingPanel: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 16) {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(
-                        Color(
-                            red: Double(shown.r) / 255,
-                            green: Double(shown.g) / 255,
-                            blue: Double(shown.b) / 255
-                        )
-                    )
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(.white, lineWidth: 1)
-                    )
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Red: \(shown.r)").foregroundStyle(.red)
-                    Text("Green: \(shown.g)").foregroundStyle(.green)
-                    Text("Blue: \(shown.b)").foregroundStyle(.blue)
-                }.font(.headline.monospaced())
-            }
-            .padding(.horizontal, 20).padding(.vertical, 12)
-            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
-
-            actionButton("Lock Color", .blue) { viewModel.lockSurface() }
-        }
+    private var aimingHint: some View {
+        (
+            Text("Point the reticle at the color you want to detect, then ")
+            + Text("tap anywhere on screen").fontWeight(.bold)
+            + Text(" to lock.")
+        )
+        .font(Typography.caption)
+        .foregroundStyle(Palette.textPrimary)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 28)
+        .padding(.vertical, 16)
+        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: 24))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(accent, lineWidth: 1)
+        )
     }
 
     private var introBubble: some View {
