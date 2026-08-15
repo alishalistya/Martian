@@ -6,6 +6,12 @@
 import RealityKit
 import Foundation
 
+enum PhotodiodeSide {
+    case beyondWaveTop
+    case beyondWaveBottom
+    case waveCentre
+}
+
 enum Step4StageFactory {
     static var groupName = "Step4Components"
 
@@ -14,6 +20,8 @@ enum Step4StageFactory {
     static var groupScale: Float = 1
 
     static var centreOnTarget = true
+
+    static var centreOnWaves = true
 
     static var centrePosition = SIMD3<Float>(0, 0.02, 0)
 
@@ -65,6 +73,26 @@ enum Step4StageFactory {
 
     static var wavesNeedingAnimation: Set<String> = ["BlueWave"]
 
+    static var showPhotodiode = true
+
+    static var photodiodeSourceGroup = "Step3Components"
+
+    static var photodiodeName = "Comp___Photodiode"
+
+    static var photodiodeScale: Float = 1
+
+    static var photodiodeMatchStep3 = true
+
+    static var photodiodeHeightFraction: Float? = 0.3
+
+    static var photodiodeSide: PhotodiodeSide = .beyondWaveTop
+
+    static var photodiodeGap: Float = 0.02
+
+    static var photodiodeOffset = SIMD3<Float>.zero
+
+    private static var photodiode: Entity?
+
     private static var authored: Transform?
 
     private static var squareBaseScales: [String: SIMD3<Float>] = [:]
@@ -83,6 +111,9 @@ enum Step4StageFactory {
         squareBasePositions.removeAll()
         waveBaseScales.removeAll()
         waveBasePositions.removeAll()
+        photodiodeHolder?.removeFromParent()
+        photodiodeHolder = nil
+        photodiode = nil
         removeTiles()
     }
 
@@ -102,6 +133,7 @@ enum Step4StageFactory {
               let parent = group.parent else { return }
 
         applyDynamics(in: group, reading: reading)
+        applyPhotodiode(in: scene, group: group)
 
         if removeAssetLights {
             stripLights(from: group)
@@ -124,9 +156,16 @@ enum Step4StageFactory {
         let scale = targetHeight.map { $0 / raw.extents.y } ?? groupScale
         group.transform.scale = base.scale * scale
 
+        let scaled = group.visualBounds(relativeTo: parent)
+        let waveCentre = waveClusterCentre(in: group, relativeTo: parent)
+
         if centreOnTarget {
-            let scaled = group.visualBounds(relativeTo: parent)
-            group.position += (centrePosition - scaled.center) + positionOffset
+            var reference = scaled.center
+            if centreOnWaves, let waveCentre {
+                reference.x = waveCentre.x
+                reference.z = waveCentre.z
+            }
+            group.position += (centrePosition - reference) + positionOffset
         } else {
             group.position += positionOffset
         }
@@ -138,9 +177,26 @@ enum Step4StageFactory {
               authored extents \(raw.extents)
               scale \(scale)
               final extents \(final.extents)
-              final centre  \(final.center)
+              bbox centre   x \(final.center.x)  z \(final.center.z)
+              wave centre   x \(waveClusterCentre(in: group, relativeTo: parent).map { "\($0.x)" } ?? "-")  z \(waveClusterCentre(in: group, relativeTo: parent).map { "\($0.z)" } ?? "-")
+              sumbu sensor  x 0.0  z 0.0
+              centreOnWaves \(centreOnWaves)
             """)
         }
+    }
+
+    private static func waveClusterCentre(in group: Entity, relativeTo reference: Entity) -> SIMD3<Float>? {
+        var sum = SIMD3<Float>.zero
+        var count: Float = 0
+
+        for name in waveChannels.keys {
+            guard let wave = findDescendant(named: name, in: group) else { continue }
+            sum += wave.position(relativeTo: reference)
+            count += 1
+        }
+
+        guard count > 0 else { return nil }
+        return sum / count
     }
 
     private static func applyDynamics(in group: Entity, reading: RGBReading?) {
@@ -225,6 +281,125 @@ enum Step4StageFactory {
         }
 
         startMissingAnimations(in: group)
+    }
+
+    private static var photodiodeHolder: Entity?
+
+    private static var photodiodeGeneration = 0
+
+    static func cancelPhotodiode() {
+        photodiodeGeneration += 1
+    }
+
+    private static func applyPhotodiode(in scene: Entity, group: Entity) {
+        guard showPhotodiode else {
+            photodiodeHolder?.isEnabled = false
+            return
+        }
+
+        if photodiodeHolder?.parent == nil {
+            guard let source = findDescendant(named: photodiodeSourceGroup, in: scene)
+                .flatMap({ findDescendant(named: photodiodeName, in: $0) }) else { return }
+
+            let holder = Entity()
+            holder.name = "\(photodiodeName)_step4"
+            group.addChild(holder)
+
+            let clone = source.clone(recursive: true)
+            clone.transform = Transform(scale: .one,
+                                         rotation: source.orientation,
+                                         translation: .zero)
+            holder.addChild(clone)
+
+            photodiodeHolder = holder
+            photodiode = clone
+        }
+
+        guard let holder = photodiodeHolder else { return }
+        holder.isEnabled = false
+
+        photodiodeGeneration += 1
+        let token = photodiodeGeneration
+
+        DispatchQueue.main.async {
+            guard token == photodiodeGeneration else { return }
+            placePhotodiode(holder, in: group)
+        }
+    }
+
+    private static func placePhotodiode(_ holder: Entity, in group: Entity) {
+        var waveBounds: BoundingBox?
+        for name in waveChannels.keys {
+            guard let wave = findDescendant(named: name, in: group) else { continue }
+            let bounds = wave.visualBounds(relativeTo: group)
+            guard bounds.extents.y > 0 else { continue }
+            waveBounds = waveBounds.map { $0.union(bounds) } ?? bounds
+        }
+
+        guard let waves = waveBounds, waves.extents.y > 0 else {
+            if logPlacement { print("Step4 photodiode: rgb wave bounds kosong") }
+            return
+        }
+
+        holder.isEnabled = true
+        holder.transform = .identity
+
+        var measured = holder.visualBounds(relativeTo: group)
+        guard measured.extents.y > 0 else {
+            if logPlacement { print("Step4 photodiode: bounds kosong") }
+            return
+        }
+
+        var matched = false
+
+        if photodiodeMatchStep3,
+           let step3Height = BayerFilterStepFactory.photodiodeRestExtents?.y,
+           let reference = group.parent,
+           step3Height > 0 {
+            let here = holder.visualBounds(relativeTo: reference).extents.y
+            if here > 0 {
+                holder.transform.scale = SIMD3(repeating: step3Height / here)
+                measured = holder.visualBounds(relativeTo: group)
+                matched = true
+            }
+        }
+
+        if !matched {
+            let wanted = photodiodeHeightFraction.map { waves.extents.y * $0 }
+                ?? measured.extents.y * photodiodeScale
+            if wanted > 0 {
+                holder.transform.scale = SIMD3(repeating: wanted / measured.extents.y)
+                measured = holder.visualBounds(relativeTo: group)
+            }
+        }
+
+        let target: Float
+        switch photodiodeSide {
+        case .beyondWaveTop:
+            target = waves.max.y + photodiodeGap + measured.extents.y / 2
+        case .beyondWaveBottom:
+            target = waves.min.y - photodiodeGap - measured.extents.y / 2
+        case .waveCentre:
+            target = waves.center.y
+        }
+
+        holder.position += SIMD3(waves.center.x - measured.center.x,
+                                  target - measured.center.y,
+                                  waves.center.z - measured.center.z)
+        holder.position += photodiodeOffset
+
+        if logPlacement {
+            let placed = holder.visualBounds(relativeTo: group)
+            print("""
+            Step4 photodiode:
+              rgb wave   y \(waves.min.y) .. \(waves.max.y)
+              target y   \(target)
+              photodiode y \(placed.min.y) .. \(placed.max.y)   tinggi \(placed.extents.y)
+              holder scale \(holder.transform.scale.y)  position \(holder.position)
+              match step3 \(matched)  target step3 height \(BayerFilterStepFactory.photodiodeRestExtents?.y ?? -1)
+              side \(photodiodeSide)
+            """)
+        }
     }
 
     private static func startMissingAnimations(in group: Entity) {

@@ -127,6 +127,8 @@ final class SensorPlacementCoordinator {
 
         if step == 4 {
             Step4StageFactory.apply(in: scene, reading: lockedReading)
+        } else {
+            Step4StageFactory.cancelPhotodiode()
         }
 
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)

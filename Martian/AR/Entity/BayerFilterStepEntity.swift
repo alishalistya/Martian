@@ -102,6 +102,8 @@ enum BayerFilterStepFactory {
 
     static private(set) var photodiodeRestPosition: SIMD3<Float>?
 
+    static private(set) var photodiodeRestExtents: SIMD3<Float>?
+
     static var animateAssemblyEntrance = true
 
     static var assemblyStartScaleFactor: Float = 0.3
@@ -295,6 +297,9 @@ enum BayerFilterStepFactory {
 
         guard keepAssemblyCentredOnRotate, let parent = step3.parent else {
             step3.orientation = rotation
+            if let owner = step3.parent {
+                capturePhotodiodeExtents(in: step3, relativeTo: owner)
+            }
             return filter
         }
 
@@ -307,7 +312,17 @@ enum BayerFilterStepFactory {
             step3.position = groupPosition + delta
         }
 
+        capturePhotodiodeExtents(in: step3, relativeTo: parent)
+
         return filter
+    }
+
+    private static func capturePhotodiodeExtents(in step3: Entity, relativeTo reference: Entity) {
+        guard let diode = child(named: photodiodeEntityName, of: step3) else { return }
+        let extents = diode.visualBounds(relativeTo: reference).extents
+        if extents.y > 0 {
+            photodiodeRestExtents = extents
+        }
     }
 
     private static var entranceGeneration = 0

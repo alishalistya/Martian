@@ -13,7 +13,7 @@ enum RGBWaveFactory {
 
     static var alignToSensorAxis = true
 
-    static var centerOffset = SIMD3<Float>(0, -0.015, 0)
+    static var centerOffset = SIMD3<Float>(0, -0.025, 0)
 
     static var forceSquare = true
 
