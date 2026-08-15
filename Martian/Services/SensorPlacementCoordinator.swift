@@ -108,6 +108,10 @@ final class SensorPlacementCoordinator {
 
         LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
 
+        if step == 3 {
+            RGBWaveFactory.apply(in: scene)
+        }
+
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)
 
         guard let name = Self.timelineName(for: step) else { return }
