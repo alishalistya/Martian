@@ -96,7 +96,7 @@ final class SensorPlacementCoordinator {
         }
     }
 
-    static var stepsHidingSensor: Set<Int> = [4]
+    static var stepsHidingSensor: Set<Int> = []
 
     func applyExplainStep(_ step: Int) {
         applyLightRayLoop(forStep: step)
