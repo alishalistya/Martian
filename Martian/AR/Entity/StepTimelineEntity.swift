@@ -142,7 +142,7 @@ enum StepTimelineFactory {
         }
     }
 
-    static var stepsHidingScene: Set<Int> = [5]
+    static var stepsHidingScene: Set<Int> = [1, 5]
 
     static func applySceneVisibility(forStep step: Int, in scene: Entity) {
         scene.isEnabled = !stepsHidingScene.contains(step)
