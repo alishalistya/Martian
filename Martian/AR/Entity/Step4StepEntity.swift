@@ -91,6 +91,14 @@ enum Step4StageFactory {
 
     static var photodiodeOffset = SIMD3<Float>.zero
 
+    static var showBayerFilter = true
+
+    static var bayerFilterName = "bayer_filter"
+
+    static var bayerFilterOffset = SIMD3<Float>.zero
+
+    private static var bayerFilter: Entity?
+
     private static var photodiode: Entity?
 
     private static var authored: Transform?
@@ -114,6 +122,7 @@ enum Step4StageFactory {
         photodiodeHolder?.removeFromParent()
         photodiodeHolder = nil
         photodiode = nil
+        bayerFilter = nil
         removeTiles()
     }
 
@@ -139,6 +148,20 @@ enum Step4StageFactory {
             stripLights(from: group)
         }
 
+        fitGroup(group, in: parent)
+    }
+
+    private static func contentBounds(of group: Entity, relativeTo reference: Entity) -> BoundingBox? {
+        var result: BoundingBox?
+        for child in group.children where child !== photodiodeHolder {
+            let bounds = child.visualBounds(relativeTo: reference)
+            guard bounds.extents.x > 0 || bounds.extents.y > 0 || bounds.extents.z > 0 else { continue }
+            result = result.map { $0.union(bounds) } ?? bounds
+        }
+        return result
+    }
+
+    static func fitGroup(_ group: Entity, in parent: Entity) {
         let base = authored ?? group.transform
         authored = base
         group.transform = base
@@ -150,13 +173,12 @@ enum Step4StageFactory {
                               * simd_quatf(angle: radians.z, axis: [0, 0, 1])
         }
 
-        let raw = group.visualBounds(relativeTo: parent)
-        guard raw.extents.y > 0 else { return }
+        guard let raw = contentBounds(of: group, relativeTo: parent), raw.extents.y > 0 else { return }
 
         let scale = targetHeight.map { $0 / raw.extents.y } ?? groupScale
         group.transform.scale = base.scale * scale
 
-        let scaled = group.visualBounds(relativeTo: parent)
+        guard let scaled = contentBounds(of: group, relativeTo: parent) else { return }
         let waveCentre = waveClusterCentre(in: group, relativeTo: parent)
 
         if centreOnTarget {
@@ -171,15 +193,14 @@ enum Step4StageFactory {
         }
 
         if logPlacement {
-            let final = group.visualBounds(relativeTo: parent)
+            let final = contentBounds(of: group, relativeTo: parent) ?? scaled
             print("""
             Step4 placement:
-              authored extents \(raw.extents)
+              content extents \(raw.extents)
               scale \(scale)
               final extents \(final.extents)
               bbox centre   x \(final.center.x)  z \(final.center.z)
               wave centre   x \(waveClusterCentre(in: group, relativeTo: parent).map { "\($0.x)" } ?? "-")  z \(waveClusterCentre(in: group, relativeTo: parent).map { "\($0.z)" } ?? "-")
-              sumbu sensor  x 0.0  z 0.0
               centreOnWaves \(centreOnWaves)
             """)
         }
@@ -306,13 +327,27 @@ enum Step4StageFactory {
             group.addChild(holder)
 
             let clone = source.clone(recursive: true)
-            clone.transform = Transform(scale: .one,
-                                         rotation: source.orientation,
-                                         translation: .zero)
+            clone.transform = Transform(
+                scale: BayerFilterStepFactory.photodiodeRestScale ?? source.transform.scale,
+                rotation: source.orientation,
+                translation: BayerFilterStepFactory.photodiodeRestPosition ?? source.position)
             holder.addChild(clone)
 
             photodiodeHolder = holder
             photodiode = clone
+
+            if showBayerFilter,
+               let filterSource = findDescendant(named: photodiodeSourceGroup, in: scene)
+                .flatMap({ findDescendant(named: bayerFilterName, in: $0) }) {
+                let filterClone = filterSource.clone(recursive: true)
+                filterClone.name = bayerFilterName + "_step4"
+                filterClone.transform = Transform(
+                    scale: SIMD3(repeating: BayerFilterStepFactory.filterRestScale),
+                    rotation: filterSource.orientation,
+                    translation: BayerFilterStepFactory.filterRestPosition)
+                holder.addChild(filterClone)
+                bayerFilter = filterClone
+            }
         }
 
         guard let holder = photodiodeHolder else { return }
@@ -323,6 +358,9 @@ enum Step4StageFactory {
 
         DispatchQueue.main.async {
             guard token == photodiodeGeneration else { return }
+            if let parent = group.parent {
+                fitGroup(group, in: parent)
+            }
             placePhotodiode(holder, in: group)
         }
     }
@@ -344,7 +382,8 @@ enum Step4StageFactory {
         holder.isEnabled = true
         holder.transform = .identity
 
-        var measured = holder.visualBounds(relativeTo: group)
+        let gauge = photodiode ?? holder
+        var measured = gauge.visualBounds(relativeTo: group)
         guard measured.extents.y > 0 else {
             if logPlacement { print("Step4 photodiode: bounds kosong") }
             return
@@ -356,10 +395,10 @@ enum Step4StageFactory {
            let step3Height = BayerFilterStepFactory.photodiodeRestExtents?.y,
            let reference = group.parent,
            step3Height > 0 {
-            let here = holder.visualBounds(relativeTo: reference).extents.y
+            let here = gauge.visualBounds(relativeTo: reference).extents.y
             if here > 0 {
                 holder.transform.scale = SIMD3(repeating: step3Height / here)
-                measured = holder.visualBounds(relativeTo: group)
+                measured = gauge.visualBounds(relativeTo: group)
                 matched = true
             }
         }
@@ -369,7 +408,7 @@ enum Step4StageFactory {
                 ?? measured.extents.y * photodiodeScale
             if wanted > 0 {
                 holder.transform.scale = SIMD3(repeating: wanted / measured.extents.y)
-                measured = holder.visualBounds(relativeTo: group)
+                measured = gauge.visualBounds(relativeTo: group)
             }
         }
 
@@ -387,6 +426,17 @@ enum Step4StageFactory {
                                   target - measured.center.y,
                                   waves.center.z - measured.center.z)
         holder.position += photodiodeOffset
+
+        if let filter = bayerFilter {
+            filter.isEnabled = showBayerFilter
+            filter.position = (BayerFilterStepFactory.filterRestPosition) + bayerFilterOffset
+        }
+
+        if logPlacement, let filter = bayerFilter, showBayerFilter {
+            let d = gauge.visualBounds(relativeTo: group)
+            let f = filter.visualBounds(relativeTo: group)
+            print("Step4 bayer filter: photodiode tinggi \(d.extents.y)  filter tinggi \(f.extents.y)  rasio \(f.extents.y / max(d.extents.y, 0.0001))")
+        }
 
         if logPlacement {
             let placed = holder.visualBounds(relativeTo: group)

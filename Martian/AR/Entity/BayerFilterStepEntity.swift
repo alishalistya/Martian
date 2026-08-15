@@ -102,7 +102,11 @@ enum BayerFilterStepFactory {
 
     static private(set) var photodiodeRestPosition: SIMD3<Float>?
 
+    static private(set) var photodiodeRestScale: SIMD3<Float>?
+
     static private(set) var photodiodeRestExtents: SIMD3<Float>?
+
+    static private(set) var filterRestExtents: SIMD3<Float>?
 
     static var animateAssemblyEntrance = true
 
@@ -283,6 +287,7 @@ enum BayerFilterStepFactory {
             photodiodeBasePosition = basePosition
             diode.position = basePosition + photodiodeOffset
             photodiodeRestPosition = diode.position
+            photodiodeRestScale = diode.transform.scale
 
             makeOpaque(diode)
         }
@@ -318,10 +323,18 @@ enum BayerFilterStepFactory {
     }
 
     private static func capturePhotodiodeExtents(in step3: Entity, relativeTo reference: Entity) {
-        guard let diode = child(named: photodiodeEntityName, of: step3) else { return }
-        let extents = diode.visualBounds(relativeTo: reference).extents
-        if extents.y > 0 {
-            photodiodeRestExtents = extents
+        if let diode = child(named: photodiodeEntityName, of: step3) {
+            let extents = diode.visualBounds(relativeTo: reference).extents
+            if extents.y > 0 {
+                photodiodeRestExtents = extents
+            }
+        }
+
+        if let filter = child(named: filterName, of: step3), filterScale > 0 {
+            let extents = filter.visualBounds(relativeTo: reference).extents
+            if extents.y > 0 {
+                filterRestExtents = extents * (filterRestScale / filterScale)
+            }
         }
     }
 
