@@ -38,7 +38,9 @@ enum RGBWaveFactory {
 
     static var minChannelScale: Float = 0.2
 
-    static var maxChannelScale: Float = 2
+    static var maxChannelScale: Float = 1
+
+    static var amplitudeOnly = true
 
     static func channelFactor(for name: String, reading: RGBReading?) -> Float {
         guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
@@ -115,8 +117,15 @@ enum RGBWaveFactory {
             let factor = channelFactor(for: wave.name, reading: reading)
             factors[wave.name] = factor
 
+            var scale = baseScale * waveScale
+            if amplitudeOnly {
+                scale.y *= factor
+            } else {
+                scale *= factor
+            }
+
             wave.entity.setPosition(centre + spread + extra, relativeTo: step3)
-            wave.entity.transform.scale = baseScale * waveScale * factor
+            wave.entity.transform.scale = scale
         }
 
         if logPlacement {
@@ -125,7 +134,7 @@ enum RGBWaveFactory {
               authored centre \(state.centroid)
               applied centre  \(centre)
               square \(forceSquare), side \(half * 2)
-              spread \(spreadScale), wave \(waveScale)
+              spread \(spreadScale), wave \(waveScale), amplitudeOnly \(amplitudeOnly)
               reading \(reading.map { "\($0.r), \($0.g), \($0.b)" } ?? "none")
               channel factors \(factors.sorted { $0.key < $1.key }.map { "\($0.key) \(String(format: "%.2f", $0.value))" }.joined(separator: "  "))
             """)
