@@ -15,6 +15,8 @@ final class SensorPlacementCoordinator {
     private var sensorAnchor: AnchorEntity?
     private var sensorGroup: ModelEntity?
     private var sensorContent: Entity?
+    private var sensorBody: Entity?
+    private var surfacePlane: Entity?
     private var timelineScene: Entity?
     private var timelineBaseline: StepTimelineFactory.SceneBaseline?
     private var lightPath: LightPathEntities?
@@ -41,8 +43,9 @@ final class SensorPlacementCoordinator {
 
         let content = Entity()
         let body = try await SensorEntityFactory.make(sensorDistance: sensorDistance)
+        let plane = makeSnapshotPlane(from: pixelBuffer)
         content.addChild(body)
-        content.addChild(makeSnapshotPlane(from: pixelBuffer))
+        content.addChild(plane)
         content.components.set(ZoomableComponent())
 
         let center = content.visualBounds(relativeTo: content).center
@@ -59,6 +62,8 @@ final class SensorPlacementCoordinator {
         sensorAnchor = anchor
         sensorGroup = group
         sensorContent = content
+        sensorBody = body
+        surfacePlane = plane
 
         installGestures(on: arView)
     }
@@ -91,8 +96,14 @@ final class SensorPlacementCoordinator {
         }
     }
 
+    static var stepsHidingSensor: Set<Int> = [4]
+
     func applyExplainStep(_ step: Int) {
         applyLightRayLoop(forStep: step)
+
+        let showsSensor = !Self.stepsHidingSensor.contains(step)
+        sensorBody?.isEnabled = showsSensor
+        surfacePlane?.isEnabled = showsSensor
 
         guard let scene = timelineScene else { return }
         StepTimelineFactory.stopAllTimelines(in: scene)
@@ -211,6 +222,8 @@ final class SensorPlacementCoordinator {
 
         sensorGroup = nil
         sensorContent = nil
+        sensorBody = nil
+        surfacePlane = nil
         timelineScene = nil
         timelineBaseline = nil
         lightPath = nil
