@@ -126,7 +126,7 @@ final class SensorPlacementCoordinator {
         }
 
         if step == 4 {
-            Step4StageFactory.apply(in: scene)
+            Step4StageFactory.apply(in: scene, reading: lockedReading)
         }
 
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)

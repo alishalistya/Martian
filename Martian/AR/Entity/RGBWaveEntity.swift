@@ -13,7 +13,7 @@ enum RGBWaveFactory {
 
     static var alignToSensorAxis = true
 
-    static var centerOffset = SIMD3<Float>(0, -0.025, 0)
+    static var centerOffset = SIMD3<Float>(0, -0.015, 0)
 
     static var forceSquare = true
 
@@ -98,7 +98,7 @@ enum RGBWaveFactory {
             RGBWave reveal:
               first at \(delay)s, then every \(BayerFilterStepFactory.cycleDuration)s
               visible \(window)s, emerge \(emergeDuration)s\(emergeDuration > window ? "  (LEBIH PANJANG DARI WINDOW)" : "")
-              loop \(loopWithBarCycle), origin \(origin.map { "\($0)" } ?? "none")
+              loop \(loopWithBarCycle), lateral \(emergeLateral)
             """)
         }
     }
@@ -166,9 +166,7 @@ enum RGBWaveFactory {
                             timingFunction: .easeOut)
     }
 
-    static func channelFactor(for name: String, reading: RGBReading?) -> Float {
-        guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
-
+    static func channelShare(for channel: BayerCellFilter, reading: RGBReading) -> Float {
         let r = Float(reading.r), g = Float(reading.g), b = Float(reading.b)
 
         let value: Float
@@ -181,8 +179,12 @@ enum RGBWaveFactory {
 
         let peak = max(max(r, g), b)
         let divisor = (normaliseToPeak && peak > 0) ? peak : 255
-        let share = min(max(value / divisor, 0), 1)
+        return min(max(value / divisor, 0), 1)
+    }
 
+    static func channelFactor(for name: String, reading: RGBReading?) -> Float {
+        guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
+        let share = channelShare(for: channel, reading: reading)
         return minChannelScale + (maxChannelScale - minChannelScale) * share
     }
 
