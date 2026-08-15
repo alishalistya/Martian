@@ -23,7 +23,7 @@ enum Step4StageFactory {
 
     static var centreOnWaves = true
 
-    static var centrePosition = SIMD3<Float>(0, 0.02, 0)
+    static var centrePosition = SIMD3<Float>(0, 0.025, 0)
 
     static var positionOffset = SIMD3<Float>.zero
 
@@ -63,6 +63,12 @@ enum Step4StageFactory {
 
     static var wallName = "ColorToFreqConvert"
 
+    static var groupSignals = true
+
+    static var signalScale: Float = 1
+
+    static var signalOffset = SIMD3<Float>.zero
+
     static var clampWavesToWall = true
 
     static var anchorSquaresToWall = true
@@ -87,7 +93,7 @@ enum Step4StageFactory {
 
     static var photodiodeSide: PhotodiodeSide = .beyondWaveTop
 
-    static var photodiodeGap: Float = 0.02
+    static var photodiodeGap: Float = 0.0
 
     static var photodiodeOffset = SIMD3<Float>.zero
 
@@ -142,6 +148,7 @@ enum Step4StageFactory {
               let parent = group.parent else { return }
 
         applyDynamics(in: group, reading: reading)
+        applySignalTransform(in: group)
         applyPhotodiode(in: scene, group: group)
 
         if removeAssetLights {
@@ -149,6 +156,39 @@ enum Step4StageFactory {
         }
 
         fitGroup(group, in: parent)
+    }
+
+    private static func signalEntities(in group: Entity) -> [Entity] {
+        var names = Array(waveChannels.keys) + Array(squareChannels.keys)
+        names.append(wallName)
+        return names.compactMap { findDescendant(named: $0, in: group) }
+    }
+
+    private static func applySignalTransform(in group: Entity) {
+        guard groupSignals else { return }
+        guard signalScale != 1 || signalOffset != .zero else { return }
+
+        let entities = signalEntities(in: group)
+        guard !entities.isEmpty else { return }
+
+        var bounds: BoundingBox?
+        for entity in entities {
+            let box = entity.visualBounds(relativeTo: group)
+            guard box.extents.x > 0 || box.extents.y > 0 || box.extents.z > 0 else { continue }
+            bounds = bounds.map { $0.union(box) } ?? box
+        }
+
+        guard let pivot = bounds?.center else { return }
+
+        for entity in entities {
+            let here = entity.position(relativeTo: group)
+            entity.setPosition(pivot + (here - pivot) * signalScale + signalOffset, relativeTo: group)
+            entity.transform.scale *= signalScale
+        }
+
+        if logPlacement {
+            print("Step4 signal group: scale \(signalScale)  offset \(signalOffset)  pivot \(pivot)  entity \(entities.count)")
+        }
     }
 
     private static func contentBounds(of group: Entity, relativeTo reference: Entity) -> BoundingBox? {
