@@ -13,15 +13,15 @@ enum RGBWaveFactory {
 
     static var alignToSensorAxis = true
 
-    static var centerOffset = SIMD3<Float>(0, -0.015, 0)
+    static var centerOffset = SIMD3<Float>(0, -0.025, 0)
 
     static var forceSquare = true
 
     static var squareSide: Float?
 
-    static var spreadScale: Float = 0.3
+    static var spreadScale: Float = 0.6
 
-    static var waveScale: Float = 0.7
+    static var waveScale: Float = 1
 
     static var perWaveOffset: [String: SIMD3<Float>] = [:]
 
@@ -41,6 +41,130 @@ enum RGBWaveFactory {
     static var maxChannelScale: Float = 1
 
     static var amplitudeOnly = true
+
+    static var revealAfterFirstBarCycle = true
+
+    static var loopWithBarCycle = true
+
+    static var revealDelay: TimeInterval?
+
+    static var visibleWindow: TimeInterval?
+
+    static var resolvedRevealDelay: TimeInterval {
+        revealDelay ?? (BayerFilterStepFactory.barStartDelay
+                        + BayerFilterStepFactory.incomingDuration
+                        + BayerFilterStepFactory.throughDuration)
+    }
+
+    static var resolvedVisibleWindow: TimeInterval {
+        visibleWindow ?? BayerFilterStepFactory.holdDuration
+    }
+
+    static var animateReveal = true
+
+    static var emergeStartScale: Float = 0.05
+
+    static var emergeDuration: TimeInterval = 1.2
+
+    static var emergeStagger: TimeInterval = 0.12
+
+    static var emergeLateral = false
+
+    private static var revealGeneration = 0
+
+    static func cancelReveal() {
+        revealGeneration += 1
+    }
+
+    private static func scheduleReveal(_ targets: [(entity: Entity, transform: Transform)],
+                                        origin: SIMD3<Float>?,
+                                        in step3: Entity) {
+        revealGeneration += 1
+        let token = revealGeneration
+
+        guard revealAfterFirstBarCycle else {
+            for target in targets { target.entity.isEnabled = true }
+            return
+        }
+
+        for target in targets { target.entity.isEnabled = false }
+
+        let delay = resolvedRevealDelay
+        scheduleCycle(after: delay, token: token, targets, origin: origin, in: step3)
+
+        if logPlacement {
+            let window = resolvedVisibleWindow
+            print("""
+            RGBWave reveal:
+              first at \(delay)s, then every \(BayerFilterStepFactory.cycleDuration)s
+              visible \(window)s, emerge \(emergeDuration)s\(emergeDuration > window ? "  (LEBIH PANJANG DARI WINDOW)" : "")
+              loop \(loopWithBarCycle), origin \(origin.map { "\($0)" } ?? "none")
+            """)
+        }
+    }
+
+    private static func scheduleCycle(after delay: TimeInterval,
+                                       token: Int,
+                                       _ targets: [(entity: Entity, transform: Transform)],
+                                       origin: SIMD3<Float>?,
+                                       in step3: Entity) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard token == revealGeneration else { return }
+
+            for (index, target) in targets.enumerated() {
+                let stagger = animateReveal ? emergeStagger * Double(index) : 0
+                DispatchQueue.main.asyncAfter(deadline: .now() + stagger) {
+                    guard token == revealGeneration else { return }
+                    emerge(target, origin: origin, in: step3)
+                }
+            }
+
+            guard loopWithBarCycle else { return }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + resolvedVisibleWindow) {
+                guard token == revealGeneration else { return }
+                for target in targets {
+                    target.entity.stopAllAnimations()
+                    target.entity.transform = target.transform
+                    target.entity.isEnabled = false
+                }
+            }
+
+            scheduleCycle(after: BayerFilterStepFactory.cycleDuration,
+                           token: token,
+                           targets,
+                           origin: origin,
+                           in: step3)
+        }
+    }
+
+    private static func emerge(_ target: (entity: Entity, transform: Transform),
+                                origin: SIMD3<Float>?,
+                                in step3: Entity) {
+        guard animateReveal,
+              let origin,
+              let parent = target.entity.parent else {
+            target.entity.isEnabled = true
+            return
+        }
+
+        var start = target.transform
+        start.scale = target.transform.scale * emergeStartScale
+
+        let source = parent.convert(position: origin, from: step3)
+        start.translation = emergeLateral
+            ? source
+            : SIMD3(target.transform.translation.x,
+                    source.y,
+                    target.transform.translation.z)
+
+        target.entity.transform = start
+        target.entity.isEnabled = true
+        target.entity.move(to: target.transform,
+                            relativeTo: parent,
+                            duration: emergeDuration,
+                            timingFunction: .easeOut)
+    }
 
     static func channelFactor(for name: String, reading: RGBReading?) -> Float {
         guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
@@ -102,6 +226,7 @@ enum RGBWaveFactory {
         let half = ((squareSide.map { $0 / 2 } ?? state.squareHalf)) * spreadScale
 
         var factors: [String: Float] = [:]
+        var targets: [(entity: Entity, transform: Transform)] = []
 
         for wave in waves {
             guard let basePosition = state.positions[wave.name],
@@ -126,7 +251,13 @@ enum RGBWaveFactory {
 
             wave.entity.setPosition(centre + spread + extra, relativeTo: step3)
             wave.entity.transform.scale = scale
+
+            targets.append((wave.entity, wave.entity.transform))
         }
+
+        scheduleReveal(targets,
+                        origin: BayerFilterStepFactory.photodiodeRestPosition,
+                        in: step3)
 
         if logPlacement {
             print("""

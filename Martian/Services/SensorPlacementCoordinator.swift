@@ -110,6 +110,8 @@ final class SensorPlacementCoordinator {
 
         if step == 3 {
             RGBWaveFactory.apply(in: scene, reading: lockedReading)
+        } else {
+            RGBWaveFactory.cancelReveal()
         }
 
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)

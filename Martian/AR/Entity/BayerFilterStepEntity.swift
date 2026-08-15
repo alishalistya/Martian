@@ -100,6 +100,8 @@ enum BayerFilterStepFactory {
 
     private static var photodiodeBasePosition: SIMD3<Float>?
 
+    static private(set) var photodiodeRestPosition: SIMD3<Float>?
+
     static var animateAssemblyEntrance = true
 
     static var assemblyStartScaleFactor: Float = 0.3
@@ -139,7 +141,11 @@ enum BayerFilterStepFactory {
 
     static var incomingDuration: TimeInterval = 1.8
     static var throughDuration: TimeInterval = 1.8
-    static var holdDuration: TimeInterval = 0.9
+    static var holdDuration: TimeInterval = 2.0
+
+    static var cycleDuration: TimeInterval {
+        incomingDuration + throughDuration + holdDuration
+    }
 
     static var logAlignment = true
 
@@ -274,6 +280,7 @@ enum BayerFilterStepFactory {
             let basePosition = photodiodeBasePosition ?? diode.position
             photodiodeBasePosition = basePosition
             diode.position = basePosition + photodiodeOffset
+            photodiodeRestPosition = diode.position
 
             makeOpaque(diode)
         }
