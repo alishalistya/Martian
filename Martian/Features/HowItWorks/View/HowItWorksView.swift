@@ -14,6 +14,9 @@ struct HowItWorksView: View {
 
     private let accent = Palette.accentDefault
 
+    private let zoomTipSymbol = "hand.pinch"
+    private let rotateTipSymbol = "hand.draw"
+
     private var shown: RGBReading {
         viewModel.state == .aiming ? viewModel.liveRGB : viewModel.lockedRGB
     }
@@ -38,6 +41,17 @@ struct HowItWorksView: View {
 //            }
 //            .padding(.top, 12)
 //            .padding(.trailing, 16)
+
+            VStack {
+                if viewModel.state == .explaining,
+                   viewModel.showsZoomTip || viewModel.showsRotateTip {
+                    gestureTips
+                }
+                Spacer()
+            }
+            .padding(.top, 16)
+            .animation(.easeInOut(duration: 0.25), value: viewModel.showsZoomTip)
+            .animation(.easeInOut(duration: 0.25), value: viewModel.showsRotateTip)
 
             if viewModel.state == .explaining {
                 HStack {
@@ -138,6 +152,40 @@ struct HowItWorksView: View {
             totalSteps: ExplainStepLibrary.steps.count
         )
         .padding(.horizontal, 20)
+    }
+
+    private var gestureTips: some View {
+        HStack(spacing: 16) {
+            if viewModel.showsZoomTip {
+                tipLabel(zoomTipSymbol, "Pinch to zoom")
+            }
+
+            if viewModel.showsZoomTip, viewModel.showsRotateTip {
+                Rectangle()
+                    .fill(accent)
+                    .frame(width: 1, height: 22)
+            }
+
+            if viewModel.showsRotateTip {
+                tipLabel(rotateTipSymbol, "Drag to rotate")
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .background(Palette.backgroundOverlay, in: Capsule())
+        .overlay(Capsule().stroke(accent, lineWidth: 1))
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    private func tipLabel(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(accent)
+            Text(text)
+                .foregroundStyle(Palette.textPrimary)
+        }
+        .font(Typography.caption)
+        .fixedSize()
     }
 
     private func navButton(_ systemName: String,

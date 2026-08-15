@@ -31,6 +31,9 @@ final class SensorPlacementCoordinator {
 
     private var scaleAtStart: Float = 1
 
+    var onZoomGesture: (() -> Void)?
+    var onRotateGesture: (() -> Void)?
+
     var contentEntity: Entity? { sensorContent }
 
     func place(sensorDistance: Float, at transform: simd_float4x4, pixelBuffer: CVPixelBuffer?, in arView: ARView) async throws {
@@ -261,6 +264,7 @@ final class SensorPlacementCoordinator {
     }
 
     @objc private func handleScale(_ g: UIPinchGestureRecognizer) {
+        if g.state == .changed { onZoomGesture?() }
         guard let content = sensorContent else { return }
         switch g.state {
         case .began:
@@ -275,6 +279,7 @@ final class SensorPlacementCoordinator {
     }
 
     @objc private func handleRotate(_ g: UIPanGestureRecognizer) {
+        if g.state == .changed { onRotateGesture?() }
         guard let group = sensorGroup else { return }
         let t = g.translation(in: g.view)
         let factor: Float = .pi / 180 * 0.4 // sensitivity

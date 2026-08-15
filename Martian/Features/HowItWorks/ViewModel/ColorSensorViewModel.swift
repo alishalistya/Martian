@@ -16,6 +16,13 @@ final class ColorSensorViewModel: ObservableObject {
     @Published var explainStep = 1
     @Published var zoomPercent: Int = 100
 
+    @Published var showsGestureTips = false
+    @Published var hasZoomed = false
+    @Published var hasRotated = false
+
+    var showsZoomTip: Bool { showsGestureTips && !hasZoomed }
+    var showsRotateTip: Bool { showsGestureTips && !hasRotated }
+
     let sensorDistance: Float = 0.04 // 4 cm
     private var latestPixelBuffer: CVPixelBuffer?
 
@@ -30,6 +37,15 @@ final class ColorSensorViewModel: ObservableObject {
 
     func attach(arView: ARView) {
         self.arView = arView
+
+        placementCoordinator.onZoomGesture = { [weak self] in
+            guard let self, !self.hasZoomed else { return }
+            self.hasZoomed = true
+        }
+        placementCoordinator.onRotateGesture = { [weak self] in
+            guard let self, !self.hasRotated else { return }
+            self.hasRotated = true
+        }
         let ring = ModelEntity(mesh: .generatePlane(width: 0.012, depth: 0.012),
                                 materials: [RingMaterialFactory.makeRingMaterial(color: .white)])
         reticleService.start(in: arView, reticle: ring)
@@ -81,6 +97,7 @@ final class ColorSensorViewModel: ObservableObject {
         lockedTransform = nil
         explainStep = 0
         state = .aiming
+        showsGestureTips = false
         reticleService.resume()
     }
 
@@ -89,6 +106,9 @@ final class ColorSensorViewModel: ObservableObject {
         placementCoordinator.setZoom(5)
         explainStep = 1
         state = .explaining
+        hasZoomed = false
+        hasRotated = false
+        showsGestureTips = true
         Task { @MainActor in
             _ = await placementCoordinator.showLightPath(reflectedColor: lockedRGB)
             await placementCoordinator.loadStepTimelines()
