@@ -4,6 +4,7 @@
 //
 
 import RealityKit
+import Foundation
 
 enum RGBWaveFactory {
     static var step3GroupName = "Step3Components"
@@ -24,6 +25,41 @@ enum RGBWaveFactory {
 
     static var perWaveOffset: [String: SIMD3<Float>] = [:]
 
+    static var channels: [String: BayerCellFilter] = [
+        "RedWave": .red,
+        "GreenWave": .green,
+        "BlueWave": .blue,
+        "WhiteWave": .clear
+    ]
+
+    static var scaleByChannel = true
+
+    static var normaliseToPeak = false
+
+    static var minChannelScale: Float = 0.2
+
+    static var maxChannelScale: Float = 2
+
+    static func channelFactor(for name: String, reading: RGBReading?) -> Float {
+        guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
+
+        let r = Float(reading.r), g = Float(reading.g), b = Float(reading.b)
+
+        let value: Float
+        switch channel {
+        case .red: value = r
+        case .green: value = g
+        case .blue: value = b
+        case .clear: value = (r + g + b) / 3
+        }
+
+        let peak = max(max(r, g), b)
+        let divisor = (normaliseToPeak && peak > 0) ? peak : 255
+        let share = min(max(value / divisor, 0), 1)
+
+        return minChannelScale + (maxChannelScale - minChannelScale) * share
+    }
+
     static var logPlacement = true
 
     private struct Authored {
@@ -39,7 +75,7 @@ enum RGBWaveFactory {
         authored = nil
     }
 
-    static func apply(in scene: Entity) {
+    static func apply(in scene: Entity, reading: RGBReading? = nil) {
         guard let step3 = findDescendant(named: step3GroupName, in: scene),
               let group = findDescendant(named: groupName, in: step3) else { return }
 
@@ -63,6 +99,8 @@ enum RGBWaveFactory {
 
         let half = ((squareSide.map { $0 / 2 } ?? state.squareHalf)) * spreadScale
 
+        var factors: [String: Float] = [:]
+
         for wave in waves {
             guard let basePosition = state.positions[wave.name],
                   let baseScale = state.scales[wave.name] else { continue }
@@ -74,9 +112,11 @@ enum RGBWaveFactory {
             }
 
             let extra = perWaveOffset[wave.name] ?? .zero
+            let factor = channelFactor(for: wave.name, reading: reading)
+            factors[wave.name] = factor
 
             wave.entity.setPosition(centre + spread + extra, relativeTo: step3)
-            wave.entity.transform.scale = baseScale * waveScale
+            wave.entity.transform.scale = baseScale * waveScale * factor
         }
 
         if logPlacement {
@@ -86,6 +126,8 @@ enum RGBWaveFactory {
               applied centre  \(centre)
               square \(forceSquare), side \(half * 2)
               spread \(spreadScale), wave \(waveScale)
+              reading \(reading.map { "\($0.r), \($0.g), \($0.b)" } ?? "none")
+              channel factors \(factors.sorted { $0.key < $1.key }.map { "\($0.key) \(String(format: "%.2f", $0.value))" }.joined(separator: "  "))
             """)
         }
     }

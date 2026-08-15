@@ -109,7 +109,7 @@ final class SensorPlacementCoordinator {
         LightWaveStageFactory.apply(forStep: step, in: scene, reading: lockedReading)
 
         if step == 3 {
-            RGBWaveFactory.apply(in: scene)
+            RGBWaveFactory.apply(in: scene, reading: lockedReading)
         }
 
         StepTimelineFactory.applySceneVisibility(forStep: step, in: scene)
