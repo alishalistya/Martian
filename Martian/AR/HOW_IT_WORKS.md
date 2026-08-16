@@ -102,9 +102,20 @@ stateDiagram-v2
 
 | State | What is live | What the user sees |
 |---|---|---|
-| `aiming` | `SurfaceReticleService` raycasting, `ColorSamplingService` sampling every frame | Reticle + live RGB panel |
+| `aiming` | `SurfaceReticleService` raycasting, `ColorSamplingService` sampling every frame | Accent-coloured reticle + instruction banner |
 | `surfaceLocked` | Nothing sampling; sensor model anchored | Sensor model + intro bubble |
-| `explaining` | Step content driven by `explainStep` | Step panel + step-specific AR content |
+| `explaining` | Step content driven by `explainStep` | Step panel, gesture tips, step-specific AR content |
+
+`aiming` locks on a tap anywhere on the AR view, not a button. `lockSurface()` fails silently
+when `SurfaceReticleService.currentTransform` is still nil, so a tap before ARKit has found a
+plane does nothing visible — the only trace is a `print` on the console.
+
+The gesture tips shown on entering `explaining` are driven by `hasZoomed` / `hasRotated` on the
+view model, set from `onZoomGesture` / `onRotateGesture` on the coordinator. Each half of the
+pill disappears independently once its gesture has been used, and both are reset by
+`enterExplain()` so a fresh run shows them again. They fire on `.changed`, not `.began`, so a
+stray touch does not dismiss them. There is no timeout: a user who never pinches keeps the hint
+for the whole session.
 
 ---
 
@@ -221,22 +232,47 @@ change runs the same sequence:
 ```mermaid
 flowchart TD
     A[applyExplainStep step] --> B[applyLightRayLoop step]
-    B --> C[stopAllTimelines]
+    B --> S[sensor body + surface plane visibility]
+    S --> C[stopAllTimelines]
     C --> D[restoreBaseline]
     D --> E[showOnlyStepComponents step]
-    E --> F[applyBayerStep step]
-    F --> G{timeline mapped?}
-    G -->|step 2 or 4| H[playTimeline looping]
-    G -->|otherwise| I[done]
+    E --> F[applyHiddenEntities step]
+    F --> G[applyBayerStep step]
+    G --> H[LightWaveStageFactory.apply]
+    H --> I{step}
+    I -->|3| J[RGBWaveFactory.apply]
+    I -->|4| K[Step4StageFactory.apply]
+    J --> L[applySceneVisibility]
+    K --> L
+    L --> M{timeline mapped?}
+    M -->|step 2 or 4| N[playTimeline looping]
+    M -->|otherwise| O[done]
 ```
+
+The order is load-bearing — see the ordering rules in §7.
 
 | Step | Content source | Mechanism |
 |---|---|---|
-| 1 — Shine the light | Procedural cones from RCP `LightRay` | `LightRayAssetFactory.playShineInLoop`, only while step == 1 |
+| 1 — Shine the light | Procedural cones from RCP `LightRay` only; the whole RCP scene is hidden | `LightRayAssetFactory.playShineInLoop`, `stepsHidingScene` |
 | 2 — Light bounces back | Authored RCP timeline `Step2` | `StepTimelineFactory.playTimeline(looping: true)` |
-| 3 — Detect the colours | **Built in code** from RCP assets | `BayerFilterStepFactory` + `BayerStepAnimator` |
-| 4 — Turn light into signals | Authored RCP timeline `Step4` | `StepTimelineFactory.playTimeline(looping: true)` |
-| 5 — Know the colour | Static `Step5Components` | Visibility only |
+| 3 — Detect the colours | **Built in code** from RCP assets | `BayerFilterStepFactory` + `BayerStepAnimator` + `RGBWaveFactory` |
+| 4 — Turn light into signals | Authored RCP timeline `Step4`, restaged and made dynamic in code | `Step4StageFactory` |
+| 5 — Know the colour | Nothing from RCP; SwiftUI `RGBValueOverlay` only | `stepsHidingScene` |
+
+### Steps that hide the RCP scene
+
+`StepTimelineFactory.stepsHidingScene` is `[1, 5]`. Both steps disable the timeline scene root
+outright, so `Step1Components` and `Step5Components` never render — step 1 shows only the sensor
+body, the surface plane, and the procedural light cones, and step 5 shows the sensor plus the
+SwiftUI RGB panel.
+
+The light cones survive step 1's blackout because they are **not** part of the timeline scene:
+`LightPathEntityFactory` clones `LightRay` out of the RCP scene and parents the copies to
+`content`. Hiding the scene root cannot reach them, and their
+`ExplainStepVisibilityComponent(minStep: 1, maxStep: 1)` already limits them to step 1.
+
+`SensorPlacementCoordinator.stepsHidingSensor` does the same job for the sensor body and the
+surface plane. It is currently empty, so both stay visible throughout.
 
 ### Why `restoreBaseline` exists
 
@@ -320,13 +356,148 @@ t = 0.0   reset      all bars to captured base transforms
 t = 0.0   phase 1    64 white bars descend to the filter        (1.8 s)
 t = 1.8   phase 2    passing → colour bar takes over, continues (1.8 s)
                      blocked → white bar collapses onto filter
-t = 3.6   hold                                                   (0.9 s)
-t = 4.5   repeat
+t = 3.6   hold                                                   (holdDuration)
+t = ...   repeat                                                 (cycleDuration)
 ```
+
+`BayerFilterStepFactory.cycleDuration` is the sum of the three phases. Anything that needs to
+line up with the bar loop derives its timing from it rather than hardcoding 4.5 s.
+
+### The bar grid is scaled in code, not by scaling the groups
+
+`barGridScale` shrinks the 64-cell footprint. It cannot be done by scaling `Light_Red` and
+friends: each of the four groups is offset by half the bar pitch, so scaling them individually
+collapses each toward its own origin and destroys the interleave. `applyBarGrid` instead pulls
+every bar toward **one shared pivot** — the filter's centre — in `Step3Components` space, and
+touches only X and Z. Y is left alone because `incomingTravel` and `baseHalfHeights` are derived
+from bar heights, and scaling them would break the landing.
+
+### The four RGB waves — `RGBWaveFactory`
+
+`Step3Components/RGBWave` holds `RedWave`, `GreenWave`, `BlueWave`, `WhiteWave`, all referencing
+`LightWaveRevised.usdz`. Their authored square is not centred on the sensor axis and not square,
+so the factory recomputes the layout instead of trusting it:
+
+- `alignToSensorAxis` puts the cluster centre at `x = 0, z = 0`, keeping the authored `y`
+- `forceSquare` normalises the corner offsets to one half-side, preserving each wave's quadrant
+- `spreadScale` scales the spread about the cluster centre, `waveScale` scales each wave
+
+Amplitude follows the locked reading through `channelShare` — the same function step 4 reads, so
+the two steps never drift apart. Only `scale.y` is touched (`amplitudeOnly`): the wave's length
+axis carries its wavelength, and shortening it would say the colour changed when only the
+brightness did.
+
+The reveal is timed against the bar loop: the waves appear when phase 2 ends
+(`barStartDelay + incomingDuration + throughDuration`), stay for `visibleWindow`, then hide when
+the next bar cycle starts. Each wave emerges from the photodiode's resting position, rising
+straight up its own column — `emergeLateral` is `false` because collapsing all four to a single
+point makes their paths cross and the colours look swapped mid-flight.
 
 ---
 
-## 7. Invariants worth keeping
+## 7. Step 4 in detail — restaging an authored timeline
+
+Step 4 keeps its authored timeline, but almost everything about how it *looks* is corrected at
+runtime by `Step4StageFactory`. The authored group is unusable as-is: `Step4Components` sits at
+`scale = 1` while `Step3Components` runs at `0.2`, so it renders roughly fifteen times taller
+than the gap it is meant to occupy.
+
+### Fitting and centring
+
+`fitGroup` measures the group, scales it to `targetHeight`, then shifts it so its centre lands on
+`centrePosition`. Two details matter:
+
+`contentBounds` deliberately **excludes the photodiode holder**. The holder is sized to match
+step 3, so letting it into the measurement creates a feedback loop — a bigger photodiode shrinks
+the group, which shrinks the photodiode, and the result differs between the first visit and
+every later one. Excluding it makes the fit deterministic. `fitGroup` also runs a second time on
+the deferred tick, after runtime-added geometry has settled.
+
+`centreOnWaves` centres X and Z on the mean of the four RGB wave positions rather than on the
+bounding box. The box is dominated by the 0.3-wide converter slab, so box-centring puts the slab
+on the sensor axis and leaves the waves off to one side.
+
+### Making it dynamic
+
+The physics is a light-to-frequency converter, so the two halves encode intensity differently:
+
+- **RGB waves** — amplitude only, via the same `RGBWaveFactory.channelShare` step 3 uses
+- **Square waves** — frequency only; amplitude is fixed, because a digital output swings between
+  0 and Vcc regardless of light
+
+Frequency goes as the square of amplitude, since irradiance is proportional to amplitude squared
+and frequency is proportional to irradiance. `tileCount` therefore maps `share^2.2` onto a tile
+count.
+
+`Square Wave.usdz` bakes in 8 fixed cycles, so density is changed by tiling: compress the mesh
+along its length by `meshLength / (meshLength + (k−1) × tileSpacing)` and add `k−1` clones. The
+compression is derived from the tiled span precisely so that **all four channels stay exactly
+the same length** — only the cycle count differs, which is the whole point: the x-axis is time,
+and all four channels are read over the same integration window.
+
+Two numbers in there are measured from the asset, not guessed. `tileSpacing` is `16.236`, not the
+mesh's `17`: both ends of the wave sit on a flat high plateau `0.913` long, so butting copies at
+`17` produces a seam pulse nearly twice a half-cycle wide. And the clones are parented to the
+`SquareWave` node — the one the asset's own animation translates — so they inherit the scroll
+instead of needing their own synchronised playback.
+
+`removeTiles()` runs before every rebuild. `restoreBaseline` only knows about entities that
+existed when the baseline was captured, so clones added later would otherwise accumulate on
+every visit.
+
+### The wall
+
+`ColorToFreqConvert` is treated as a solid barrier. `clampWavesToWall` shortens each RGB wave
+along its length so it stops at the wall's face instead of passing through, and
+`anchorSquaresToWall` pins every square wave's top to the other face — which also fixes their
+start points, since the tiling compression alone would leave each channel starting at a
+different height.
+
+`squareOvershootFraction` buries the square waves' top edge a fixed fraction of the wall
+thickness inside the wall. It is a fraction of the *wall*, not of the compressed scale: tying it
+to the scale gave each channel a different overshoot and broke the alignment it was meant to fix.
+
+### The photodiode and filter are clones from step 3
+
+`Step4Components` has no photodiode, so the factory clones `Comp___Photodiode` and
+`bayer_filter` out of `Step3Components` into a plain holder entity, and drives the holder.
+
+Cloning into a holder rather than positioning the clone directly is not cosmetic. Writes to the
+clone's own `transform` silently did nothing; a fresh `Entity` carries none of the asset's
+components and accepts them normally.
+
+Both clones reproduce step 3's **rest pose** exactly — `photodiodeRestScale`,
+`photodiodeRestPosition`, `filterRestScale`, `filterRestPosition` — so the size ratio and the gap
+between filter and photodiode are correct by construction rather than by measurement. The holder
+is then scaled as a unit until the photodiode matches its on-screen size in step 3, measured in
+the shared parent space so the two groups' different scales cancel out.
+
+Placement is deferred one runloop tick. Measuring a just-added entity returns empty bounds, which
+silently skipped the resize and sent the position calculation somewhere arbitrary.
+
+### Grouping without reparenting
+
+`signalScale` and `signalOffset` move the four waves, the converter and the four square waves as
+one unit. They do it arithmetically — every entity is pushed toward a shared pivot and scaled —
+**not** by reparenting into a container.
+
+Reparenting was tried and it broke the timeline: RCP resolves its targets by prim path, and
+moving `Square_Blue` under a new parent stops its animation action from finding it. In an RCP
+scene the hierarchy is part of the contract with the timeline, not something to reorganise.
+
+Note that `signalScale` is cancelled out by the auto-fit, since the signal entities are what
+`contentBounds` measures. To change their on-screen size, use `targetHeight`.
+
+### Known gap in the asset
+
+The `Step4` timeline plays an `animation` action on `GreenWave`, `RedWave`, `WhiteWave` and all
+four `Square_*`. **`BlueWave` is missing from it** — an authoring oversight, not a code bug.
+`wavesNeedingAnimation` starts its subtree animation from code as a stopgap; empty that set once
+the timeline is fixed in RCP.
+
+---
+
+## 8. Invariants worth keeping
 
 These are the rules that caused real bugs during development. Breaking one of them produces a
 subtle visual failure rather than a crash.
@@ -373,6 +544,36 @@ for each timeline.
 showing step 3 floods the entire AR scene. `stripLights` removes it, scoped to
 `Step3Components` so that step 1's deliberate `SpotLightComponent` survives.
 
+**Never mutate a cloned asset entity directly; wrap it.**
+Writes to a clone's own `transform` were silently dropped — scale and position read back
+unchanged immediately after assignment. Parent the clone to a plain `Entity` created in code and
+drive that instead. The same trick is what lets step 4 animate an entity the RCP timeline is
+also animating, since two animations on one entity cancel each other.
+
+**A just-added entity has empty `visualBounds`.**
+Measuring in the same frame you call `addChild` returns nothing, which turns every
+measure-then-place calculation into garbage without throwing. Defer the measurement one runloop
+tick with `DispatchQueue.main.async`, and guard on `extents > 0` so a failure logs instead of
+placing the object somewhere arbitrary.
+
+**Do not reparent entities in an RCP scene.**
+Reality Composer Pro timelines resolve their targets by prim path. Moving a prim under a new
+parent stops its animation action from finding it. To move a set of entities as a group, push
+them toward a shared pivot arithmetically instead — `applyBarGrid` and `applySignalTransform`
+both do this.
+
+**Exclude runtime-added geometry from any auto-fit.**
+`fitGroup` normalises `Step4Components` to `targetHeight`. If the photodiode holder is inside
+that measurement, sizing the photodiode changes the group scale, which changes the photodiode —
+and the first visit differs from every later one. `contentBounds` skips the holder for exactly
+this reason.
+
+**Reproduce a pose, do not reconstruct it.**
+Step 4's photodiode and filter copy step 3's rest-pose scale and translation verbatim, so their
+relative size and spacing are right by construction. The earlier version measured each one
+separately and rebuilt the gap; every measurement carried its own error and the proportions
+never matched.
+
 **Measure geometry instead of deriving it.**
 The filter prim carries a compound rotation that maps its plate normal onto Y, so its effective
 height cannot be reasoned about from raw scale values. `resolveIncomingTravel` measures with
@@ -381,7 +582,7 @@ scale and rotation are factored out and the travel distance stays valid at any `
 
 ---
 
-## 8. File reference
+## 9. File reference
 
 ### `AR/Component/`
 
@@ -412,6 +613,9 @@ scale and rotation are factored out and the travel distance stays valid at any `
 | `StepTimelineEntity` | Loads the RCP scene, finds and plays authored timelines, captures/restores the baseline |
 | `BayerFilterStepEntity` | Builds step 3's mosaic from the locked reading; all staging tunables live here |
 | `BayerStepAnimator` | Runs the step 3 three-phase cycle |
+| `LightWaveStepEntity` | Places and tints the step 2 / step 3 beam, fitting it between surface and filter |
+| `RGBWaveEntity` | Lays out, sizes and reveals step 3's four RGB waves |
+| `Step4StepEntity` | Fits, rotates and drives everything in step 4, including the cloned photodiode and filter |
 | `RingMaterialFactory`, `ReticleEntity`, `SurfaceSnapshotEntity`, `RobotEntity` | Smaller visual helpers |
 
 ### Related files outside `AR/`
@@ -423,13 +627,15 @@ scale and rotation are factored out and the travel distance stays valid at any `
 | `Services/ColorSamplingService` | Centre-pixel YCbCr → RGB sampling |
 | `Services/SurfaceSnapshotService` | Turns a camera frame into a texture |
 | `Features/HowItWorks/ViewModel/ColorSensorViewModel` | State machine and published values |
-| `Features/HowItWorks/View/HowItWorksView` | SwiftUI panels and step navigation |
+| `Features/HowItWorks/View/HowItWorksView` | SwiftUI panels, step navigation, aiming hint and gesture tips |
+| `Shared/DesignSystem/Palette`, `typography` | Colour and type tokens |
+| `Shared/Components/StepBubble`, `PageSlider`, `RGBValueOverlay` | Reusable panels |
 | `Features/HowItWorks/View/ColorSensorARViewContainer` | `UIViewRepresentable` bridge, ARSession delegate |
 | `Models/ExplainStep` | Step titles and copy |
 
 ---
 
-## 9. Extending it
+## 10. Extending it
 
 **Adding a step timeline.** Author it in Reality Composer Pro under `Root`, then map the step
 number to its name in `SensorPlacementCoordinator.timelineName(for:)`. Nothing else changes.
@@ -441,6 +647,20 @@ Do not touch `isEnabled` yourself.
 `groupScale`, `groupPosition`, `groupRotationDegrees`, `filterPosition`, `throughTravel`,
 `blockedSquashFactor`, and the phase durations. `autoAlignBarsToFilter` keeps the bars landing
 on the filter surface as you move it, so the two do not need tuning in lockstep.
+`barGridScale` shrinks the 64-cell footprint, and `photodiodeScale` / `photodiodeOffset` move
+the photodiode on its own — both are multipliers on the authored values, so `1` and `.zero`
+mean "unchanged".
+
+**Retuning step 4.** `targetHeight` sets the on-screen size and `centrePosition` the location,
+both in content space with normal axes. `signalScale` will *look* like it does nothing, because
+the auto-fit renormalises whatever it measures; use `targetHeight` instead. Inside the group,
+`Step4Components` carries a 180° flip, so `signalOffset` and `photodiodeOffset` have inverted
+Y and Z. `photodiodeGap` is the one clean distance knob — the photodiode is excluded from the
+fit, so nothing compensates it away.
+
+**Retuning the filter's small pose.** `filterRestScale` and `filterRestPosition` drive *both*
+step 3's entrance phase A and step 4's cloned filter. One change updates both, which is
+deliberate — they are meant to depict the same thing.
 
 **Positioning the step 3 light wave.** Do not hand-tune it. `LightWaveStageFactory.alignBeamToFilter`
 measures the gap between the surface snapshot and the filter's resting bounds and fits the beam
