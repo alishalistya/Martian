@@ -27,15 +27,10 @@ struct TitleScreen: View {
 
             // The wordmark is in the clip, so the screen only owns the button.
             if showsPlay {
-                CapsuleActionButton(
-                    title: "Play",
-                    systemImage: "play.fill",
-                    horizontalInset: DesignTokens.Spacing.xl,
-                    action: onPlay
-                )
-                .accessibilityHint("Starts the mission.")
-                .padding(.top, scale(DesignTokens.Spacing.xxxl))
-                .transition(.opacity)
+                PlayCircleButton(action: onPlay)
+                    .padding(.top, scale(DesignTokens.Spacing.xxxl))
+                    .transition(.opacity)
+                    .offset(y: scale(60))
             }
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: showsPlay)
@@ -43,6 +38,33 @@ struct TitleScreen: View {
             try? await Task.sleep(for: playDelay)
             showsPlay = true
         }
+    }
+}
+
+/// The title's own control: an accent-ringed disc with an accent glyph.
+private struct PlayCircleButton: View {
+    let action: () -> Void
+
+    @Environment(\.layoutScale) private var scale
+
+    private let diameter: CGFloat = 120
+
+    var body: some View {
+        Button(action: action) {
+            Circle()
+                .fill(Palette.backgroundSurface)
+                .overlay(Circle().stroke(Palette.accentDefault, lineWidth: scale.stroke(1)))
+                .overlay {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: scale(diameter * 0.36)))
+                        .foregroundStyle(Palette.accentDefault)
+                }
+                .frame(width: scale(diameter), height: scale(diameter))
+                .shadow(color: .black.opacity(0.35), radius: scale(14), y: scale(6))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play")
+        .accessibilityHint("Starts the mission.")
     }
 }
 
