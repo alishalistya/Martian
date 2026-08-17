@@ -1,0 +1,31 @@
+//
+//  MartianEntityFactory.swift
+//  Martian
+//
+//  Created by Shem Josh Lowell on 10/08/26.
+//  The app's entity factory: asset-backed, with placeholder fallbacks.
+//
+
+import RealityKit
+
+struct MartianEntityFactory: EntityFactory {
+    func makeRobot() async -> Entity {
+        await RobotEntity.make()
+    }
+
+    func makeReticle() -> Entity {
+        ReticleEntity.make()
+    }
+
+    func makeBoard() async -> Entity {
+        await BoardEntity.make()
+    }
+
+    func makePart(_ kind: PartKind) async -> Entity {
+        await PartEntity.make(kind)
+    }
+
+    func startIdleAnimation(on robot: Entity) {
+        RobotEntity.loopIdleAnimation(on: robot)
+    }
+}

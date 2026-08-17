@@ -36,24 +36,6 @@ struct CalibrationOverlay: View {
     }
 }
 
-// MARK: - Subviews
-private struct InstructionBanner: View {
-    let text: String
-    let isReady: Bool
-
-    var body: some View {
-        Text(text)
-            .font(DesignTokens.Typography.instruction)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(DesignTokens.ColorToken.primaryText)
-            .glassStatusBorder(isReady: isReady)
-            .padding(.horizontal, DesignTokens.Spacing.xxl)
-            .animation(.easeInOut, value: text)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(text)
-    }
-}
-
 #Preview {
     ZStack {
         Color.black.ignoresSafeArea()

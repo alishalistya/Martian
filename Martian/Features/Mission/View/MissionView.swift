@@ -12,7 +12,7 @@ struct MissionView: View {
 
     var body: some View {
         ZStack {
-            // Check if the View using AR or not
+            // Mounted for the AR phases only, so the session survives their transitions.
             if viewModel.missionPhase.usesAR {
                 ARViewContainer(viewModel: viewModel)
                     .ignoresSafeArea()
@@ -24,9 +24,16 @@ struct MissionView: View {
                 hudChrome
             }
         }
+        .environment(viewModel.partOutlines)
         .statusBarHidden()
+        // The scene reports the match; collecting the part is the view model's call.
+        .onChange(of: viewModel.isCaptureComplete) { _, isComplete in
+            guard isComplete else { return }
+            viewModel.collectActivePart()
+        }
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isCoachingActive)
-        .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.phase)
+        .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.calibrationPhase)
+        .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.assemblyStage)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
     }
 
@@ -37,13 +44,23 @@ struct MissionView: View {
             StoryScreen(onContinue: viewModel.advanceMissionPhase)
         case .calibration:
             CalibrationOverlay(
-                phase: viewModel.phase,
+                phase: viewModel.calibrationPhase,
                 isCoachingActive: viewModel.isCoachingActive,
                 isReticleValid: viewModel.isReticleValid,
                 isPlacementAllowed: viewModel.isPlacementAllowed
             )
         case .assembly:
-            AssemblyOverlay(onContinue: viewModel.advanceMissionPhase)
+            AssemblyOverlay(
+                stage: viewModel.assemblyStage,
+                partTurnHint: viewModel.partTurnHint,
+                activePart: viewModel.activePart,
+                capture: viewModel.partCapture,
+                collectedCount: viewModel.collectedComponentCount,
+                onBeginRepair: viewModel.beginRepair,
+                onBeginPartHunt: viewModel.beginPartHunt,
+                onCancelCapture: viewModel.cancelCapture,
+                onContinue: viewModel.advanceMissionPhase
+            )
         case .howItWorks:
             HowItWorksOverlay(onContinue: viewModel.advanceMissionPhase)
         case .endStory:
@@ -51,44 +68,23 @@ struct MissionView: View {
         }
     }
 
-    // If using AR, it will show the backpack and recalibrate button
+    /// The backpack, and the recalibrate button once there is a robot to clear.
     @ViewBuilder
     private var hudChrome: some View {
-        if viewModel.isStationPlaced {
-            VStack {
-                HStack {
-                    Spacer()
-                    RecalibrateButton(action: viewModel.resetCalibration)
-                        .padding()
-                }
-                Spacer()
-            }
+        if viewModel.isRobotPlaced {
+            CapsuleActionButton(
+                title: "Recalibrate",
+                systemImage: "arrow.counterclockwise",
+                action: viewModel.resetCalibration
+            )
+            .accessibilityHint("Clears the placed station and restarts surface scanning.")
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
 
-        VStack {
-            Spacer()
-            HStack {
-                Spacer()
-                BackpackButton(collectedCount: viewModel.collectedComponentCount)
-                    .padding()
-            }
-        }
-    }
-}
-
-// MARK: - Subviews
-private struct RecalibrateButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label("Recalibrate", systemImage: "arrow.counterclockwise")
-                .font(DesignTokens.Typography.buttonLabel)
-                .foregroundStyle(DesignTokens.ColorToken.primaryText)
-                .glassCapsuleBackground()
-        }
-        .accessibilityLabel("Recalibrate environment")
-        .accessibilityHint("Clears the placed station and restarts surface scanning.")
+        BackpackButton(collectedParts: viewModel.collectedParts)
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
     }
 }
 

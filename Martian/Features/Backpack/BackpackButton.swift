@@ -1,5 +1,5 @@
 //
-//  BackpackHUDView.swift
+//  BackpackButton.swift
 //  Martian
 //
 //  Created by Shem Josh Lowell on 07/08/26.
@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-struct BackpackHUDView: View {
-    let collectedCount: Int
+struct BackpackButton: View {
+    let collectedParts: [PartKind]
     @State private var isInventoryPresented = false
+
+    private var collectedCount: Int { collectedParts.count }
 
     var body: some View {
         Button {
@@ -35,7 +37,7 @@ struct BackpackHUDView: View {
         )
         .accessibilityHint("Opens your collected components.")
         .sheet(isPresented: $isInventoryPresented) {
-            BackpackInventorySheet(collectedCount: collectedCount)
+            BackpackInventorySheet(collectedParts: collectedParts)
                 .presentationDetents([.medium])
         }
     }
@@ -52,25 +54,41 @@ private struct CountBadge: View {
 }
 
 private struct BackpackInventorySheet: View {
-    let collectedCount: Int
+    let collectedParts: [PartKind]
 
     var body: some View {
         NavigationStack {
             Group {
-                if collectedCount == 0 {
+                if collectedParts.isEmpty {
                     ContentUnavailableView(
                         "Backpack is Empty",
                         systemImage: "backpack",
                         description: Text("Tap a component in the environment to collect it.")
                     )
                 } else {
-                    Text("\(collectedCount) component(s) collected.")
-                        .foregroundStyle(.secondary)
-                        .padding()
+                    List(collectedParts) { part in
+                        CollectedPartRow(kind: part)
+                    }
                 }
             }
             .navigationTitle("Backpack")
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+private struct CollectedPartRow: View {
+    let kind: PartKind
+
+    @Environment(PartOutlineLibrary.self) private var outlines: PartOutlineLibrary?
+
+    var body: some View {
+        Label {
+            Text(kind.displayName)
+        } icon: {
+            PartSilhouette(contours: outlines?[kind] ?? [])
+                .stroke(Color.primary, style: StrokeStyle(lineWidth: DesignTokens.Stroke.emphasized, lineJoin: .round))
+                .frame(width: DesignTokens.Size.minTapTarget, height: DesignTokens.Size.minTapTarget)
         }
     }
 }
@@ -82,7 +100,7 @@ private struct BackpackInventorySheet: View {
             Spacer()
             HStack {
                 Spacer()
-                BackpackHUDView(collectedCount: 2)
+                BackpackButton(collectedParts: [.ledLights, .photodiode])
                     .padding()
             }
         }

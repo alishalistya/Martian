@@ -1,0 +1,33 @@
+{
+  "pathsToIds" : {
+    "\/HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerBlueAnimate.usda" : "1B516267-1840-4746-9A29-1AEE3B7435C3",
+    "\/HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerFilterAnimation.usda" : "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+    "\/HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerOnly.usda" : "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+    "\/HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/Scattered.usda" : "1014F4BF-71E0-4CF9-A906-27FA76A2408D",
+    "\/HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/Scene.usda" : "B166FE6C-067B-48DE-A872-125B17D0BA87",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerBlueAnimate.usda" : "C6A62DA3-7558-493F-A55B-2E825294CE12",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerFilterAnimation.usda" : "3DD5D439-EC57-4377-A4CA-891729330C1A",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/BayerOnly.usda" : "231ADF99-A01A-4ECB-8C40-F17EF630839C",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/Robot.usda" : "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/Scattered.usda" : "B4D51C5F-251D-47B0-96E3-BDCD59E3644D",
+    "HowITWorks\/Sources\/HowITWorks\/HowITWorks.rkassets\/Scene.usda" : "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+    "MartianContent\/Sources\/MartianContent\/MartianContent.rkassets\/BayerBlueAnimate.usda" : "2AB65153-60C9-4A91-98C6-F619ADD89A9C",
+    "MartianContent\/Sources\/MartianContent\/MartianContent.rkassets\/Robot.usda" : "2C634B85-04A2-4CBB-A810-FD0058733750"
+  },
+  "projectID" : 1297488522712666906,
+  "uuidToIntID" : {
+    "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD" : -5010030060905739439,
+    "1014F4BF-71E0-4CF9-A906-27FA76A2408D" : -4142484730337038947,
+    "1B516267-1840-4746-9A29-1AEE3B7435C3" : -5157797886079204222,
+    "231ADF99-A01A-4ECB-8C40-F17EF630839C" : -340245103833722024,
+    "2AB65153-60C9-4A91-98C6-F619ADD89A9C" : -8010099457393823208,
+    "2C634B85-04A2-4CBB-A810-FD0058733750" : -7769633521902669659,
+    "3DD5D439-EC57-4377-A4CA-891729330C1A" : -5517696717496327162,
+    "61392F27-EA4B-48EB-A210-B789B63C2E6B" : 6270856809449971984,
+    "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40" : -6262670712566879863,
+    "B166FE6C-067B-48DE-A872-125B17D0BA87" : -2705757876203927453,
+    "B4D51C5F-251D-47B0-96E3-BDCD59E3644D" : 1321581172808450646,
+    "C6A62DA3-7558-493F-A55B-2E825294CE12" : 2533082788508554997,
+    "ED6D400F-AA60-4059-B737-C9285ED5F70D" : -1471698948513037842
+  }
+}

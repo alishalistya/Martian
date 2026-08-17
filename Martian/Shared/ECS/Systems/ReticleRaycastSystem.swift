@@ -10,28 +10,23 @@ import RealityKit
 
 struct ReticleRaycastSystem: System {
 
-    private static let sessionQuery = EntityQuery(where: .has(ARPlacementSessionComponent.self))
-    private static let reticleQuery = EntityQuery(where: .has(ReticleComponent.self))
-
     init(scene: Scene) {}
 
     func update(context: SceneUpdateContext) {
-        guard let session = context.scene.performQuery(Self.sessionQuery)
-            .compactMap({ $0.components[ARPlacementSessionComponent.self] })
-            .first
-        else { return }
+        guard let session = context.scene.firstComponent(ARPlacementSessionComponent.self) else { return }
 
         let reading = Self.reading(for: session)
 
-        if session.state.reticle != reading {
-            session.state.reticle = reading
+        if session.readings.reticle != reading {
+            session.readings.reticle = reading
         }
 
-        for entity in context.scene.performQuery(Self.reticleQuery) {
+        for entity in context.scene.entities(with: ReticleComponent.self) {
             Self.apply(reading, to: entity)
         }
     }
 
+    // Raycasts from the screen centre: horizontal is placeable, vertical is not.
     private static func reading(for session: ARPlacementSessionComponent) -> ReticleReading {
         guard !session.isRaycastingSuspended, let arView = session.arView else {
             return .unavailable
@@ -59,8 +54,9 @@ struct ReticleRaycastSystem: System {
         return arView.session.raycast(query).first
     }
 
+    // Parks the marker on the hit, or hides it when there is none.
     private static func apply(_ reading: ReticleReading, to entity: Entity) {
-        guard var reticle = entity.components[ReticleComponent.self] else { return }
+        guard let reticle = entity.components[ReticleComponent.self] else { return }
 
         switch reading {
         case .unavailable:
@@ -71,8 +67,7 @@ struct ReticleRaycastSystem: System {
             entity.isEnabled = true
 
             if reticle.isPlacementAllowed != isPlacementAllowed {
-                reticle.isPlacementAllowed = isPlacementAllowed
-                entity.components.set(reticle)
+                entity.updateComponent(ReticleComponent.self) { $0.isPlacementAllowed = isPlacementAllowed }
             }
         }
     }
