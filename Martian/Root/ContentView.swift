@@ -12,11 +12,15 @@ struct ContentView: View {
     @State private var hasStarted = false
 
     var body: some View {
-        if hasStarted {
-            MissionView()
-        } else {
-            TitleScreen { hasStarted = true }
+        Group {
+            if hasStarted {
+                MissionView()
+            } else {
+                TitleScreen { hasStarted = true }
+            }
         }
+        // Measured once here, so nothing below has to size itself against the device.
+        .measureViewport()
     }
 }
 

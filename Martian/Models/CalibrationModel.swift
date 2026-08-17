@@ -21,11 +21,25 @@ enum CalibrationPhase: Equatable {
         case .searchingForSurface:
             return "Move your device slowly to scan the floor or a flat surface."
         case .aiming:
-            return "Move your device to position the marker, then tap anywhere to place the robot."
+            return "Find a flat surface and tap to place the robot"
         case .placed:
             return "Robot placed."
         }
     }
+}
+
+// What the robot says once it has landed, one card per page.
+enum GreetingScript {
+    static let pages: [String] = [
+        """
+        Hey there, Martian! Nice to meet you!
+        I just crash-landed here after my spaceship hit an asteroid.
+        """,
+        """
+        But something's wrong... I suddenly can't see colors anymore!
+        Tap me to see what I see!
+        """
+    ]
 }
 
 nonisolated enum CalibrationConfig {

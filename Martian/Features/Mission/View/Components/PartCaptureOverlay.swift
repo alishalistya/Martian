@@ -13,6 +13,10 @@ struct PartCaptureOverlay: View {
     let onCancel: () -> Void
 
     @Environment(PartOutlineLibrary.self) private var outlines: PartOutlineLibrary?
+    @Environment(\.layoutScale) private var scale
+    @Environment(\.viewportSize) private var viewport
+
+    private var frameSize: CGFloat { PartConfig.captureFrameSize(in: viewport) }
 
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
@@ -54,9 +58,9 @@ struct PartCaptureOverlay: View {
                         dash: reading.isAligned ? [] : [6, 5]
                     )
                 )
-                .padding(DesignTokens.Spacing.xl)
+                .padding(scale(DesignTokens.Spacing.xl))
         }
-        .frame(width: PartConfig.captureFrameSize, height: PartConfig.captureFrameSize)
+        .frame(width: frameSize, height: frameSize)
         .accessibilityHidden(true)
     }
 
@@ -73,7 +77,7 @@ struct PartCaptureOverlay: View {
 
         if reading.fillRatio > PartConfig.captureFillRange.upperBound { return "Back up a little." }
         if reading.fillRatio < PartConfig.captureFillRange.lowerBound { return "Closer — fill the outline." }
-        if reading.centerOffset > PartConfig.captureCenterTolerance { return "Line it up with the outline." }
+        if reading.centerOffset > PartConfig.captureCenterTolerance(in: viewport) { return "Line it up with the outline." }
 
         return "Hold steady…"
     }
@@ -96,4 +100,5 @@ struct PartCaptureOverlay: View {
             onCancel: {}
         )
     }
+    .measureViewport()
 }

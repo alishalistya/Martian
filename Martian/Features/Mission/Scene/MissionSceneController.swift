@@ -79,6 +79,17 @@ final class MissionSceneController {
         syncReticlePresence()
     }
 
+    /// Shows the world the way the robot sees it: no colour at all.
+    func setMonoVisionEnabled(_ enabled: Bool) {
+        guard let arView else { return }
+
+        if enabled {
+            MonoVisionEffect.install(on: arView)
+        } else {
+            MonoVisionEffect.remove(from: arView)
+        }
+    }
+
     /// Keeps the marker in the scene while either gate wants it — one gate must
     /// never remove the reticle the other is still using.
     private func syncReticlePresence() {
@@ -204,6 +215,7 @@ final class MissionSceneController {
         arView.scene.removeEntities(with: BoardComponent.self)
         arView.scene.removeEntities(with: PartComponent.self)
         setCaptureTarget(nil)
+        setMonoVisionEnabled(false)
         outlines.removeAll()
 
         readings.reticle = .unavailable
@@ -216,6 +228,12 @@ final class MissionSceneController {
     func part(at point: CGPoint) -> Entity? {
         guard let tapped = arView?.entity(at: point) else { return nil }
         return tapped.ancestor(with: PartComponent.self)
+    }
+
+    // True when the tap landed on the placed robot.
+    func isRobot(at point: CGPoint) -> Bool {
+        guard let tapped = arView?.entity(at: point) else { return false }
+        return tapped.ancestor(with: RobotComponent.self) != nil
     }
 
     // MARK: - Orientation

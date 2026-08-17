@@ -5,7 +5,7 @@
 //  Tuning for the scattered parts, their hunt and their capture.
 //
 
-import Foundation
+import CoreGraphics
 
 enum PartConfig {
     // Parts scatter behind the user's shoulder, so finding them takes a real turn.
@@ -36,12 +36,21 @@ enum PartConfig {
     // How near the user has to stand before a part can be captured.
     static let captureDistance: Float = 0.6
 
-    // The on-screen silhouette the part is matched against.
-    static let captureFrameSize: CGFloat = 200
+    // The on-screen silhouette the part is matched against, as a share of the
+    // viewport's short edge so one frame fits every device and orientation.
+    static let captureFrameFraction: CGFloat = 0.45
+    static let captureCenterToleranceFraction: CGFloat = 0.45
+
+    static func captureFrameSize(in viewport: CGSize) -> CGFloat {
+        min(viewport.width, viewport.height) * captureFrameFraction
+    }
+
+    static func captureCenterTolerance(in viewport: CGSize) -> CGFloat {
+        captureFrameSize(in: viewport) * captureCenterToleranceFraction
+    }
 
     // Deliberately loose: the part only has to roughly fill and sit inside the frame.
     static let captureFillRange: ClosedRange<CGFloat> = 0.55...1.8
-    static let captureCenterTolerance: CGFloat = 90
 
     // How long the part must stay matched before it is collected.
     static let captureDwell: Float = 0.6

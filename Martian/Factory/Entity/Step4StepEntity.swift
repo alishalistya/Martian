@@ -119,20 +119,7 @@ enum Step4StageFactory {
 
     private static var tiles: [Entity] = []
 
-    static func clearAuthored() {
-        authored = nil
-        squareBaseScales.removeAll()
-        squareBasePositions.removeAll()
-        waveBaseScales.removeAll()
-        waveBasePositions.removeAll()
-        photodiodeHolder?.removeFromParent()
-        photodiodeHolder = nil
-        photodiode = nil
-        bayerFilter = nil
-        removeTiles()
-    }
-
-    static func removeTiles() {
+    private static func removeTiles() {
         for tile in tiles { tile.removeFromParent() }
         tiles.removeAll()
     }
@@ -144,7 +131,7 @@ enum Step4StageFactory {
     }
 
     static func apply(in scene: Entity, reading: RGBReading? = nil) {
-        guard let group = findDescendant(named: groupName, in: scene),
+        guard let group = scene.descendant(named: groupName),
               let parent = group.parent else { return }
 
         applyDynamics(in: group, reading: reading)
@@ -161,7 +148,7 @@ enum Step4StageFactory {
     private static func signalEntities(in group: Entity) -> [Entity] {
         var names = Array(waveChannels.keys) + Array(squareChannels.keys)
         names.append(wallName)
-        return names.compactMap { findDescendant(named: $0, in: group) }
+        return names.compactMap { group.descendant(named: $0) }
     }
 
     private static func applySignalTransform(in group: Entity) {
@@ -251,7 +238,7 @@ enum Step4StageFactory {
         var count: Float = 0
 
         for name in waveChannels.keys {
-            guard let wave = findDescendant(named: name, in: group) else { continue }
+            guard let wave = group.descendant(named: name) else { continue }
             sum += wave.position(relativeTo: reference)
             count += 1
         }
@@ -264,11 +251,11 @@ enum Step4StageFactory {
         removeTiles()
         guard let reading else { return }
 
-        let wall = findDescendant(named: wallName, in: group)?.visualBounds(relativeTo: group)
+        let wall = group.descendant(named: wallName)?.visualBounds(relativeTo: group)
 
         if scaleWavesByChannel {
             for (name, channel) in waveChannels {
-                guard let wave = findDescendant(named: name, in: group) else { continue }
+                guard let wave = group.descendant(named: name) else { continue }
 
                 let base = waveBaseScales[name] ?? wave.transform.scale
                 waveBaseScales[name] = base
@@ -306,7 +293,7 @@ enum Step4StageFactory {
         var counts: [String: Int] = [:]
 
         for (name, channel) in squareChannels {
-            guard let square = findDescendant(named: name, in: group) else { continue }
+            guard let square = group.descendant(named: name) else { continue }
 
             let base = squareBaseScales[name] ?? square.transform.scale
             squareBaseScales[name] = base
@@ -359,8 +346,8 @@ enum Step4StageFactory {
         }
 
         if photodiodeHolder?.parent == nil {
-            guard let source = findDescendant(named: photodiodeSourceGroup, in: scene)
-                .flatMap({ findDescendant(named: photodiodeName, in: $0) }) else { return }
+            guard let source = scene.descendant(named: photodiodeSourceGroup)
+                .flatMap({ $0.descendant(named: photodiodeName) }) else { return }
 
             let holder = Entity()
             holder.name = "\(photodiodeName)_step4"
@@ -377,8 +364,8 @@ enum Step4StageFactory {
             photodiode = clone
 
             if showBayerFilter,
-               let filterSource = findDescendant(named: photodiodeSourceGroup, in: scene)
-                .flatMap({ findDescendant(named: bayerFilterName, in: $0) }) {
+               let filterSource = scene.descendant(named: photodiodeSourceGroup)
+                .flatMap({ $0.descendant(named: bayerFilterName) }) {
                 let filterClone = filterSource.clone(recursive: true)
                 filterClone.name = bayerFilterName + "_step4"
                 filterClone.transform = Transform(
@@ -408,7 +395,7 @@ enum Step4StageFactory {
     private static func placePhotodiode(_ holder: Entity, in group: Entity) {
         var waveBounds: BoundingBox?
         for name in waveChannels.keys {
-            guard let wave = findDescendant(named: name, in: group) else { continue }
+            guard let wave = group.descendant(named: name) else { continue }
             let bounds = wave.visualBounds(relativeTo: group)
             guard bounds.extents.y > 0 else { continue }
             waveBounds = waveBounds.map { $0.union(bounds) } ?? bounds
@@ -496,7 +483,7 @@ enum Step4StageFactory {
         guard !wavesNeedingAnimation.isEmpty else { return }
 
         let hosts = wavesNeedingAnimation.compactMap { name -> Entity? in
-            guard let wave = findDescendant(named: name, in: group) else { return nil }
+            guard let wave = group.descendant(named: name) else { return nil }
             return animationHost(in: wave)
         }
         guard !hosts.isEmpty else { return }
@@ -520,7 +507,7 @@ enum Step4StageFactory {
 
     private static func addTiles(count: Int, to square: Entity) {
         guard count > 1,
-              let node = findDescendant(named: squareWaveNodeName, in: square) else { return }
+              let node = square.descendant(named: squareWaveNodeName) else { return }
 
         let originals = Array(node.children)
 
@@ -542,13 +529,5 @@ enum Step4StageFactory {
         entity.components.remove(ImageBasedLightComponent.self)
         entity.components.remove(ImageBasedLightReceiverComponent.self)
         for child in entity.children { stripLights(from: child) }
-    }
-
-    private static func findDescendant(named name: String, in root: Entity) -> Entity? {
-        if root.name == name { return root }
-        for child in root.children {
-            if let match = findDescendant(named: name, in: child) { return match }
-        }
-        return nil
     }
 }

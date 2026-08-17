@@ -17,8 +17,6 @@ final class ColorSensorSceneController {
     private var sensorAnchor: AnchorEntity?
     private var sensorGroup: ModelEntity?
     private var sensorContent: Entity?
-    private var sensorBody: Entity?
-    private var surfacePlane: Entity?
     private var timelineScene: Entity?
     private var timelineBaseline: StepTimelineFactory.SceneBaseline?
     private var lightPath: LightPathEntities?
@@ -36,14 +34,6 @@ final class ColorSensorSceneController {
     var onZoomGesture: (() -> Void)?
     var onRotateGesture: (() -> Void)?
 
-    var contentEntity: Entity? { sensorContent }
-    var isPlaced: Bool { sensorAnchor != nil }
-
-    // The live zoom scale the sensor is being viewed at.
-    var zoomScale: Float? {
-        sensorContent?.components[ZoomableComponent.self]?.scale
-    }
-
     // MARK: - Placement
 
     // Anchors the sensor on the locked surface, over a snapshot of what was sampled.
@@ -58,7 +48,7 @@ final class ColorSensorSceneController {
 
         let content = Entity()
         let body = try await SensorEntityFactory.make(sensorDistance: ColorSensorConfig.sensorDistance)
-        let plane = makeSnapshotPlane(from: pixelBuffer)
+        let plane = makeSnapshotPlane(from: pixelBuffer, in: arView)
         content.addChild(body)
         content.addChild(plane)
         content.components.set(ZoomableComponent(gain: ColorSensorConfig.zoomGain))
@@ -77,8 +67,6 @@ final class ColorSensorSceneController {
         sensorAnchor = anchor
         sensorGroup = group
         sensorContent = content
-        sensorBody = body
-        surfacePlane = plane
 
         installGestures(on: arView)
     }
@@ -114,16 +102,10 @@ final class ColorSensorSceneController {
         }
     }
 
-    static var stepsHidingSensor: Set<Int> = []
-
     func applyExplainStep(_ step: Int) {
         sensorContent?.updateComponent(ExplainStepComponent.self) { $0.currentStep = step }
 
         applyLightRayLoop(forStep: step)
-
-        let showsSensor = !Self.stepsHidingSensor.contains(step)
-        sensorBody?.isEnabled = showsSensor
-        surfacePlane?.isEnabled = showsSensor
 
         guard let scene = timelineScene else { return }
         StepTimelineFactory.stopAllTimelines(in: scene)
@@ -186,15 +168,6 @@ final class ColorSensorSceneController {
         bayerAnimator.start(bayerStep, after: BayerFilterStepFactory.barStartDelay)
     }
 
-    func bayerPassCounts() -> [BayerCellFilter: Int] {
-        guard let cells = bayerStep?.cells else { return [:] }
-        var counts: [BayerCellFilter: Int] = [:]
-        for cell in cells where cell.passesLight {
-            counts[cell.filter, default: 0] += 1
-        }
-        return counts
-    }
-
     private func applyLightRayLoop(forStep step: Int) {
         guard let rays = lightPath?.incidentRays else { return }
         for ray in rays {
@@ -250,15 +223,16 @@ final class ColorSensorSceneController {
 
         sensorGroup = nil
         sensorContent = nil
-        sensorBody = nil
-        surfacePlane = nil
         timelineScene = nil
         timelineBaseline = nil
         lightPath = nil
     }
 
-    private func makeSnapshotPlane(from pixelBuffer: CVPixelBuffer?) -> ModelEntity {
-        if let pixelBuffer, let texture = try? SurfaceSnapshot.makeSnapshotTexture(from: pixelBuffer) {
+    private func makeSnapshotPlane(from pixelBuffer: CVPixelBuffer?, in arView: ARView) -> ModelEntity {
+        let orientation = arView.window?.windowScene?.interfaceOrientation ?? .landscapeRight
+
+        if let pixelBuffer,
+           let texture = try? SurfaceSnapshot.makeSnapshotTexture(from: pixelBuffer, orientation: orientation) {
             return SurfaceSnapshotEntity.make(texture: texture)
         }
 

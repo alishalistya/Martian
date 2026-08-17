@@ -148,35 +148,20 @@ enum StepTimelineFactory {
         scene.isEnabled = !stepsHidingScene.contains(step)
     }
 
-    static func availableAnimationNames(in scene: Entity) -> [String] {
-        scene.availableAnimations.map { $0.name ?? "<unnamed>" }
-    }
-
+    // Every animation key in the scene, for reporting a timeline that failed to play.
     static func debugFindAnimationLibraries(in root: Entity) -> [String] {
         var results: [String] = []
-        func visit(_ entity: Entity, depth: Int) {
+        func visit(_ entity: Entity) {
             if let library = entity.components[AnimationLibraryComponent.self] {
                 for (key, resource) in library.animations {
                     results.append("[\(entity.name.isEmpty ? "<unnamed>" : entity.name)] key=\(key) name=\(resource.name ?? "nil")")
                 }
             }
             for child in entity.children {
-                visit(child, depth: depth + 1)
+                visit(child)
             }
         }
-        visit(root, depth: 0)
+        visit(root)
         return results
-    }
-
-    static func debugPrintHierarchy(_ root: Entity, maxDepth: Int = 3) {
-        func visit(_ entity: Entity, depth: Int) {
-            guard depth <= maxDepth else { return }
-            let indent = String(repeating: "  ", count: depth)
-            print("\(indent)- \(entity.name.isEmpty ? "<unnamed>" : entity.name) [\(type(of: entity))]")
-            for child in entity.children {
-                visit(child, depth: depth + 1)
-            }
-        }
-        visit(root, depth: 0)
     }
 }

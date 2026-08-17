@@ -29,7 +29,6 @@ struct BayerFilterStepEntities {
     let incomingTravel: Float
     let throughTravel: Float
 
-    var passingCells: [BayerCell] { cells.filter(\.passesLight) }
     var blockedCells: [BayerCell] { cells.filter { !$0.passesLight } }
 }
 
@@ -258,7 +257,7 @@ enum BayerFilterStepFactory {
     ]
 
     static func applyGroupVisibility(in scene: Entity) {
-        guard let step3 = findDescendant(named: step3GroupName, in: scene) else { return }
+        guard let step3 = scene.descendant(named: step3GroupName) else { return }
         for variant in variants {
             guard let group = child(named: variant.group, of: step3) else { continue }
             group.isEnabled = true
@@ -346,7 +345,7 @@ enum BayerFilterStepFactory {
 
     static func playEntranceAnimations(in scene: Entity) {
         guard animateAssemblyEntrance,
-              let step3 = findDescendant(named: step3GroupName, in: scene),
+              let step3 = scene.descendant(named: step3GroupName),
               let diode = child(named: photodiodeEntityName, of: step3) else { return }
 
         entranceGeneration += 1
@@ -364,7 +363,7 @@ enum BayerFilterStepFactory {
 
         let diodeTarget = diode.transform
         playEntrance(diode, from: startPose(for: diodeTarget), to: diodeTarget,
-                     duration: assemblyGrowDuration, token: token)
+                     duration: assemblyGrowDuration)
 
         guard let filter = child(named: filterName, of: step3) else { return }
 
@@ -375,7 +374,7 @@ enum BayerFilterStepFactory {
         filterRest.translation = filterRestPosition
 
         playEntrance(filter, from: startPose(for: filterRest), to: filterRest,
-                     duration: assemblyGrowDuration, token: token)
+                     duration: assemblyGrowDuration)
 
         guard animateFilterGrowth else { return }
         scheduleMove(filter, to: filterFinal, duration: filterGrowDuration,
@@ -385,8 +384,7 @@ enum BayerFilterStepFactory {
     private static func playEntrance(_ entity: Entity,
                                       from start: Transform,
                                       to target: Transform,
-                                      duration: TimeInterval,
-                                      token: Int) {
+                                      duration: TimeInterval) {
         entity.transform = start
         entity.move(to: target,
                      relativeTo: entity.parent,
@@ -409,7 +407,7 @@ enum BayerFilterStepFactory {
     }
 
     static func make(reading: RGBReading, in scene: Entity) throws -> BayerFilterStepEntities {
-        guard let step3 = findDescendant(named: step3GroupName, in: scene) else {
+        guard let step3 = scene.descendant(named: step3GroupName) else {
             throw BayerFilterStepError.missingPrim(step3GroupName)
         }
 
@@ -578,13 +576,5 @@ enum BayerFilterStepFactory {
 
     private static func child(named name: String, of parent: Entity) -> Entity? {
         parent.children.first { $0.name == name }
-    }
-
-    private static func findDescendant(named name: String, in root: Entity) -> Entity? {
-        if root.name == name { return root }
-        for child in root.children {
-            if let match = findDescendant(named: name, in: child) { return match }
-        }
-        return nil
     }
 }

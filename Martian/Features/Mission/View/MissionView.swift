@@ -18,10 +18,18 @@ struct MissionView: View {
                     .ignoresSafeArea()
             }
 
-            phaseContent
+            // The visor replaces the phase's own UI for as long as it is up.
+            if viewModel.isRobotVisionActive {
+                RobotVisionOverlay(onBack: viewModel.exitRobotVision)
+            } else {
+                phaseContent
+            }
 
-            if viewModel.missionPhase.usesAR {
-                hudChrome
+            if viewModel.missionPhase.usesAR, viewModel.showsToolbox, !viewModel.isRobotVisionActive {
+                // No horizontal padding: at full width the bar already fills a large iPad.
+                ToolboxBar(collectedParts: viewModel.collectedParts)
+                    .padding(.bottom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
         }
         .environment(viewModel.partOutlines)
@@ -36,19 +44,23 @@ struct MissionView: View {
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.assemblyStage)
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.howItWorksStage)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.isRobotVisionActive)
     }
 
     @ViewBuilder
     private var phaseContent: some View {
         switch viewModel.missionPhase {
         case .story:
-            StoryScreen(onContinue: viewModel.advanceMissionPhase)
+            StoryScreen(line: viewModel.currentStoryLine, onContinue: viewModel.advanceStory)
         case .calibration:
             CalibrationOverlay(
                 phase: viewModel.calibrationPhase,
                 isCoachingActive: viewModel.isCoachingActive,
                 isReticleValid: viewModel.isReticleValid,
-                isPlacementAllowed: viewModel.isPlacementAllowed
+                isPlacementAllowed: viewModel.isPlacementAllowed,
+                greetingLine: viewModel.currentGreetingLine,
+                showsGreetingNext: !viewModel.isLastGreetingPage,
+                onGreetingNext: viewModel.advanceGreeting
             )
         case .assembly:
             AssemblyOverlay(
@@ -84,24 +96,6 @@ struct MissionView: View {
         }
     }
 
-    /// The backpack, and the recalibrate button once there is a robot to clear.
-    @ViewBuilder
-    private var hudChrome: some View {
-        if viewModel.isRobotPlaced {
-            CapsuleActionButton(
-                title: "Recalibrate",
-                systemImage: "arrow.counterclockwise",
-                action: viewModel.resetCalibration
-            )
-            .accessibilityHint("Clears the placed station and restarts surface scanning.")
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-        }
-
-        BackpackButton(collectedParts: viewModel.collectedParts)
-            .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-    }
 }
 
 #Preview {

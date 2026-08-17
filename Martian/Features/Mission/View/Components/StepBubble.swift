@@ -29,15 +29,17 @@ struct StepBanner: View {
     var fill: Color = Palette.accentDefault
     var textColor: Color = .black
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
         Text(title)
-            .font(Typography.caption.bold())
+            .font(Typography.caption(scale).bold())
             .foregroundStyle(textColor)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 9)
-            .background(RibbonShape(slant: 10).fill(fill))
+            .padding(.horizontal, scale(24))
+            .padding(.vertical, scale(9))
+            .background(RibbonShape(slant: scale(10)).fill(fill))
     }
 }
 
@@ -49,36 +51,38 @@ struct StepBubble: View {
     var accent: Color = Palette.accentDefault
     var cardColor: Color = Palette.backgroundOverlay
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
         VStack(spacing: 0) {
             StepBanner(title: title, fill: accent)
                 .zIndex(1)
-                .offset(y: 20)
-                .padding(.horizontal, 16)
+                .offset(y: scale(20))
+                .padding(.horizontal, scale(16))
 
-            VStack(spacing: 16) {
+            VStack(spacing: scale(16)) {
                 Text(description)
-                    .font(Typography.caption)
+                    .font(Typography.caption(scale))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 40)
+                    .padding(.top, scale(40))
 
                 PageSlider(total: totalSteps, current: currentStep, activeColor: accent)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 7)
+                    .padding(.horizontal, scale(16))
+                    .padding(.vertical, scale(7))
                     .background(Capsule().fill(.white.opacity(0.14)))
             }
-            .padding(.horizontal, 40)
-            .padding(.bottom, 12)
+            .padding(.horizontal, scale(40))
+            .padding(.bottom, scale(12))
             .background(
-                RoundedRectangle(cornerRadius: 25)
+                RoundedRectangle(cornerRadius: scale(25))
                     .fill(cardColor)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 25)
-                    .stroke(accent, lineWidth: 1)
+                RoundedRectangle(cornerRadius: scale(25))
+                    .stroke(accent, lineWidth: scale.stroke(1))
             )
         }
     }
@@ -93,4 +97,5 @@ struct StepBubble: View {
     )
     .padding(.horizontal, 20)
     .background(Color(white: 0.15))
+    .measureViewport()
 }

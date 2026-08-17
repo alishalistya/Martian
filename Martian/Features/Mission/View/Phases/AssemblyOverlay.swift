@@ -19,12 +19,33 @@ struct AssemblyOverlay: View {
     let onCancelCapture: () -> Void
     let onContinue: () -> Void
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
         if stage == .capturingPart, let activePart {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
+        } else if stage == .intro {
+            introContent
         } else {
             stageContent
         }
+    }
+
+    /// The robot asks for help, and the call to action sits clear of its card.
+    private var introContent: some View {
+        DialogueBox(text: AssemblyScript.intro)
+            .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+            .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .overlay(alignment: .trailing) {
+                PillButton(
+                    title: "Let's fix it!",
+                    trailingSymbol: "chevron.right",
+                    action: onBeginRepair
+                )
+                .padding(.trailing, scale(DesignTokens.Spacing.xl))
+            }
+            .transition(.opacity)
     }
 
     private var stageContent: some View {
@@ -42,13 +63,9 @@ struct AssemblyOverlay: View {
     @ViewBuilder
     private var actionControl: some View {
         switch stage {
+        // Drawn by `introContent`, not by the banner-and-button layout.
         case .intro:
-            CapsuleActionButton(
-                title: "Let's fix it!",
-                systemImage: "wrench.and.screwdriver.fill",
-                style: .primary,
-                action: onBeginRepair
-            )
+            EmptyView()
 
         case .boardPlaced:
             CapsuleActionButton(
@@ -137,4 +154,5 @@ private struct PartTurnHintView: View {
             onContinue: {}
         )
     }
+    .measureViewport()
 }

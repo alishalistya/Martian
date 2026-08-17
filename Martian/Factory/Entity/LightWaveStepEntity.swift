@@ -60,7 +60,7 @@ enum LightWaveStageFactory {
     static func apply(forStep step: Int, in scene: Entity, reading: RGBReading? = nil) {
         guard let stage = stages[step],
               let group = scene.findEntity(named: stage.groupName),
-              let wave = findDescendant(named: stage.entityName, in: group) else { return }
+              let wave = group.descendant(named: stage.entityName) else { return }
 
         if removeAssetLights {
             stripLights(from: wave)
@@ -142,7 +142,7 @@ enum LightWaveStageFactory {
         var root = group
         while let parent = root.parent { root = parent }
 
-        guard let surface = findDescendant(named: surfaceEntityName, in: root) else { return nil }
+        guard let surface = root.descendant(named: surfaceEntityName) else { return nil }
         return group.convert(position: .zero, from: surface).y
     }
 
@@ -198,13 +198,5 @@ enum LightWaveStageFactory {
             for child in entity.children { visit(child, isArrow: arrow) }
         }
         visit(root, isArrow: false)
-    }
-
-    private static func findDescendant(named name: String, in root: Entity) -> Entity? {
-        if root.name == name { return root }
-        for child in root.children {
-            if let match = findDescendant(named: name, in: child) { return match }
-        }
-        return nil
     }
 }
