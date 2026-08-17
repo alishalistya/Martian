@@ -29,16 +29,17 @@ struct HowItWorksOverlay: View {
 
     private let accent = Palette.accentDefault
 
-    // The RGB card only returns at the end, once the values have been explained.
     private var showsRGBValue: Bool { stage == .explaining && isLastStep }
 
-    /// On a short window the centred card would land on top of the dialogue box.
     private var isShortViewport: Bool { verticalSizeClass == .compact }
 
-    /// The locked colour sits beside the scene; on a short window the final step's
-    /// card joins it there rather than stacking above the step bubble.
-    private var showsTrailingRGB: Bool {
+    private var showsSideRGB: Bool {
         stage == .surfaceLocked || (isShortViewport && showsRGBValue)
+    }
+
+    private var sideRGBAlignment: Alignment {
+        if stage == .surfaceLocked { return .leading }
+        return isShortViewport ? .topTrailing : .trailing
     }
 
     var body: some View {
@@ -49,15 +50,21 @@ struct HowItWorksOverlay: View {
                 stepNavigation
             }
 
-            if showsTrailingRGB {
+            if showsSideRGB {
                 RGBValueOverlay(reading: reading, accent: accent)
-                    .frame(
-                        maxWidth: .infinity,
-                        maxHeight: .infinity,
-                        alignment: isShortViewport ? .topTrailing : .trailing
-                    )
-                    .padding(.trailing, scale(40))
-                    .padding(.top, isShortViewport ? scale(20) : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: sideRGBAlignment)
+                    .padding(.leading, stage == .surfaceLocked ? scale(40) : 0)
+                    .padding(.trailing, stage == .surfaceLocked ? 0 : scale(40))
+                    .padding(.top, isShortViewport && stage != .surfaceLocked ? scale(20) : 0)
+            }
+
+            if stage == .surfaceLocked {
+                PillButton(
+                    title: "Take a closer look",
+                    action: onEnterExplain
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                .padding(.trailing, scale(40))
             }
 
             bottomPanel
@@ -194,10 +201,8 @@ struct HowItWorksOverlay: View {
             case .surfaceLocked:
                 DialogueBox(
                     text: "This is what my color sensor really looks like in real life!\nIt's tiny, but it can see all kinds of colors.\nAmazing, right?",
-                    nextTitle: "Take a closer look",
-                    showsNextButton: true,
                     accent: accent,
-                    onNext: onEnterExplain,
+                    resetPlacement: .insideCard,
                     onReset: onReset
                 )
 
@@ -210,7 +215,6 @@ struct HowItWorksOverlay: View {
                         totalSteps: stepCount
                     )
 
-                    // The explanation is over — on to the mission's last beat.
                     if isLastStep {
                         CapsuleActionButton(
                             title: "Continue",
@@ -220,14 +224,12 @@ struct HowItWorksOverlay: View {
                         )
                     }
                 }
-                // The chevrons flank this panel, so it stops short of them.
                 .padding(.horizontal, chevronClearance)
             }
         }
         .padding(scale(DesignTokens.Spacing.xxxl))
     }
 
-    /// A short window puts the chevrons alongside the panel, so it stops short of them.
     private var chevronClearance: CGFloat {
         guard isShortViewport else { return scale(DesignTokens.Spacing.xl) }
         return max(scale(68), DesignTokens.Size.minTapTarget) + scale(DesignTokens.Spacing.xl)

@@ -73,7 +73,6 @@ private struct DialogueFrame: View {
 
     @Environment(\.layoutScale) private var scale
 
-    /// Width taken by the five marks and their gaps.
     private var hatchWidth: CGFloat { scale(5 * 12) }
 
     var body: some View {
@@ -164,6 +163,8 @@ private struct DialogueAvatar: View {
     }
 }
 
+private let resetVeil = Color(hex: 0xE2FFDF, opacity: 0.04)
+
 // reusable dialogue card
 
 /// | Variant | `showsAvatar` | `showsTitle` | `showsNextButton` |
@@ -175,6 +176,12 @@ private struct DialogueAvatar: View {
 /// | 5       | `false`      | `false`      | `false`         |
 
 struct DialogueBox: View {
+
+    enum ResetPlacement {
+        case belowCard
+        case insideCard
+    }
+
     let text: String
 
     var title: String = ""
@@ -198,6 +205,7 @@ struct DialogueBox: View {
     var resetSymbol: String = "arrow.clockwise"
     var resetTint: Color = Palette.accentDefault
     var resetCornerRadius: CGFloat = 24
+    var resetPlacement: ResetPlacement = .belowCard
     var onReset: (() -> Void)? = nil
 
     @Environment(\.layoutScale) private var scale
@@ -206,7 +214,12 @@ struct DialogueBox: View {
     private let titleOverhang: CGFloat = 26
     private let buttonOverhang: CGFloat = 30
 
-    private var showsActions: Bool { showsNextButton || onReset != nil }
+    /// What overhangs the card's bottom edge; a reset drawn inside it does not.
+    private var showsActions: Bool { showsNextButton || showsOverhangingReset }
+
+    private var showsOverhangingReset: Bool { onReset != nil && resetPlacement == .belowCard }
+
+    private var showsInsetReset: Bool { onReset != nil && resetPlacement == .insideCard }
 
     private var frameAlignment: Alignment {
         switch textAlignment {
@@ -241,13 +254,11 @@ struct DialogueBox: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: frameAlignment)
             .padding(.horizontal, scale(40))
-            .padding(.vertical, scale(showsTitle || showsActions ? 50 : 40))
+            .padding(.vertical, scale(showsTitle || showsActions || showsInsetReset ? 50 : 40))
             .background(cardColor, in: RoundedRectangle(cornerRadius: scale(cornerRadius)))
             .overlay(DialogueFrame(accent: accent, cornerRadius: cornerRadius))
             .overlay(alignment: .topTrailing) {
                 if showsTitle {
-                    // Inset from the trailing edge rather than offset, so it can't
-                    // slide off a card the window has narrowed.
                     titleBanner
                         .padding(.trailing, scale(110))
                         .offset(y: -scale(titleOverhang))
@@ -256,6 +267,11 @@ struct DialogueBox: View {
             .overlay(alignment: .bottomTrailing) {
                 if showsActions {
                     actionButtons.offset(y: scale(buttonOverhang))
+                }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if showsInsetReset {
+                    resetButton.padding(scale(16))
                 }
             }
     }
@@ -281,7 +297,7 @@ struct DialogueBox: View {
                 nextButton
             }
 
-            if onReset != nil {
+            if showsOverhangingReset {
                 resetButton
             }
         }
@@ -299,10 +315,18 @@ struct DialogueBox: View {
                 .frame(width: scale(30), height: scale(30))
                 .padding(scale(5))
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glass)
         .tint(resetTint)
         .buttonBorderShape(.roundedRectangle(radius: scale(resetCornerRadius)))
         .controlSize(.large)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: scale(resetCornerRadius))
+            ZStack {
+                shape.fill(.black)
+                shape.fill(resetTint.opacity(0.4))
+                shape.fill(resetVeil)
+            }
+        }
     }
 }
 
