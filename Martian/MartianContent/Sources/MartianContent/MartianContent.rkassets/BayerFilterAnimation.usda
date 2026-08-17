@@ -12,12 +12,13 @@ reorder rootPrims = ["Root", "Step4"]
 
 def Xform "Root"
 {
-    reorder nameChildren = ["Step1Components", "Step2Components", "Step3Components", "Step4Components", "Step5Components", "Step1", "Step2", "Step3_Blue", "Step3_Red", "Step3_Green", "Step3_White", "Step4", "Step5", "Square_Wave1", "Square_Wave3", "Square_Wave4", "Square_Wave2"]
-    def RealityKitTimeline "Step3_Blue"
+    reorder nameChildren = ["Step1Components", "Step2Components", "Step3Components", "Step4Components", "Step5Components", "BlueWave", "GreenWave", "Step1", "Step2", "Step3_Blue_revisi_", "Step3_Red", "Step3_Green", "Step3_White", "Step4", "Step5", "RedWave", "WhiteWave", "RGBWave"]
+    def RealityKitTimeline "Step3_Blue_revisi_"
     {
         reorder nameChildren = ["Track", "Track2", "Track3", "Track4", "Track5", "Track6", "Track7", "Track8", "Track9", "Track10", "Track11"]
         def RealityKitTrack "Track"
         {
+            reorder nameChildren = ["LightBars", "Transform_Photodiode", "Disable_Entity"]
             def RealityKitAction "LightBars"
             {
                 string actionKind = "moveTo"
@@ -41,37 +42,13 @@ def Xform "Root"
                 }
             }
 
-            def RealityKitAction "Transform_To2"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 2.4032723821556967
-                uniform token info:id = "C5E1F4D2-C965-487E-BB3C-BD2CB37ACBF8"
-                float3 position = (0.01, 0.1, 6.519258e-9)
-                quatf rotation = (0.7071067, -0.70710677, 0, 0)
-                float3 scale = (0.07, 0.07, 0.07)
-                double startTime = 0
-                rel target = </Root/Step3Components/Comp___Photodiode___Color_filter>
-                float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
             def RealityKitAction "Disable_Entity"
             {
                 string actionKind = "disable"
+                double duration = 0
                 uniform token info:id = "EB765253-86D6-43C3-B43F-64275E25A679"
-                double startTime = 4.603164327419047
-                rel target = </Root/Step3Components/Comp___Photodiode___Color_filter>
+                double startTime = 4.887266645078765
+                rel target = </Root/Step3Components/LightWaveRevised>
             }
         }
 
@@ -106,10 +83,10 @@ def Xform "Root"
                 string animation = "default subtree animation"
                 int blendLayer = 500
                 double duration = 4.958333492279053
-                uniform token info:id = "C3CDE5FA-361E-4188-A7B5-E44246D21427"
+                uniform token info:id = "E20CD21A-487D-4D84-983D-30C7FBA11CBA"
                 bool separateAnimatedValue = 1
-                double startTime = 0.041666507720947175
-                rel target = </Root/Step3Components/LightWave_1>
+                double startTime = 0.0024626277581430893
+                rel target = </Root/Step3Components/LightWaveRevised>
 
                 def RealityKitStruct "handoffType"
                 {
@@ -119,6 +96,7 @@ def Xform "Root"
 
         def RealityKitTrack "Track3"
         {
+            reorder nameChildren = ["ThroughLight", "Enable_Wave", "Disable_Wave"]
             def RealityKitAction "ThroughLight"
             {
                 string actionKind = "moveTo"
@@ -142,30 +120,62 @@ def Xform "Root"
                 }
             }
 
-            def RealityKitAction "Disable_Entity"
+            def RealityKitAction "Enable_Wave"
+            {
+                string actionKind = "enable"
+                uniform token info:id = "023CFE9F-8112-405C-A304-72A8E1F0715E"
+                double startTime = 10.966866895688533
+                rel target = </Root/Step3Components/RGBWave>
+            }
+
+            def RealityKitAction "Disable_Wave"
             {
                 string actionKind = "disable"
-                uniform token info:id = "156374B7-945F-421E-A91D-CF0336C7EAB7"
-                double startTime = 4.999975746847837
-                rel target = </Root/Step3Components/LightWave_1>
+                uniform token info:id = "163E9140-6CA7-4DDA-9A28-91C53CB9254C"
+                double startTime = 0
+                rel target = </Root/Step3Components/RGBWave>
             }
         }
 
         def RealityKitTrack "Track4"
         {
+            reorder nameChildren = ["BayerFilter", "Transform_Photodiode"]
             def RealityKitAction "BayerFilter"
             {
                 string actionKind = "moveTo"
                 int blendLayer = 300
-                double duration = 2.0341032967758985
+                double duration = 4.068613456040199
                 uniform token info:id = "B9D3980F-F941-4C48-9D0C-C005976EC3EB"
                 float3 position = (0, 0.02, 0)
                 quatf rotation = (0.5, -0.5, 0.5, 0.49999997)
                 float3 scale = (0.099999994, 0.099999994, 0.099999994)
-                double startTime = 5
+                double startTime = 2.965489840735699
                 rel target = </Root/Step3Components/bayer_filter>
                 float2 ui:nodegraph:node:pos = (215.75, 104.5)
                 int ui:nodegraph:node:stackingOrder = 1
+
+                def RealityKitStruct "transformMode"
+                {
+                    rel referenceEntity = </Root>
+                    token type = "parent"
+                }
+
+                def RealityKitStruct "timingFunction"
+                {
+                }
+            }
+
+            def RealityKitAction "Transform_Photodiode"
+            {
+                string actionKind = "moveTo"
+                int blendLayer = 300
+                double duration = 3
+                uniform token info:id = "ED7C86C2-8F77-4114-BEDF-52D47585BA18"
+                float3 position = (0, -0.05, -0.0016217586)
+                quatf rotation = (0.70710677, -0.70710677, 0, 0)
+                float3 scale = (0.09999997, 0.09999997, 0.09999997)
+                double startTime = 8.0576460222224
+                rel target = </Root/Step3Components/Comp___Photodiode>
 
                 def RealityKitStruct "transformMode"
                 {
@@ -191,6 +201,23 @@ def Xform "Root"
                 rel target = </Root/Step3Components/Light_Red>
                 float2 ui:nodegraph:node:pos = (235.75, 124.5)
                 int ui:nodegraph:node:stackingOrder = 2
+            }
+
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "2FD89034-1362-4C13-A21A-57C0E1643950"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 11.055819640413763
+                rel target = </Root/Step3Components/RGBWave>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
             }
         }
 
@@ -909,7 +936,7 @@ def Xform "Root"
 
     def Xform "Step3Components"
     {
-        reorder nameChildren = ["Mat_Whitelight", "Mat_BlueLight", "Mat_RedLight", "Mat_GreenLight", "Light_Blue", "Light_Red", "Light_Green", "Light_White", "bayer_filter", "Comp___Photodiode", "Comp___Photodiode___Color_filter", "LightWave_1"]
+        reorder nameChildren = ["Mat_Whitelight", "Mat_BlueLight", "Mat_RedLight", "Mat_GreenLight", "Light_Blue", "Light_Red", "Light_Green", "Light_White", "bayer_filter", "Comp___Photodiode", "LightWaveRevised", "RGBWave"]
         quatf xformOp:orient = (1, 0, 0, 0)
         float3 xformOp:scale = (5, 5, 5)
         float3 xformOp:translate = (0, 0, 0)
@@ -924,14 +951,12 @@ def Xform "Root"
         )
         {
             quatf xformOp:orient = (0.5, -0.5, 0.5, 0.5)
-            float3 xformOp:scale = (0.09999998, 0.09999998, 0.09999999)
-            float3 xformOp:translate = (0, 0, 0)
+            float3 xformOp:scale = (0.03, 0.03, 0.030000003)
+            float3 xformOp:translate = (0, -0.04, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
-        def Xform "Light_White" (
-            active = true
-        )
+        def Xform "Light_White"
         {
             reorder nameChildren = ["LightBars", "LightNotThrough", "ThroughLight"]
             quatf xformOp:orient = (1, 0, 0, 0)
@@ -2053,9 +2078,7 @@ def Xform "Root"
             }
         }
 
-        def Xform "Light_Green" (
-            active = true
-        )
+        def Xform "Light_Green"
         {
             reorder nameChildren = ["LightBars", "LightNotThrough", "ThroughLight"]
             quatf xformOp:orient = (1, 0, 0, 0)
@@ -3177,9 +3200,7 @@ def Xform "Root"
             }
         }
 
-        def Xform "Light_Red" (
-            active = true
-        )
+        def Xform "Light_Red"
         {
             reorder nameChildren = ["LightBars", "LightNotThrough", "ThroughLight"]
             quatf xformOp:orient = (1, 0, 0, 0)
@@ -5569,45 +5590,245 @@ def Xform "Root"
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
         }
 
-        def "Comp___Photodiode___Color_filter" (
-            customData = {
-                float3 rotationEulerHint = (-1.5707964, 0, 0)
-            }
-            references = @Comp - Photodiode + Color filter.usdz@
-        )
-        {
-            reorder nameChildren = ["Color_sensor", "_materials"]
-            quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
-            float3 xformOp:scale = (0.005999999, 0.005999999, 0.005999999)
-            float3 xformOp:translate = (0.002, 0.029651387, 1.3038516e-9)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-        }
-
-        def "LightWave_1" (
+        def "LightWaveRevised" (
             active = true
             customData = {
-                float3 rotationEulerHint = (1.5707963, 2.9802322e-8, -1.5707964)
+                float3 rotationEulerHint = (0, 0, -1.5707964)
             }
-            references = @LightWave.usdz@
+            references = @LightWaveRevised.usdz@
         )
         {
-            float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
-            int ui:nodegraph:node:stackingOrder = 1
-            quatf xformOp:orient = (0.5, 0.49999997, -0.49999997, -0.50000006)
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
             float3 xformOp:scale = (0.003, 0.003, 0.003)
-            float3 xformOp:translate = (0.008313469, 0.13605355, 0.00020009546)
+            float3 xformOp:translate = (0.006297448, 0.10691179, -0.010633798)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
-            over "Marker_B" (
-                active = false
+            def RealityKitComponent "AnimationLibrary"
+            {
+                token info:id = "RealityKit.AnimationLibrary"
+
+                def RealityKitAnimationFile "default_subtree_animation"
+                {
+                    uniform bool looping = 1
+                    uniform string name = "default subtree animation"
+                }
+            }
+        }
+
+        def Xform "RGBWave"
+        {
+            reorder nameChildren = ["BlueWave", "GreenWave", "RedWave", "WhiteWave"]
+            quatf xformOp:orient = (1, 0, 0, 0)
+            float3 xformOp:scale = (0.3, 0.3, 0.3)
+            float3 xformOp:translate = (-0.033315916, -0.16000001, -0.016186908)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def "BlueWave" (
+                active = true
+                customData = {
+                    float3 rotationEulerHint = (0, 0, -1.5707963)
+                }
+                references = @LightWaveRevised.usdz@
             )
             {
+                float2 ui:nodegraph:node:pos = (40, 40)
+                int ui:nodegraph:node:stackingOrder = 2
+                quatf xformOp:orient = (0.70710677, 0, 0, -0.7071067)
+                float3 xformOp:scale = (0.009999998, 0.009999998, 0.009999998)
+                float3 xformOp:translate = (0.030000001, 0.31, -0.067)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def RealityKitComponent "AnimationLibrary"
+                {
+                    token info:id = "RealityKit.AnimationLibrary"
+
+                    def RealityKitAnimationFile "default_subtree_animation"
+                    {
+                        uniform bool looping = 1
+                        uniform string name = "default subtree animation"
+                    }
+                }
+
+                over "Cylinder_001" (
+                    active = false
+                )
+                {
+                }
+
+                over "_materials"
+                {
+                    over "WaveGold"
+                    {
+                        token outputs:mtlx:surface
+                        token outputs:realitykit:vertex
+
+                        over "Principled_BSDF"
+                        {
+                            color3f inputs:diffuseColor = (0.016804177, 0.198351, 1) (
+                                colorSpace = "srgb_texture"
+                            )
+                            color3f inputs:emissiveColor = (0.016804177, 0.198351, 1) (
+                                colorSpace = "srgb_texture"
+                            )
+                        }
+                    }
+                }
             }
 
-            over "Marker_A" (
-                active = false
+            def "GreenWave" (
+                active = true
+                customData = {
+                    float3 rotationEulerHint = (0, 0, -1.5707963)
+                }
+                references = @LightWaveRevised.usdz@
             )
             {
+                float2 ui:nodegraph:node:pos = (60, 60)
+                int ui:nodegraph:node:stackingOrder = 3
+                quatf xformOp:orient = (0.70710677, 0, 0, -0.7071067)
+                float3 xformOp:scale = (0.009999998, 0.009999998, 0.009999998)
+                float3 xformOp:translate = (0.16701114, 0.31, -0.067)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def RealityKitComponent "AnimationLibrary"
+                {
+                    token info:id = "RealityKit.AnimationLibrary"
+
+                    def RealityKitAnimationFile "default_subtree_animation"
+                    {
+                        uniform bool looping = 1
+                        uniform string name = "default subtree animation"
+                    }
+                }
+
+                over "Cylinder_001" (
+                    active = false
+                )
+                {
+                }
+
+                over "_materials"
+                {
+                    over "WaveGold"
+                    {
+                        token outputs:mtlx:surface
+                        token outputs:realitykit:vertex
+
+                        over "Principled_BSDF"
+                        {
+                            color3f inputs:diffuseColor = (0, 0.97680455, 0) (
+                                colorSpace = "srgb_texture"
+                            )
+                            color3f inputs:emissiveColor = (0, 0.97680455, 0) (
+                                colorSpace = "srgb_texture"
+                            )
+                        }
+                    }
+                }
+            }
+
+            def "RedWave" (
+                active = true
+                customData = {
+                    float3 rotationEulerHint = (0, 0, -1.5707963)
+                }
+                references = @LightWaveRevised.usdz@
+            )
+            {
+                float2 ui:nodegraph:node:pos = (60, 60)
+                int ui:nodegraph:node:stackingOrder = 3
+                quatf xformOp:orient = (0.70710677, 0, 0, -0.7071067)
+                float3 xformOp:scale = (0.009999998, 0.009999998, 0.009999998)
+                float3 xformOp:translate = (0.167, 0.31, 0.08)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def RealityKitComponent "AnimationLibrary"
+                {
+                    token info:id = "RealityKit.AnimationLibrary"
+
+                    def RealityKitAnimationFile "default_subtree_animation"
+                    {
+                        uniform bool looping = 1
+                        uniform string name = "default subtree animation"
+                    }
+                }
+
+                over "Cylinder_001" (
+                    active = false
+                )
+                {
+                }
+
+                over "_materials"
+                {
+                    over "WaveGold"
+                    {
+                        token outputs:mtlx:surface
+                        token outputs:realitykit:vertex
+
+                        over "Principled_BSDF"
+                        {
+                            color3f inputs:diffuseColor = (1, 0.14913142, 0) (
+                                colorSpace = "srgb_texture"
+                            )
+                            color3f inputs:emissiveColor = (1, 0.14913142, 0) (
+                                colorSpace = "srgb_texture"
+                            )
+                        }
+                    }
+                }
+            }
+
+            def "WhiteWave" (
+                active = true
+                customData = {
+                    float3 rotationEulerHint = (0, 0, -1.5707963)
+                }
+                references = @LightWaveRevised.usdz@
+            )
+            {
+                float2 ui:nodegraph:node:pos = (80, 80)
+                int ui:nodegraph:node:stackingOrder = 4
+                quatf xformOp:orient = (0.70710677, 0, 0, -0.7071067)
+                float3 xformOp:scale = (0.009999998, 0.009999998, 0.009999998)
+                float3 xformOp:translate = (0.030000001, 0.31, 0.08)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+                def RealityKitComponent "AnimationLibrary"
+                {
+                    token info:id = "RealityKit.AnimationLibrary"
+
+                    def RealityKitAnimationFile "default_subtree_animation"
+                    {
+                        uniform bool looping = 1
+                        uniform string name = "default subtree animation"
+                    }
+                }
+
+                over "Cylinder_001" (
+                    active = false
+                )
+                {
+                }
+
+                over "_materials"
+                {
+                    over "WaveGold"
+                    {
+                        token outputs:mtlx:surface
+                        token outputs:realitykit:vertex
+
+                        over "Principled_BSDF"
+                        {
+                            color3f inputs:diffuseColor = (0.999996, 1, 1) (
+                                colorSpace = "srgb_texture"
+                            )
+                            color3f inputs:emissiveColor = (0.999996, 1, 1) (
+                                colorSpace = "srgb_texture"
+                            )
+                        }
+                    }
+                }
             }
 
             def RealityKitComponent "AnimationLibrary"
@@ -5625,7 +5846,7 @@ def Xform "Root"
 
     def Xform "Step1Components"
     {
-        reorder nameChildren = ["LightRay", "PlaneObject_Temp_", "Color_Sensor__Completed_", "LightRayColorSensor"]
+        reorder nameChildren = ["LightRay", "PlaneObject_Temp_", "Color_Sensor__Completed_", "LightRayColorSensor", "LightWaveRevised"]
         def Cone "LightRay" (
             active = true
             prepend apiSchemas = ["MaterialBindingAPI"]
@@ -5742,7 +5963,7 @@ def Xform "Root"
 
     def Xform "Step2Components"
     {
-        reorder nameChildren = ["Color_Sensor__Completed__1", "Comp___Photodiode___Color_filter", "PlaneObject_Temp_", "LightWave"]
+        reorder nameChildren = ["PlaneObject_Temp_", "LightWaveOld", "LightWave"]
         float2 ui:nodegraph:node:pos = (215.75, 104.5)
         int ui:nodegraph:node:stackingOrder = 1
         quatf xformOp:orient = (1, 0, 0, 0)
@@ -5781,27 +6002,15 @@ def Xform "Root"
         def "LightWave" (
             active = true
             customData = {
-                float3 rotationEulerHint = (1.5707964, 0, 1.5707964)
+                float3 rotationEulerHint = (0, 0, 1.5707964)
             }
-            references = @LightWave.usdz@
+            references = @LightWaveRevised.usdz@
         )
         {
-            quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
+            quatf xformOp:orient = (0.70710677, 0, 0, 0.70710677)
             float3 xformOp:scale = (0.015, 0.015, 0.015)
-            float3 xformOp:translate = (0.026605792, 0.8031773, 0.0010004789)
+            float3 xformOp:translate = (0.027, 0.803, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            over "Marker_B" (
-                active = false
-            )
-            {
-            }
-
-            over "Marker_A" (
-                active = false
-            )
-            {
-            }
 
             def RealityKitComponent "AnimationLibrary"
             {
@@ -5898,30 +6107,7 @@ def Xform "Root"
 
     def RealityKitTimeline "Step2"
     {
-        reorder nameChildren = ["Track8", "Track", "Track2", "Track3", "Track4", "Track5", "Track6", "Track7"]
-        def RealityKitTrack "Track2"
-        {
-            def RealityKitAction "Disable_Entity"
-            {
-                string actionKind = "disable"
-                uniform token info:id = "CA920B62-7EDA-4ECD-817F-654102D05D18"
-                double startTime = 0.00981816058783638
-                rel target = </Root/Step3Components/Comp___Photodiode___Color_filter>
-            }
-        }
-
-        def RealityKitTrack "Track3"
-        {
-            reorder nameChildren = ["Enable_Entity", "Animation"]
-            def RealityKitAction "Enable_Entity"
-            {
-                string actionKind = "enable"
-                uniform token info:id = "3DD30368-E96D-42A1-90C4-F6B4C8229839"
-                double startTime = 4.002440945911709
-                rel target = </Root/Step3Components/Comp___Photodiode___Color_filter>
-            }
-        }
-
+        reorder nameChildren = ["Track2", "Track3", "Track", "Track4", "Track5", "Track6", "Track7"]
         def RealityKitTrack "Track4"
         {
             def RealityKitAction "Disable_Steps"
@@ -5974,7 +6160,7 @@ def Xform "Root"
             }
         }
 
-        def RealityKitTrack "Track8"
+        def RealityKitTrack "Track"
         {
             def RealityKitAction "Animation"
             {
@@ -5982,8 +6168,8 @@ def Xform "Root"
                 string animation = "default subtree animation"
                 int blendLayer = 500
                 double duration = 4.958333492279053
-                uniform token info:id = "D6DE0CCA-D882-42CF-AEB5-F196E1A889DA"
-                double loopCount = 4
+                uniform token info:id = "1BC35B4E-4F75-4FCA-9045-6D7AA8722403"
+                double loopCount = 3
                 bool separateAnimatedValue = 1
                 double startTime = 0
                 rel target = </Root/Step2Components/LightWave>
@@ -5997,299 +6183,13 @@ def Xform "Root"
 
     def Xform "Step4Components"
     {
-        reorder nameChildren = ["Bar_Blue", "Bar_Red", "Bar_Green", "Bar_White", "Mat_Blue", "Mat_Green", "Mat_Red", "Mat_White", "ColorToFreqConvert", "Square_Wave1", "Square_Wave3", "Square_Wave4", "Square_Wave2"]
+        reorder nameChildren = ["BlueWave", "GreenWave", "RedWave", "WhiteWave", "ColorToFreqConvert", "Square_Blue", "Square_Green", "Square_Red", "Square_White"]
         float2 ui:nodegraph:node:pos = (235.75, 124.5)
         int ui:nodegraph:node:stackingOrder = 2
         quatf xformOp:orient = (1, 0, 0, 0)
         float3 xformOp:scale = (1, 1, 1)
         float3 xformOp:translate = (-0.1, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-        def Cube "Bar_Blue" (
-            active = true
-            prepend apiSchemas = ["MaterialBindingAPI"]
-        )
-        {
-            rel material:binding = </Root/Step4Components/Mat_Blue> (
-                bindMaterialAs = "weakerThanDescendants"
-            )
-            double size = 0.1
-            float2 ui:nodegraph:node:pos = (140, 140)
-            int ui:nodegraph:node:stackingOrder = 7
-            quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (0.9, 2.25, 0.9)
-            float3 xformOp:translate = (0.03, 0.2, -0.07)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def Material "DefaultMaterial"
-            {
-                token outputs:surface.connect = None
-
-                def Shader "DefaultSurfaceShader"
-                {
-                    uniform token info:id = "UsdPreviewSurface"
-                    color3f inputs:diffuseColor = (1, 1, 1)
-                    float inputs:roughness = 0.75
-                    token outputs:surface
-                }
-            }
-        }
-
-        def Cube "Bar_Red" (
-            active = true
-            prepend apiSchemas = ["MaterialBindingAPI"]
-        )
-        {
-            reorder nameChildren = ["DefaultMaterial", "Bar_Blue_2"]
-            rel material:binding = </Root/Step4Components/Mat_Red> (
-                bindMaterialAs = "weakerThanDescendants"
-            )
-            double size = 0.1
-            float2 ui:nodegraph:node:pos = (160, 160)
-            int ui:nodegraph:node:stackingOrder = 8
-            quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (0.9, 2.25, 0.9)
-            float3 xformOp:translate = (0.15, 0.2, 0.08)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def Material "DefaultMaterial"
-            {
-                token outputs:surface.connect = None
-
-                def Shader "DefaultSurfaceShader"
-                {
-                    uniform token info:id = "UsdPreviewSurface"
-                    color3f inputs:diffuseColor = (1, 1, 1)
-                    float inputs:roughness = 0.75
-                    token outputs:surface
-                }
-            }
-        }
-
-        def Cube "Bar_Green" (
-            active = true
-            prepend apiSchemas = ["MaterialBindingAPI"]
-        )
-        {
-            rel material:binding = </Root/Step4Components/Mat_Green> (
-                bindMaterialAs = "weakerThanDescendants"
-            )
-            double size = 0.1
-            float2 ui:nodegraph:node:pos = (180, 180)
-            int ui:nodegraph:node:stackingOrder = 9
-            quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (0.8999999, 2.25, 0.8999999)
-            float3 xformOp:translate = (0.15, 0.2, -0.07)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def Material "DefaultMaterial"
-            {
-                token outputs:surface.connect = None
-
-                def Shader "DefaultSurfaceShader"
-                {
-                    uniform token info:id = "UsdPreviewSurface"
-                    color3f inputs:diffuseColor = (1, 1, 1)
-                    float inputs:roughness = 0.75
-                    token outputs:surface
-                }
-            }
-        }
-
-        def Cube "Bar_White" (
-            active = true
-            prepend apiSchemas = ["MaterialBindingAPI"]
-        )
-        {
-            rel material:binding = </Root/Step4Components/Mat_White> (
-                bindMaterialAs = "weakerThanDescendants"
-            )
-            double size = 0.1
-            float2 ui:nodegraph:node:pos = (160, 160)
-            int ui:nodegraph:node:stackingOrder = 8
-            quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (0.9, 2.25, 0.9)
-            float3 xformOp:translate = (0.03, 0.2, 0.08)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
-
-            def Material "DefaultMaterial"
-            {
-                token outputs:surface.connect = None
-
-                def Shader "DefaultSurfaceShader"
-                {
-                    uniform token info:id = "UsdPreviewSurface"
-                    color3f inputs:diffuseColor = (1, 1, 1)
-                    float inputs:roughness = 0.75
-                    token outputs:surface
-                }
-            }
-        }
-
-        def Material "Mat_Blue"
-        {
-            token outputs:mtlx:surface.connect = </Root/Step4Components/Mat_Blue/PreviewSurface_1.outputs:out>
-            token outputs:realitykit:vertex
-            token outputs:surface.connect = </Root/Step4Components/Mat_Blue/UsdPreviewSurface.outputs:surface>
-            float2 ui:nodegraph:node:pos = (20, 20)
-            int ui:nodegraph:node:stackingOrder = 1
-            float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (335.25, 100.5)
-
-            def Shader "PreviewSurface" (
-                active = false
-            )
-            {
-                uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
-                token outputs:out
-                float2 ui:nodegraph:node:pos = (93.5, 100.5)
-            }
-
-            def Shader "UsdPreviewSurface" (
-                active = true
-            )
-            {
-                uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.016804177, 0.198351, 1) (
-                    colorSpace = "srgb_texture"
-                )
-                color3f inputs:emissiveColor = (0.016804177, 0.198351, 1) (
-                    colorSpace = "srgb_texture"
-                )
-                float inputs:opacity = 0.85
-                token outputs:surface
-            }
-
-            def Shader "PreviewSurface_1" (
-                active = false
-            )
-            {
-                uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
-                float inputs:clearcoat
-                float inputs:clearcoatRoughness
-                color3f inputs:diffuseColor = (0.016804177, 0.198351, 1) (
-                    colorSpace = "srgb_texture"
-                )
-                color3f inputs:emissiveColor
-                float inputs:ior
-                float inputs:metallic
-                float3 inputs:normal
-                float inputs:opacity = 1
-                float inputs:roughness
-                token outputs:out
-                float2 ui:nodegraph:node:pos = (-255, 105)
-                int ui:nodegraph:node:stackingOrder = 43
-                string[] ui:nodegraph:realitykit:node:attributesShowingChildren = ["Advanced", "inputs:emissiveColor"]
-            }
-
-            def Shader "Emission_Intensity"
-            {
-                uniform token info:id = "ND_constant_float"
-                float inputs:value = 0.2
-                float outputs:out
-                float2 ui:nodegraph:node:pos = (-584.4883, 86.77344)
-                int ui:nodegraph:node:stackingOrder = 41
-                string[] ui:nodegraph:realitykit:node:attributesShowingChildren = ["outputs:out", "outputs:out"]
-            }
-        }
-
-        def Material "Mat_Green"
-        {
-            token outputs:mtlx:surface.connect = None
-            token outputs:realitykit:vertex
-            token outputs:surface.connect = </Root/Step4Components/Mat_Green/UsdPreviewSurface.outputs:surface>
-            float2 ui:nodegraph:node:pos = (255.75, 144.5)
-            int ui:nodegraph:node:stackingOrder = 3
-            float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (335.25, 100.5)
-
-            def Shader "PreviewSurface" (
-                active = false
-            )
-            {
-                uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
-                token outputs:out
-                float2 ui:nodegraph:node:pos = (93.5, 100.5)
-            }
-
-            def Shader "UsdPreviewSurface"
-            {
-                uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0, 0.97680455, 0) (
-                    colorSpace = "srgb_texture"
-                )
-                color3f inputs:emissiveColor = (0, 0.97680455, 0) (
-                    colorSpace = "srgb_texture"
-                )
-                float inputs:opacity = 0.85
-                token outputs:surface
-            }
-        }
-
-        def Material "Mat_Red"
-        {
-            token outputs:mtlx:surface.connect = None
-            token outputs:realitykit:vertex
-            token outputs:surface.connect = </Root/Step4Components/Mat_Red/UsdPreviewSurface.outputs:surface>
-            float2 ui:nodegraph:node:pos = (235.75, 124.5)
-            int ui:nodegraph:node:stackingOrder = 2
-            float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (335.25, 100.5)
-
-            def Shader "PreviewSurface" (
-                active = false
-            )
-            {
-                uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
-                token outputs:out
-                float2 ui:nodegraph:node:pos = (93.5, 100.5)
-            }
-
-            def Shader "UsdPreviewSurface"
-            {
-                uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (1, 0.14913142, 0) (
-                    colorSpace = "srgb_texture"
-                )
-                color3f inputs:emissiveColor = (1, 0.14913142, 0) (
-                    colorSpace = "srgb_texture"
-                )
-                float inputs:opacity = 0.85
-                token outputs:surface
-            }
-        }
-
-        def Material "Mat_White"
-        {
-            token outputs:mtlx:surface.connect = None
-            token outputs:realitykit:vertex
-            token outputs:surface.connect = </Root/Step4Components/Mat_White/UsdPreviewSurface.outputs:surface>
-            float2 ui:nodegraph:node:pos = (20, 20)
-            int ui:nodegraph:node:stackingOrder = 1
-            float2 ui:nodegraph:realitykit:subgraphOutputs:pos = (335.25, 100.5)
-
-            def Shader "PreviewSurface" (
-                active = false
-            )
-            {
-                uniform token info:id = "ND_UsdPreviewSurface_surfaceshader"
-                token outputs:out
-                float2 ui:nodegraph:node:pos = (93.5, 100.5)
-            }
-
-            def Shader "UsdPreviewSurface" (
-                active = true
-            )
-            {
-                uniform token info:id = "UsdPreviewSurface"
-                color3f inputs:diffuseColor = (0.999996, 1, 1) (
-                    colorSpace = "srgb_texture"
-                )
-                color3f inputs:emissiveColor = (0.999996, 1, 1) (
-                    colorSpace = "srgb_texture"
-                )
-                float inputs:opacity = 0.6
-                float inputs:roughness = 0
-                token outputs:surface
-            }
-        }
 
         def Cube "ColorToFreqConvert" (
             active = true
@@ -6300,7 +6200,7 @@ def Xform "Root"
             double size = 0.3
             quatf xformOp:orient = (1, 0, 0, 0)
             float3 xformOp:scale = (1, 0.1, 1)
-            float3 xformOp:translate = (0.1, 0.08, 0)
+            float3 xformOp:translate = (0.1, 0.2, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def Material "DefaultMaterial"
@@ -6321,7 +6221,7 @@ def Xform "Root"
             }
         }
 
-        def "Square_Wave1" (
+        def "Square_Blue" (
             active = true
             prepend apiSchemas = ["MaterialBindingAPI"]
             customData = {
@@ -6330,12 +6230,13 @@ def Xform "Root"
             references = @Square Wave.usdz@
         )
         {
+            reorder nameChildren = ["SquareWave", "_materials", "AnimationLibrary"]
             rel material:binding = None (
                 bindMaterialAs = "weakerThanDescendants"
             )
             quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
-            float3 xformOp:scale = (0.03, 0.03, 0.03)
-            float3 xformOp:translate = (0.030000001, 0.2, -0.066534325)
+            float3 xformOp:scale = (0.02, 0.02, 0.02)
+            float3 xformOp:translate = (0.030000001, 0, -0.066534325)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitComponent "AnimationLibrary"
@@ -6369,7 +6270,7 @@ def Xform "Root"
             }
         }
 
-        def "Square_Wave3" (
+        def "Square_Red" (
             active = true
             prepend apiSchemas = ["MaterialBindingAPI"]
             customData = {
@@ -6384,8 +6285,8 @@ def Xform "Root"
             float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
             int ui:nodegraph:node:stackingOrder = 1
             quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
-            float3 xformOp:scale = (0.03, 0.03, 0.03)
-            float3 xformOp:translate = (0.17045864, 0.2, 0.08)
+            float3 xformOp:scale = (0.02, 0.02, 0.02)
+            float3 xformOp:translate = (0.17045864, 0, 0.08)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitComponent "AnimationLibrary"
@@ -6419,7 +6320,7 @@ def Xform "Root"
             }
         }
 
-        def "Square_Wave4" (
+        def "Square_White" (
             active = true
             prepend apiSchemas = ["MaterialBindingAPI"]
             customData = {
@@ -6434,8 +6335,8 @@ def Xform "Root"
             float2 ui:nodegraph:node:pos = (266.49246, 173.76003)
             int ui:nodegraph:node:stackingOrder = 2
             quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
-            float3 xformOp:scale = (0.03, 0.03, 0.03)
-            float3 xformOp:translate = (0.030000001, 0.2, 0.08)
+            float3 xformOp:scale = (0.02, 0.02, 0.02)
+            float3 xformOp:translate = (0.030000001, 0, 0.08)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitComponent "AnimationLibrary"
@@ -6466,7 +6367,7 @@ def Xform "Root"
             }
         }
 
-        def "Square_Wave2" (
+        def "Square_Green" (
             active = true
             prepend apiSchemas = ["MaterialBindingAPI"]
             customData = {
@@ -6481,8 +6382,8 @@ def Xform "Root"
             float2 ui:nodegraph:node:pos = (286.49246, 193.76003)
             int ui:nodegraph:node:stackingOrder = 3
             quatf xformOp:orient = (0.5, 0.5, 0.5, 0.5)
-            float3 xformOp:scale = (0.03, 0.03, 0.03)
-            float3 xformOp:translate = (0.17, 0.2, -0.067)
+            float3 xformOp:scale = (0.02, 0.02, 0.02)
+            float3 xformOp:translate = (0.17, 0, -0.067)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def RealityKitComponent "AnimationLibrary"
@@ -6515,508 +6416,235 @@ def Xform "Root"
                 }
             }
         }
+
+        def "BlueWave" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, -1.5707963)
+            }
+            references = @LightWaveRevised.usdz@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (20, 20)
+            int ui:nodegraph:node:stackingOrder = 1
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
+            float3 xformOp:scale = (0.009999999, 0.009999999, 0.009999999)
+            float3 xformOp:translate = (0.030000001, 0.31, -0.067)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitComponent "AnimationLibrary"
+            {
+                token info:id = "RealityKit.AnimationLibrary"
+
+                def RealityKitAnimationFile "default_subtree_animation"
+                {
+                    uniform bool looping = 1
+                    uniform string name = "default subtree animation"
+                }
+            }
+
+            over "Cylinder_001" (
+                active = false
+            )
+            {
+            }
+
+            over "_materials"
+            {
+                over "WaveGold"
+                {
+                    token outputs:mtlx:surface
+                    token outputs:realitykit:vertex
+
+                    over "Principled_BSDF"
+                    {
+                        color3f inputs:diffuseColor = (0.016804177, 0.198351, 1) (
+                            colorSpace = "srgb_texture"
+                        )
+                        color3f inputs:emissiveColor = (0.016804177, 0.198351, 1) (
+                            colorSpace = "srgb_texture"
+                        )
+                    }
+                }
+            }
+        }
+
+        def "GreenWave" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, -1.5707963)
+            }
+            references = @LightWaveRevised.usdz@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
+            float3 xformOp:scale = (0.009999999, 0.009999999, 0.009999999)
+            float3 xformOp:translate = (0.16701114, 0.31, -0.067)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitComponent "AnimationLibrary"
+            {
+                token info:id = "RealityKit.AnimationLibrary"
+
+                def RealityKitAnimationFile "default_subtree_animation"
+                {
+                    uniform bool looping = 1
+                    uniform string name = "default subtree animation"
+                }
+            }
+
+            over "Cylinder_001" (
+                active = false
+            )
+            {
+            }
+
+            over "_materials"
+            {
+                over "WaveGold"
+                {
+                    token outputs:mtlx:surface
+                    token outputs:realitykit:vertex
+
+                    over "Principled_BSDF"
+                    {
+                        color3f inputs:diffuseColor = (0, 0.97680455, 0) (
+                            colorSpace = "srgb_texture"
+                        )
+                        color3f inputs:emissiveColor = (0, 0.97680455, 0) (
+                            colorSpace = "srgb_texture"
+                        )
+                    }
+                }
+            }
+        }
+
+        def "RedWave" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, -1.5707963)
+            }
+            references = @LightWaveRevised.usdz@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (40, 40)
+            int ui:nodegraph:node:stackingOrder = 2
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
+            float3 xformOp:scale = (0.009999999, 0.009999999, 0.009999999)
+            float3 xformOp:translate = (0.167, 0.31, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitComponent "AnimationLibrary"
+            {
+                token info:id = "RealityKit.AnimationLibrary"
+
+                def RealityKitAnimationFile "default_subtree_animation"
+                {
+                    uniform bool looping = 1
+                    uniform string name = "default subtree animation"
+                }
+            }
+
+            over "Cylinder_001" (
+                active = false
+            )
+            {
+            }
+
+            over "_materials"
+            {
+                over "WaveGold"
+                {
+                    token outputs:mtlx:surface
+                    token outputs:realitykit:vertex
+
+                    over "Principled_BSDF"
+                    {
+                        color3f inputs:diffuseColor = (1, 0.14913142, 0) (
+                            colorSpace = "srgb_texture"
+                        )
+                        color3f inputs:emissiveColor = (1, 0.14913142, 0) (
+                            colorSpace = "srgb_texture"
+                        )
+                    }
+                }
+            }
+        }
+
+        def "WhiteWave" (
+            active = true
+            customData = {
+                float3 rotationEulerHint = (0, 0, -1.5707963)
+            }
+            references = @LightWaveRevised.usdz@
+        )
+        {
+            float2 ui:nodegraph:node:pos = (60, 60)
+            int ui:nodegraph:node:stackingOrder = 3
+            quatf xformOp:orient = (0.70710677, 0, 0, -0.70710677)
+            float3 xformOp:scale = (0.009999999, 0.009999999, 0.009999999)
+            float3 xformOp:translate = (0.030000001, 0.31, 0.08)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+            def RealityKitComponent "AnimationLibrary"
+            {
+                token info:id = "RealityKit.AnimationLibrary"
+
+                def RealityKitAnimationFile "default_subtree_animation"
+                {
+                    uniform bool looping = 1
+                    uniform string name = "default subtree animation"
+                }
+            }
+
+            over "Cylinder_001" (
+                active = false
+            )
+            {
+            }
+
+            over "_materials"
+            {
+                over "WaveGold"
+                {
+                    token outputs:mtlx:surface
+                    token outputs:realitykit:vertex
+
+                    over "Principled_BSDF"
+                    {
+                        color3f inputs:diffuseColor = (0.999996, 1, 1) (
+                            colorSpace = "srgb_texture"
+                        )
+                        color3f inputs:emissiveColor = (0.999996, 1, 1) (
+                            colorSpace = "srgb_texture"
+                        )
+                    }
+                }
+            }
+        }
     }
 
     def RealityKitTimeline "Step4"
     {
-        reorder nameChildren = ["Track", "Track2", "Track_2", "Track_1", "Track3", "Track4", "Track5", "Track6", "Track7", "Track8", "Track9", "Track8"]
+        reorder nameChildren = ["Track", "Track9", "Track8", "Track10", "Track6", "Track2", "Track5", "Track_1", "Track_2", "Track3", "Track4"]
         def RealityKitTrack "Track"
         {
-            reorder nameChildren = ["Transform_Blue", "Transform_Blue1", "Transform_Blue2", "Transform_Blue3", "Transform_Green", "Transform_Green1", "Transform_Green3", "Transform_Green4", "Transform_Red", "Transform_Red2", "Transform_Red3", "Transform_Red4", "Transform_White", "Transform_White2"]
-            def RealityKitAction "Transform_Blue"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.02, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 0.00020646141649048626
-                rel target = </Root/Step4Components/Bar_Blue>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Blue1"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.02, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 1.0002064615164903
-                rel target = </Root/Step4Components/Bar_Blue>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Blue2"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.02, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 2.50020646161649
-                rel target = </Root/Step4Components/Bar_Blue>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Blue3"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.02, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 3.50020646171649
-                rel target = </Root/Step4Components/Bar_Blue>
-                float2 ui:nodegraph:node:pos = (-111.45863, 246.55937)
-                int ui:nodegraph:node:stackingOrder = 2
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Green"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.15, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 6
-                rel target = </Root/Step4Components/Bar_Green>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Green1"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.15, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.8999999, 2.25, 0.8999999)
-                double startTime = 7.000000000100001
-                rel target = </Root/Step4Components/Bar_Green>
-                float2 ui:nodegraph:node:pos = (-111.45863, 246.55937)
-                int ui:nodegraph:node:stackingOrder = 2
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Green3"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.15, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 8.500000000200002
-                rel target = </Root/Step4Components/Bar_Green>
-                float2 ui:nodegraph:node:pos = (-91.45863, 266.5594)
-                int ui:nodegraph:node:stackingOrder = 3
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Green4"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "0CDDA383-6673-4B07-81B5-7B7C6DE5B3F8"
-                float3 position = (0.15, 0.2, -0.07)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.8999999, 2.25, 0.8999999)
-                double startTime = 9.500000000300002
-                rel target = </Root/Step4Components/Bar_Green>
-                float2 ui:nodegraph:node:pos = (-91.45863, 266.5594)
-                int ui:nodegraph:node:stackingOrder = 3
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Red"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "A3D711DE-B52C-447F-925C-EBFA7946902F"
-                float3 position = (0.15, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 12.000461335807088
-                rel target = </Root/Step4Components/Bar_Red>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Red2"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "A3D711DE-B52C-447F-925C-EBFA7946902F"
-                float3 position = (0.15, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 13.00046133590709
-                rel target = </Root/Step4Components/Bar_Red>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Red3"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "A3D711DE-B52C-447F-925C-EBFA7946902F"
-                float3 position = (0.15, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 14.50046133600709
-                rel target = </Root/Step4Components/Bar_Red>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_Red4"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "A3D711DE-B52C-447F-925C-EBFA7946902F"
-                float3 position = (0.15, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 15.500461336107088
-                rel target = </Root/Step4Components/Bar_Red>
-                float2 ui:nodegraph:node:pos = (-111.45863, 246.55937)
-                int ui:nodegraph:node:stackingOrder = 2
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_White"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "E04D7768-D62C-4161-9846-0967458AD5C6"
-                float3 position = (0.02, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 18
-                rel target = </Root/Step4Components/Bar_White>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_White2"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "E04D7768-D62C-4161-9846-0967458AD5C6"
-                float3 position = (0.02, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 19.0000000001
-                rel target = </Root/Step4Components/Bar_White>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_White3"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1
-                uniform token info:id = "E04D7768-D62C-4161-9846-0967458AD5C6"
-                float3 position = (0.02, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (1.2, 3, 1.2)
-                double startTime = 20.000000000199996
-                rel target = </Root/Step4Components/Bar_White>
-                float2 ui:nodegraph:node:pos = (-131.45863, 226.55937)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Transform_White4"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 1.5
-                uniform token info:id = "E04D7768-D62C-4161-9846-0967458AD5C6"
-                float3 position = (0.02, 0.2, 0.08)
-                quatf rotation = (1, 0, 0, 0)
-                float3 scale = (0.9, 2.25, 0.9)
-                double startTime = 21.000000000299995
-                rel target = </Root/Step4Components/Bar_White>
-                float2 ui:nodegraph:node:pos = (-111.45863, 246.55937)
-                int ui:nodegraph:node:stackingOrder = 2
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-
-            def RealityKitAction "Disable_Entity"
-            {
-                string actionKind = "disable"
-                uniform token info:id = "E912956A-5A97-4722-8719-490A33D81380"
-                double startTime = 17.47502513941115
-                rel target = </Root/Step4Components/Bar_Red>
-            }
-
-            def RealityKitAction "Disable_Entity2"
-            {
-                string actionKind = "disable"
-                uniform token info:id = "37CB688F-087E-450D-9C5F-365FCC2054E0"
-                double startTime = 22.550222477477963
-                rel target = </Root/Step4Components/Bar_White>
-            }
-
-            def RealityKitAction "Enable_Entity"
-            {
-                string actionKind = "enable"
-                uniform token info:id = "0A05E0BF-71C5-40F1-8A28-D1F0F44BC621"
-                double startTime = 22.616251122796154
-                rel target = </Root/Step4Components/Square_Wave4>
-            }
-
-            def RealityKitAction "Animation"
+            reorder nameChildren = ["Disable_Entity2", "AnimationSquare"]
+            def RealityKitAction "AnimationSquare"
             {
                 string actionKind = "animation"
                 string animation = "default subtree animation"
                 int blendLayer = 500
                 double duration = 4.958333492279053
-                uniform token info:id = "598A5C2F-3E31-4385-82B2-494FF42FCA09"
-                double loopCount = 3
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
                 bool separateAnimatedValue = 1
-                double startTime = 22.616431135460598
-                rel target = </Root/Step4Components/Square_Wave4>
+                double startTime = 0
+                rel target = </Root/Step4Components/Square_Blue>
 
                 def RealityKitStruct "handoffType"
-                {
-                }
-            }
-        }
-
-        def RealityKitTrack "Track2"
-        {
-            reorder nameChildren = ["Disable_Steps_12", "Disable_Entity", "Enable_Entity", "Disable_Waves", "Disable_Entity_1"]
-            def RealityKitAction "Disable_Entity"
-            {
-                string actionKind = "disable"
-                uniform token info:id = "12C8C775-AA71-404B-B82C-E97C5262A099"
-                double startTime = 5.508215511337073
-                rel target = </Root/Step4Components/Bar_Blue>
-            }
-
-            def RealityKitAction "Enable_Entity"
-            {
-                string actionKind = "enable"
-                uniform token info:id = "996780D9-B5CD-4BA4-BEA7-BCE4E0BC41D8"
-                double startTime = 5.53344128876188
-                rel target = </Root/Step4Components/Square_Wave1>
-            }
-
-            def RealityKitAction "Disable_Waves"
-            {
-                string actionKind = "disable"
-                double duration = 0
-                uniform token info:id = "CA85CC6A-B489-454D-9DC0-A4E72C103DF3"
-                double startTime = 0.009771937174536017
-                rel target = </Root/Step4Components/Square_Wave1>
-            }
-
-            def RealityKitAction "Disable_Entity_1"
-            {
-                string actionKind = "disable"
-                double duration = 0
-                uniform token info:id = "12C8C775-AA71-404B-B82C-E97C5262A099"
-                double startTime = 11.507826880835612
-                rel target = </Root/Step4Components/Bar_Green>
-                float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
-                int ui:nodegraph:node:stackingOrder = 1
-            }
-
-            def RealityKitAction "Transform_To"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 4.178270705080283
-                uniform token info:id = "4AC9BDDC-BA13-49B7-BFD1-98BDC83C1B42"
-                float3 position = (-0.07, 0.2, -0.066534325)
-                quatf rotation = (0.70710677, 0.70710677, 0, 0)
-                float3 scale = (0.03, 0.03, 0.03)
-                double startTime = 25
-                rel target = </Root/Step4Components/Square_Wave1>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
                 {
                 }
             }
@@ -7034,31 +6662,6 @@ def Xform "Root"
                 float2 ui:nodegraph:node:pos = (8.541367, 366.5594)
                 int ui:nodegraph:node:stackingOrder = 8
             }
-
-            def RealityKitAction "Enable_Entity"
-            {
-                string actionKind = "enable"
-                uniform token info:id = "7E0F9B5A-FEA8-43B0-BADC-3921E7379C3E"
-                double startTime = 17.533530049925524
-                rel target = </Root/Step4Components/Square_Wave3>
-            }
-
-            def RealityKitAction "Animation"
-            {
-                string actionKind = "animation"
-                string animation = "default subtree animation"
-                int blendLayer = 500
-                double duration = 4.958333492279053
-                uniform token info:id = "F46A3B84-BF21-417E-A988-8ED681339702"
-                double loopCount = 4
-                bool separateAnimatedValue = 1
-                double startTime = 17.54129607060628
-                rel target = </Root/Step4Components/Square_Wave3>
-
-                def RealityKitStruct "handoffType"
-                {
-                }
-            }
         }
 
         def RealityKitTrack "Track_1"
@@ -7072,62 +6675,6 @@ def Xform "Root"
                 rel target = </Root/Step3Components>
                 float2 ui:nodegraph:node:pos = (8.541367, 366.5594)
                 int ui:nodegraph:node:stackingOrder = 8
-            }
-
-            def RealityKitAction "Animation"
-            {
-                string actionKind = "animation"
-                string animation = "default subtree animation"
-                int blendLayer = 500
-                double duration = 4.958333492279053
-                uniform token info:id = "20942C1F-D6E3-4A53-B546-86D5E6402BB9"
-                double loopCount = 5
-                bool separateAnimatedValue = 1
-                double startTime = 11.504912317461118
-                rel target = </Root/Step4Components/Square_Wave2>
-
-                def RealityKitStruct "handoffType"
-                {
-                }
-            }
-
-            def RealityKitAction "Enable_Entity"
-            {
-                string actionKind = "enable"
-                uniform token info:id = "329D997E-1682-496E-96CC-D9E9359199BC"
-                double startTime = 11.488422253812844
-                rel target = </Root/Step4Components/Square_Wave2>
-            }
-        }
-
-        def RealityKitTrack "Track_2"
-        {
-            def RealityKitAction "Disable_Steps"
-            {
-                string actionKind = "disable"
-                double duration = 0
-                uniform token info:id = "2F4BA16D-89BF-4D8A-B75A-6AF5FA35B0EF"
-                double startTime = 0.009771937074536005
-                rel target = </Root/Step1Components>
-                float2 ui:nodegraph:node:pos = (-31.458633, 326.5594)
-                int ui:nodegraph:node:stackingOrder = 6
-            }
-
-            def RealityKitAction "Animation"
-            {
-                string actionKind = "animation"
-                string animation = "default subtree animation"
-                int blendLayer = 500
-                double duration = 4.958333492279053
-                uniform token info:id = "F5BBD1A4-93A2-42D9-BA66-5512EFD6DD32"
-                double loopCount = 7
-                bool separateAnimatedValue = 1
-                double startTime = 5.5330314467241095
-                rel target = </Root/Step4Components/Square_Wave1>
-
-                def RealityKitStruct "handoffType"
-                {
-                }
             }
         }
 
@@ -7145,40 +6692,45 @@ def Xform "Root"
             }
         }
 
+        def RealityKitTrack "Track2"
+        {
+            def RealityKitAction "AnimationWave"
+            {
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/RedWave>
+                float2 ui:nodegraph:node:pos = (40, 40)
+                int ui:nodegraph:node:stackingOrder = 2
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+
         def RealityKitTrack "Track5"
         {
-            def RealityKitAction "Disable_Waves"
+            def RealityKitAction "AnimationWave"
             {
-                string actionKind = "disable"
-                double duration = 0
-                uniform token info:id = "CA85CC6A-B489-454D-9DC0-A4E72C103DF3"
-                double startTime = 0.009771937174536017
-                rel target = </Root/Step4Components/Square_Wave3>
-                float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
-                int ui:nodegraph:node:stackingOrder = 1
-            }
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/WhiteWave>
+                float2 ui:nodegraph:node:pos = (40, 40)
+                int ui:nodegraph:node:stackingOrder = 2
 
-            def RealityKitAction "Transform_To"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 4.178270705080283
-                uniform token info:id = "4AC9BDDC-BA13-49B7-BFD1-98BDC83C1B42"
-                float3 position = (0.07, 0.3, -0.067)
-                quatf rotation = (0.70710677, 0.70710677, 0, 0)
-                float3 scale = (0.03, 0.03, 0.03)
-                double startTime = 25
-                rel target = </Root/Step4Components/Square_Wave2>
-                float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
-                int ui:nodegraph:node:stackingOrder = 1
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
+                def RealityKitStruct "handoffType"
                 {
                 }
             }
@@ -7186,77 +6738,102 @@ def Xform "Root"
 
         def RealityKitTrack "Track6"
         {
-            def RealityKitAction "Disable_Waves"
+            def RealityKitAction "AnimationWave"
             {
-                string actionKind = "disable"
-                double duration = 0
-                uniform token info:id = "CA85CC6A-B489-454D-9DC0-A4E72C103DF3"
-                double startTime = 0.009771937174536017
-                rel target = </Root/Step4Components/Square_Wave4>
-                float2 ui:nodegraph:node:pos = (266.49246, 173.76003)
-                int ui:nodegraph:node:stackingOrder = 2
-            }
-
-            def RealityKitAction "Transform_To"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 4.178270705080283
-                uniform token info:id = "4AC9BDDC-BA13-49B7-BFD1-98BDC83C1B42"
-                float3 position = (0.07045865, 0.2, 0.08)
-                quatf rotation = (0.70710677, 0.70710677, 0, 0)
-                float3 scale = (0.03, 0.03, 0.03)
-                double startTime = 25
-                rel target = </Root/Step4Components/Square_Wave3>
-                float2 ui:nodegraph:node:pos = (246.49246, 153.76003)
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/GreenWave>
+                float2 ui:nodegraph:node:pos = (20, 20)
                 int ui:nodegraph:node:stackingOrder = 1
 
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
+                def RealityKitStruct "handoffType"
                 {
                 }
             }
         }
 
-        def RealityKitTrack "Track7"
+        def RealityKitTrack "Track_2"
         {
-            def RealityKitAction "Disable_Waves"
+            reorder nameChildren = ["Disable_Steps", "AnimationWave"]
+            def RealityKitAction "Disable_Steps"
             {
                 string actionKind = "disable"
                 double duration = 0
-                uniform token info:id = "CA85CC6A-B489-454D-9DC0-A4E72C103DF3"
-                double startTime = 0.009771937174536017
-                rel target = </Root/Step4Components/Square_Wave2>
-                float2 ui:nodegraph:node:pos = (286.49246, 193.76003)
-                int ui:nodegraph:node:stackingOrder = 3
+                uniform token info:id = "2F4BA16D-89BF-4D8A-B75A-6AF5FA35B0EF"
+                double startTime = 0
+                rel target = </Root/Step1Components>
+                float2 ui:nodegraph:node:pos = (-31.458633, 326.5594)
+                int ui:nodegraph:node:stackingOrder = 6
             }
+        }
 
-            def RealityKitAction "Transform_To"
+        def RealityKitTrack "Track8"
+        {
+            def RealityKitAction "AnimationSquare"
             {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 4.178270705080283
-                uniform token info:id = "4AC9BDDC-BA13-49B7-BFD1-98BDC83C1B42"
-                float3 position = (-0.07, 0.3, 0.08)
-                quatf rotation = (0.70710677, 0.70710677, 0, 0)
-                float3 scale = (0.03, 0.03, 0.03)
-                double startTime = 25.04509409249609
-                rel target = </Root/Step4Components/Square_Wave4>
-                float2 ui:nodegraph:node:pos = (266.49246, 173.76003)
-                int ui:nodegraph:node:stackingOrder = 2
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/Square_Green>
+                float2 ui:nodegraph:node:pos = (20, 20)
+                int ui:nodegraph:node:stackingOrder = 1
 
-                def RealityKitStruct "transformMode"
+                def RealityKitStruct "handoffType"
                 {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
                 }
+            }
+        }
 
-                def RealityKitStruct "timingFunction"
+        def RealityKitTrack "Track9"
+        {
+            def RealityKitAction "AnimationSquare"
+            {
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/Square_Red>
+                float2 ui:nodegraph:node:pos = (20, 20)
+                int ui:nodegraph:node:stackingOrder = 1
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+
+        def RealityKitTrack "Track10"
+        {
+            def RealityKitAction "AnimationSquare"
+            {
+                string actionKind = "animation"
+                string animation = "default subtree animation"
+                int blendLayer = 500
+                double duration = 4.958333492279053
+                uniform token info:id = "14DBAF3E-F356-45C6-83C3-FBF1B2A82DA3"
+                double loopCount = 5
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/Step4Components/Square_White>
+                float2 ui:nodegraph:node:pos = (20, 20)
+                int ui:nodegraph:node:stackingOrder = 1
+
+                def RealityKitStruct "handoffType"
                 {
                 }
             }

@@ -10,7 +10,7 @@
 
 def Xform "Root"
 {
-    reorder nameChildren = ["Led_Lights", "HeaderPin1", "HeaderPin2", "RangkaColor", "Photodiode", "FilterChip_Red", "FilterChip_Green", "FilterChip_Clear", "FilterChip_Blue", "Components", "robot_shem"]
+    reorder nameChildren = ["Photodiode__Bayer", "Led_Lights", "HeaderPin1", "HeaderPin2", "RangkaColor", "Photodiode", "FilterChip_Red", "FilterChip_Green", "FilterChip_Clear", "FilterChip_Blue", "Components", "robot_shem", "BayerFilter", "BayerPhotodiode", "SensorInRobot"]
     float3 xformOp:scale = (0.1, 0.1, 0.1)
     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -21,7 +21,7 @@ def Xform "Root"
     {
         quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
         float3 xformOp:scale = (10, 10, 10)
-        float3 xformOp:translate = (15.214877, 1.4000031, 1.7926978)
+        float3 xformOp:translate = (10.577016, 1.4000031, 1.7926979)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -32,7 +32,7 @@ def Xform "Root"
     {
         quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
         float3 xformOp:scale = (10, 10, 10)
-        float3 xformOp:translate = (15.214877, 1.5, 1.7881393e-7)
+        float3 xformOp:translate = (10.577016, 1.5, 1.7881393e-7)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -43,7 +43,7 @@ def Xform "Root"
     {
         quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
         float3 xformOp:scale = (10, 10, 10)
-        float3 xformOp:translate = (13.714876, 1.5, 1.7761048)
+        float3 xformOp:translate = (9.077015, 1.5, 1.7761048)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -57,7 +57,7 @@ def Xform "Root"
     {
         quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
         float3 xformOp:scale = (10, 10, 10)
-        float3 xformOp:translate = (13.714876, 1.5, 6.2584877e-7)
+        float3 xformOp:translate = (9.077015, 1.5, 6.2584877e-7)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
     }
 
@@ -1093,7 +1093,7 @@ def Xform "Root"
 
         def "Color_Sensor__Completed_" (
             customData = {
-                float3 rotationEulerHint = (-1.5707964, 0, 0)
+                float3 rotationEulerHint = (-1.5707963, 0, 0)
             }
             references = @Color Sensor [Completed].usdz@
         )
@@ -1108,6 +1108,11 @@ def Xform "Root"
             )
             {
                 reorder nameChildren = ["Led_Lights", "Pin_Header_1x5_TH_Pitch_2_54mm_001", "_5mm_LED_MIR_MIR", "_5mm_LED", "Screw_GB_T_13806_2_A_ST1_5_x_4", "Screw_GB_T_13806_2_A_ST1_5_x_4_001", "Pin_Header_1x5_TH_Pitch_2_54mm", "_5mm_LED_MIR1", "TCS3200", "Color_sensor_PCB", "_5mm_LED_MIR"]
+                quatf xformOp:orient = (0.9999965, 0.0026459629, 0, 0)
+                float3 xformOp:scale = (200, 200, 200)
+                double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
                 over "_5mm_LED_MIR"
                 {
                     quatf xformOp:orient = (1, -2.3283062e-10, 0, 0)
@@ -1239,8 +1244,8 @@ def Xform "Root"
         )
         {
             quatf xformOp:orient = (1, 0, 0, 0)
-            float3 xformOp:scale = (1, 1, 1)
-            float3 xformOp:translate = (-9.536744e-7, 0, 0)
+            float3 xformOp:scale = (0.2, 0.2, 0.2)
+            float3 xformOp:translate = (-0.36390308, 2.7304606, 0.048775233)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
             def "bayer_filter" (
@@ -1253,7 +1258,7 @@ def Xform "Root"
             {
                 quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
                 float3 xformOp:scale = (1, 1, 1)
-                float3 xformOp:translate = (0, 0.5, -4.6290486e-15)
+                float3 xformOp:translate = (0.0007591248, -0.08698464, 1.04308135e-7)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
             }
         }
@@ -1286,6 +1291,186 @@ def Xform "Root"
         float3 xformOp:scale = (2.9999998, 2.9999993, 2.9999993)
         float3 xformOp:translate = (0, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "AnimationLibrary"
+        {
+            token info:id = "RealityKit.AnimationLibrary"
+
+            def RealityKitAnimationFile "_Root_robot_shem_Confused"
+            {
+                uniform bool looping = 1
+                uniform string name = "/Root/robot_shem/Confused"
+            }
+        }
+    }
+
+    def RealityKitTimeline "BayerFilter"
+    {
+        reorder nameChildren = ["Track", "Track2"]
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Transform_To"
+            {
+                string actionKind = "moveTo"
+                int blendLayer = 300
+                double duration = 4.035457683668076
+                uniform token info:id = "9A2CA78E-7EE5-4A67-964F-B0150395613C"
+                float3 position = (-0.37900928, 4.804033, 1.1050135)
+                quatf rotation = (1, 0, 0, 0)
+                float3 scale = (2.0197375, 2.0197375, 2.0197375)
+                double startTime = 0.004707320295983087
+                rel target = </Root/Components/Bayer_Filter>
+
+                def RealityKitStruct "transformMode"
+                {
+                    rel referenceEntity = </Root>
+                    token type = "parent"
+                }
+
+                def RealityKitStruct "timingFunction"
+                {
+                }
+            }
+        }
+    }
+
+    def "Photodiode__Bayer" (
+        active = true
+        customData = {
+            float3 rotationEulerHint = (-1.5707964, 0, 0)
+        }
+        references = @Comp - Photodiode + Color filter.usdz@
+    )
+    {
+        quatf xformOp:orient = (0.70710677, -0.70710677, 0, 0)
+        float3 xformOp:scale = (0.99999994, 0.99999994, 0.99999994)
+        float3 xformOp:translate = (10.124288, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+    }
+
+    def RealityKitTimeline "BayerPhotodiode"
+    {
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Transform_To"
+            {
+                string actionKind = "moveTo"
+                int blendLayer = 300
+                double duration = 5.022652946617336
+                uniform token info:id = "7AC1A488-898D-4FF9-8694-2AB4C1D580D6"
+                float3 position = (9.746118, 4.6983366, 8.242206e-7)
+                quatf rotation = (0.7071067, -0.70710677, 0, 0)
+                float3 scale = (0.9999998, 0.9999998, 0.9999998)
+                double startTime = 0.006482888477801268
+                rel target = </Root/Photodiode__Bayer>
+
+                def RealityKitStruct "transformMode"
+                {
+                    rel referenceEntity = </Root>
+                    token type = "parent"
+                }
+
+                def RealityKitStruct "timingFunction"
+                {
+                }
+            }
+        }
+    }
+
+    def RealityKitTimeline "SensorInRobot"
+    {
+        reorder nameChildren = ["Track", "Track3", "Track4", "Track2", "Track5"]
+        def RealityKitTrack "Track"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Confused"
+                int blendLayer = 500
+                double duration = 2.2330555555555556
+                uniform token info:id = "FA259CAD-0383-48B3-9857-430F0A2157FA"
+                double loopCount = 2
+                bool separateAnimatedValue = 1
+                double startTime = 0
+                rel target = </Root/robot_shem/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+
+        def RealityKitTrack "Track4"
+        {
+            def RealityKitAction "Animation"
+            {
+                string actionKind = "animation"
+                string animation = "Happy"
+                int blendLayer = 500
+                double duration = 1.85088888888889
+                uniform token info:id = "3E2730BD-1D03-48EA-9E43-E87C99EE65FB"
+                double loopCount = 3
+                bool separateAnimatedValue = 1
+                double startTime = 4.000231405433358
+                rel target = </Root/robot_shem/Robot>
+
+                def RealityKitStruct "handoffType"
+                {
+                }
+            }
+        }
+
+        def RealityKitTrack "Track2"
+        {
+            def RealityKitAction "Transform_To"
+            {
+                string actionKind = "moveTo"
+                int blendLayer = 300
+                double duration = 2.0122295413779763
+                uniform token info:id = "35D7D8B5-9B9B-43FB-BD98-A33AE0A49F71"
+                float3 position = (-3.9850562, 5.244015, 0)
+                quatf rotation = (0.7071067, -0.70710677, 0, 0)
+                float3 scale = (0.4999999, 0.4999999, 0.4999999)
+                double startTime = 0.003903858984305602
+                rel target = </Root/Components/Color_Sensor__Completed_>
+
+                def RealityKitStruct "transformMode"
+                {
+                    rel referenceEntity = </Root>
+                    token type = "parent"
+                }
+
+                def RealityKitStruct "timingFunction"
+                {
+                }
+            }
+        }
+
+        def RealityKitTrack "Track5"
+        {
+            def RealityKitAction "Transform_To"
+            {
+                string actionKind = "moveTo"
+                int blendLayer = 300
+                double duration = 2.00323011908784
+                uniform token info:id = "0547EACF-9992-4AE1-9429-018D108C448E"
+                float3 position = (-9.862071, 1.3022652, -0.6013834)
+                quatf rotation = (0.7071067, -0.70710677, 0, 0)
+                float3 scale = (0.4999999, 0.4999999, 0.4999999)
+                double startTime = 2.0136926506097623
+                rel target = </Root/Components/Color_Sensor__Completed_>
+
+                def RealityKitStruct "transformMode"
+                {
+                    rel referenceEntity = </Root>
+                    token type = "parent"
+                }
+
+                def RealityKitStruct "timingFunction"
+                {
+                }
+            }
+        }
     }
 }
 
