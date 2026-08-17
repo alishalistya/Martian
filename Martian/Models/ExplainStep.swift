@@ -20,7 +20,7 @@ enum ExplainStepLibrary {
         ),
         ExplainStepContent(
             title: " Step 2: Light Bounces Back",
-            description: "When the light hits the object, some of it bounces back toward me. \nThe color of the object changes which colors of light are reflected!"
+            description: "When the light hits the object, some of it bounces back toward my sensor. \nThe light bouncing back carries clues about the object's color!"
         ),
         ExplainStepContent(
             title: " Step 3: Detect the Colors",
