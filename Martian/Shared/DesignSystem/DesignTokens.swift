@@ -20,7 +20,6 @@ enum DesignTokens {
     }
 
     enum CornerRadius {
-        static let small: CGFloat = 8
         static let medium: CGFloat = 16
     }
 
@@ -29,8 +28,6 @@ enum DesignTokens {
         static let hudButtonDiameter: CGFloat = 52
         static let badgeMinDiameter: CGFloat = 20
         static let hudIconPointSize: CGFloat = 22
-        static let primaryActionDiameter: CGFloat = 56
-        static let primaryActionIconPointSize: CGFloat = 24
         static let appTitlePointSize: CGFloat = 52
     }
 
@@ -43,8 +40,6 @@ enum DesignTokens {
         static let subtleBorder: Double = 0.25
         static let dimmedFill: Double = 0.35
         static let mutedFill: Double = 0.6
-        static let strongFill: Double = 0.85
-        static let nearOpaqueFill: Double = 0.9
     }
 
     enum Motion {
@@ -62,12 +57,13 @@ enum DesignTokens {
     }
 
     enum Typography {
-        static let appTitle: Font = .system(size: Size.appTitlePointSize, weight: .heavy, design: .rounded)
+        static func appTitle(_ scale: LayoutScale) -> Font {
+            .system(size: scale(Size.appTitlePointSize), weight: .heavy, design: .rounded)
+        }
         static let instruction: Font = .subheadline.weight(.medium)
         static let buttonLabel: Font = .subheadline.weight(.semibold)
         static let badgeLabel: Font = .caption2.weight(.bold)
         static let hudIcon: Font = .system(size: Size.hudIconPointSize, weight: .medium)
-        static let primaryActionIcon: Font = .system(size: Size.primaryActionIconPointSize, weight: .semibold)
     }
 
     enum MaterialToken {

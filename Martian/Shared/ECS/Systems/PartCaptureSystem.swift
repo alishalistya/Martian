@@ -62,12 +62,15 @@ struct PartCaptureSystem: System {
               arView.bounds.intersects(screenBounds)
         else { return reading }
 
+        // Measured against the same frame the overlay draws, so both follow the device.
+        let viewport = arView.bounds.size
         let center = CGPoint(x: screenBounds.midX, y: screenBounds.midY)
         reading.isOnScreen = true
         reading.centerOffset = hypot(center.x - arView.bounds.midX, center.y - arView.bounds.midY)
-        reading.fillRatio = max(screenBounds.width, screenBounds.height) / PartConfig.captureFrameSize
+        reading.fillRatio = max(screenBounds.width, screenBounds.height)
+            / PartConfig.captureFrameSize(in: viewport)
         reading.isAligned = reading.isCloseEnough
-            && reading.centerOffset <= PartConfig.captureCenterTolerance
+            && reading.centerOffset <= PartConfig.captureCenterTolerance(in: viewport)
             && PartConfig.captureFillRange.contains(reading.fillRatio)
 
         return reading

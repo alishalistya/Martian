@@ -50,17 +50,6 @@ struct GlassCircleBackground: ViewModifier {
     }
 }
 
-struct PrimaryActionCircleBackground: ViewModifier {
-    var diameter: CGFloat = DesignTokens.Size.primaryActionDiameter
-
-    func body(content: Content) -> some View {
-        content
-            .frame(width: diameter, height: diameter)
-            .background(DesignTokens.ColorToken.primaryActionFill, in: Circle())
-            .shadow(radius: DesignTokens.Spacing.xs, y: 2)
-    }
-}
-
 struct PrimaryActionCapsuleBackground: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -94,10 +83,6 @@ extension View {
 
     func glassCircleBackground(diameter: CGFloat = DesignTokens.Size.hudButtonDiameter) -> some View {
         modifier(GlassCircleBackground(diameter: diameter))
-    }
-
-    func primaryActionCircleBackground(diameter: CGFloat = DesignTokens.Size.primaryActionDiameter) -> some View {
-        modifier(PrimaryActionCircleBackground(diameter: diameter))
     }
 
     func primaryActionCapsuleBackground() -> some View {

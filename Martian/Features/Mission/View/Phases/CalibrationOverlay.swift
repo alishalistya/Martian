@@ -13,16 +13,47 @@ struct CalibrationOverlay: View {
     let isCoachingActive: Bool
     let isReticleValid: Bool
     let isPlacementAllowed: Bool
+    let greetingLine: String
+    let showsGreetingNext: Bool
+    let onGreetingNext: () -> Void
+
+    @Environment(\.layoutScale) private var scale
 
     var body: some View {
         if !isCoachingActive {
             VStack {
                 Spacer()
-                InstructionBanner(
-                    text: bannerText,
-                    isReady: isPlacementAllowed
-                )
-                .padding(.bottom, DesignTokens.Spacing.xxxl)
+
+                switch phase {
+                // The robot has landed and introduces itself; the last page ends
+                // on a tap of the robot rather than a button.
+                case .placed:
+                    DialogueBox(
+                        text: greetingLine,
+                        showsNextButton: showsGreetingNext,
+                        onNext: onGreetingNext
+                    )
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+
+                // The reticle is only in the scene while aiming, and that's the
+                // beat the dialogue card is drawn for.
+                case .aiming:
+                    DialogueBox(
+                        text: bannerText,
+                        showsAvatar: false,
+                        textAlignment: .center
+                    )
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+
+                default:
+                    InstructionBanner(
+                        text: bannerText,
+                        isReady: isPlacementAllowed
+                    )
+                    .padding(.bottom, DesignTokens.Spacing.xxxl)
+                }
             }
             .transition(.opacity)
         }
@@ -30,7 +61,7 @@ struct CalibrationOverlay: View {
 
     private var bannerText: String {
         if phase == .aiming && isReticleValid && !isPlacementAllowed {
-            return "That's a vertical surface — the robot can only be placed on a floor or tabletop."
+            return "You cannot place on a wall... Search for a flat floor!"
         }
         return phase.instruction
     }
@@ -40,10 +71,14 @@ struct CalibrationOverlay: View {
     ZStack {
         Color.black.ignoresSafeArea()
         CalibrationOverlay(
-            phase: .aiming,
+            phase: .placed,
             isCoachingActive: false,
             isReticleValid: true,
-            isPlacementAllowed: false
+            isPlacementAllowed: false,
+            greetingLine: GreetingScript.pages[0],
+            showsGreetingNext: true,
+            onGreetingNext: {}
         )
     }
+    .measureViewport()
 }

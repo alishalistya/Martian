@@ -48,9 +48,11 @@ final class ARSessionController: NSObject {
         isRunning = true
     }
 
-    // Clears tracking state ahead of a restart.
+    /// Clears tracking state ahead of a restart. It deliberately leaves the
+    /// coaching flag alone: the overlay's delegate is its only writer, and a
+    /// restart that never re-activates the overlay would strand it on forever,
+    /// suspending the reticle's raycast for the rest of the session.
     func prepareForRestart() {
-        isCoachingActive = true
         isTrackingPlanes = true
         detectedPlaneCount = 0
         isRunning = false

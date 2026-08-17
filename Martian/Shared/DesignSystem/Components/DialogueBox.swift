@@ -47,12 +47,13 @@ private struct HatchMarks: Shape {
 
 private struct TrailingBracket: Shape {
     var cornerRadius: CGFloat
+    var leadingInset: CGFloat
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
         let radius = min(cornerRadius, min(rect.width, rect.height))
 
-        path.move(to: CGPoint(x: rect.minX + 40, y: rect.minY))
+        path.move(to: CGPoint(x: rect.minX + min(leadingInset, rect.width), y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
         path.addQuadCurve(
             to: CGPoint(x: rect.maxX, y: rect.minY + radius),
@@ -70,34 +71,39 @@ private struct DialogueFrame: View {
     var railHeight: CGFloat = 12
     var bracketInset: CGFloat = 10
 
-    /// Width taken by the five 7pt marks and their 5pt gaps.
-    private let hatchWidth: CGFloat = 5 * 12
+    @Environment(\.layoutScale) private var scale
+
+    /// Width taken by the five marks and their gaps.
+    private var hatchWidth: CGFloat { scale(5 * 12) }
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
+            let rail = scale(railHeight)
+            let radius = scale(cornerRadius)
+            let bracketWidth = max(w * 0.13, radius * 1.5)
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(accent, lineWidth: lineWidth)
+                RoundedRectangle(cornerRadius: radius)
+                    .stroke(accent, lineWidth: scale.stroke(lineWidth))
 
-                HStack(alignment: .top, spacing: -12) {
-                    TopAccentBar(slant: railHeight)
+                HStack(alignment: .top, spacing: -scale(12)) {
+                    TopAccentBar(slant: rail)
                         .fill(accent)
                         .frame(width: max(w * 0.35 - hatchWidth, 0))
 
-                    HatchMarks(slant: railHeight)
+                    HatchMarks(markWidth: scale(15), spacing: scale(10), slant: rail)
                         .fill(accent)
                         .frame(width: hatchWidth)
                 }
-                .frame(height: railHeight)
-                .offset(x: cornerRadius * 2, y: -railHeight / 2)
+                .frame(height: rail)
+                .offset(x: radius * 2, y: -rail / 2)
 
-                TrailingBracket(cornerRadius: 33)
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .frame(width: max(w * 0.13, cornerRadius * 1.5), height: h * 0.30)
-                    .offset(x: w - max(w * 0.13, cornerRadius * 1.5) + bracketInset, y: -bracketInset)
+                TrailingBracket(cornerRadius: scale(33), leadingInset: scale(40))
+                    .stroke(accent, style: StrokeStyle(lineWidth: scale.stroke(lineWidth), lineCap: .round))
+                    .frame(width: bracketWidth, height: h * 0.30)
+                    .offset(x: w - bracketWidth + scale(bracketInset), y: -scale(bracketInset))
             }
         }
     }
@@ -130,24 +136,30 @@ private struct DialogueAvatar: View {
     var bracketInset: CGFloat = 10
     var imageMargin: CGFloat = 10
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
+        let side = scale(size)
+        let radius = scale(cornerRadius)
+        let margin = scale(imageMargin)
+
         image
             .resizable()
             .scaledToFill()
-            .frame(width: size - imageMargin * 2, height: size - imageMargin * 2)
-            .clipShape(RoundedRectangle(cornerRadius: max(cornerRadius - imageMargin, 0)))
-            .frame(width: size, height: size)
+            .frame(width: side - margin * 2, height: side - margin * 2)
+            .clipShape(RoundedRectangle(cornerRadius: max(radius - margin, 0)))
+            .frame(width: side, height: side)
             .background(Palette.backgroundSurface)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: radius))
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(accent, lineWidth: 2)
+                RoundedRectangle(cornerRadius: radius)
+                    .stroke(accent, lineWidth: scale.stroke(lineWidth))
             )
             .overlay(alignment: .bottomLeading) {
-                BottomLeadingBracket(cornerRadius: 21)
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .frame(width: size * 0.4, height: size * 0.4)
-                    .offset(x: -bracketInset, y: bracketInset)
+                BottomLeadingBracket(cornerRadius: scale(21))
+                    .stroke(accent, style: StrokeStyle(lineWidth: scale.stroke(lineWidth), lineCap: .round))
+                    .frame(width: side * 0.4, height: side * 0.4)
+                    .offset(x: -scale(bracketInset), y: scale(bracketInset))
             }
     }
 }
@@ -173,6 +185,8 @@ struct DialogueBox: View {
     var showsTitle: Bool = false
     var showsNextButton: Bool = false
 
+    var textAlignment: TextAlignment = .leading
+
     var accent: Color = Palette.accentDefault
     var cardColor: Color = Palette.backgroundOverlay
     var avatarSize: CGFloat = 200
@@ -186,63 +200,83 @@ struct DialogueBox: View {
     var resetCornerRadius: CGFloat = 24
     var onReset: (() -> Void)? = nil
 
+    @Environment(\.layoutScale) private var scale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     private let titleOverhang: CGFloat = 26
     private let buttonOverhang: CGFloat = 30
 
     private var showsActions: Bool { showsNextButton || onReset != nil }
 
+    private var frameAlignment: Alignment {
+        switch textAlignment {
+        case .leading: .leading
+        case .center: .center
+        case .trailing: .trailing
+        }
+    }
+
+    /// A narrow window can't spare the full portrait, so the avatar gives way first.
+    private var resolvedAvatarSize: CGFloat {
+        horizontalSizeClass == .compact ? avatarSize * 0.7 : avatarSize
+    }
+
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
+        HStack(alignment: .center, spacing: scale(16)) {
             if showsAvatar {
-                DialogueAvatar(image: avatar, accent: accent, size: avatarSize)
+                DialogueAvatar(image: avatar, accent: accent, size: resolvedAvatarSize)
             }
 
             card
         }
-        .padding(.top, showsTitle ? titleOverhang : 0)
-        .padding(.bottom, showsActions ? buttonOverhang : 0)
+        .padding(.top, showsTitle ? scale(titleOverhang) : 0)
+        .padding(.bottom, showsActions ? scale(buttonOverhang) : 0)
     }
 
     private var card: some View {
         Text(text)
-            .font(Typography.caption)
+            .font(Typography.caption(scale))
             .foregroundStyle(Palette.textPrimary)
-            .multilineTextAlignment(.leading)
+            .multilineTextAlignment(textAlignment)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 40)
-            .padding(.vertical, showsTitle || showsActions ? 50 : 40)
-            .background(cardColor, in: RoundedRectangle(cornerRadius: cornerRadius))
+            .frame(maxWidth: .infinity, alignment: frameAlignment)
+            .padding(.horizontal, scale(40))
+            .padding(.vertical, scale(showsTitle || showsActions ? 50 : 40))
+            .background(cardColor, in: RoundedRectangle(cornerRadius: scale(cornerRadius)))
             .overlay(DialogueFrame(accent: accent, cornerRadius: cornerRadius))
             .overlay(alignment: .topTrailing) {
                 if showsTitle {
-                    titleBanner.offset(x: -110, y: -titleOverhang)
+                    // Inset from the trailing edge rather than offset, so it can't
+                    // slide off a card the window has narrowed.
+                    titleBanner
+                        .padding(.trailing, scale(110))
+                        .offset(y: -scale(titleOverhang))
                 }
             }
             .overlay(alignment: .bottomTrailing) {
                 if showsActions {
-                    actionButtons.offset(y: buttonOverhang)
+                    actionButtons.offset(y: scale(buttonOverhang))
                 }
             }
     }
 
     private var titleBanner: some View {
         Text(title)
-            .font(Typography.caption.bold())
+            .font(Typography.caption(scale).bold())
             .foregroundStyle(Palette.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .padding(.horizontal, 40)
-            .padding(.vertical, 9)
-            .background(Palette.backgroundInset, in: RoundedRectangle(cornerRadius: 15))
+            .padding(.horizontal, scale(40))
+            .padding(.vertical, scale(9))
+            .background(Palette.backgroundInset, in: RoundedRectangle(cornerRadius: scale(15)))
             .overlay(
-                RoundedRectangle(cornerRadius: 15)
-                    .stroke(Palette.accentDefault, lineWidth: 2)
+                RoundedRectangle(cornerRadius: scale(15))
+                    .stroke(Palette.accentDefault, lineWidth: scale.stroke(2))
             )
     }
 
     private var actionButtons: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: scale(12)) {
             if showsNextButton {
                 nextButton
             }
@@ -254,27 +288,20 @@ struct DialogueBox: View {
     }
 
     private var nextButton: some View {
-        Button { onNext?() } label: {
-            Text(nextTitle)
-                .font(Typography.caption.bold())
-                .foregroundStyle(Palette.textSecondary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 9)
-        }
-        .buttonStyle(.glass)
+        PillButton(title: nextTitle) { onNext?() }
     }
 
     private var resetButton: some View {
         Button { onReset?() } label: {
             Image(systemName: resetSymbol)
-                .font(Typography.caption.bold())
+                .font(Typography.caption(scale).bold())
                 .foregroundStyle(Palette.textPrimary)
-                .frame(width: 30, height: 30)
-                .padding(5)
+                .frame(width: scale(30), height: scale(30))
+                .padding(scale(5))
         }
         .buttonStyle(.borderedProminent)
         .tint(resetTint)
-        .buttonBorderShape(.roundedRectangle(radius: resetCornerRadius))
+        .buttonBorderShape(.roundedRectangle(radius: scale(resetCornerRadius)))
         .controlSize(.large)
     }
 }
@@ -313,4 +340,5 @@ nostrud exercitation. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         .padding(28)
     }
     .background(Color(white: 0.55))
+    .measureViewport()
 }

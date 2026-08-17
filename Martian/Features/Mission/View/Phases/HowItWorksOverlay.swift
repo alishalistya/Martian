@@ -24,10 +24,22 @@ struct HowItWorksOverlay: View {
     let onReset: () -> Void
     let onContinue: () -> Void
 
+    @Environment(\.layoutScale) private var scale
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
     private let accent = Palette.accentDefault
 
     // The RGB card only returns at the end, once the values have been explained.
     private var showsRGBValue: Bool { stage == .explaining && isLastStep }
+
+    /// On a short window the centred card would land on top of the dialogue box.
+    private var isShortViewport: Bool { verticalSizeClass == .compact }
+
+    /// The locked colour sits beside the scene; on a short window the final step's
+    /// card joins it there rather than stacking above the step bubble.
+    private var showsTrailingRGB: Bool {
+        stage == .surfaceLocked || (isShortViewport && showsRGBValue)
+    }
 
     var body: some View {
         ZStack {
@@ -37,12 +49,15 @@ struct HowItWorksOverlay: View {
                 stepNavigation
             }
 
-            if stage == .surfaceLocked {
-                HStack {
-                    Spacer()
-                    RGBValueOverlay(reading: reading, accent: accent)
-                }
-                .padding(.trailing, 40)
+            if showsTrailingRGB {
+                RGBValueOverlay(reading: reading, accent: accent)
+                    .frame(
+                        maxWidth: .infinity,
+                        maxHeight: .infinity,
+                        alignment: isShortViewport ? .topTrailing : .trailing
+                    )
+                    .padding(.trailing, scale(40))
+                    .padding(.top, isShortViewport ? scale(20) : 0)
             }
 
             bottomPanel
@@ -66,8 +81,8 @@ struct HowItWorksOverlay: View {
             }
             Spacer()
         }
-        .padding(.top, DesignTokens.Spacing.lg)
-        .padding(.horizontal, DesignTokens.Spacing.xl)
+        .padding(.top, scale(DesignTokens.Spacing.lg))
+        .padding(.horizontal, scale(DesignTokens.Spacing.xl))
     }
 
     private var aimingHint: some View {
@@ -76,19 +91,19 @@ struct HowItWorksOverlay: View {
             + Text("tap anywhere on screen").fontWeight(.bold)
             + Text(" to lock.")
         )
-        .font(Typography.caption)
+        .font(Typography.caption(scale))
         .foregroundStyle(Palette.textPrimary)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 28)
-        .padding(.vertical, DesignTokens.Spacing.lg)
-        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(accent, lineWidth: 1))
+        .padding(.horizontal, scale(28))
+        .padding(.vertical, scale(DesignTokens.Spacing.lg))
+        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: scale(24)))
+        .overlay(RoundedRectangle(cornerRadius: scale(24)).stroke(accent, lineWidth: scale.stroke(1)))
     }
 
     private var gestureTips: some View {
-        HStack(spacing: DesignTokens.Spacing.lg) {
+        HStack(spacing: scale(DesignTokens.Spacing.lg)) {
             if showsZoomTip {
                 tipLabel("hand.pinch", "Pinch to zoom")
             }
@@ -96,28 +111,28 @@ struct HowItWorksOverlay: View {
             if showsZoomTip, showsRotateTip {
                 Rectangle()
                     .fill(accent)
-                    .frame(width: 1, height: 22)
+                    .frame(width: scale.stroke(1), height: scale(22))
             }
 
             if showsRotateTip {
                 tipLabel("hand.draw", "Drag to rotate")
             }
         }
-        .padding(.horizontal, DesignTokens.Spacing.xxl)
-        .padding(.vertical, DesignTokens.Spacing.md)
+        .padding(.horizontal, scale(DesignTokens.Spacing.xxl))
+        .padding(.vertical, scale(DesignTokens.Spacing.md))
         .background(Palette.backgroundOverlay, in: Capsule())
-        .overlay(Capsule().stroke(accent, lineWidth: 1))
+        .overlay(Capsule().stroke(accent, lineWidth: scale.stroke(1)))
         .transition(.move(edge: .top).combined(with: .opacity))
     }
 
     private func tipLabel(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: DesignTokens.Spacing.sm) {
+        HStack(spacing: scale(DesignTokens.Spacing.sm)) {
             Image(systemName: symbol)
                 .foregroundStyle(accent)
             Text(text)
                 .foregroundStyle(Palette.textPrimary)
         }
-        .font(Typography.caption)
+        .font(Typography.caption(scale))
         .fixedSize()
     }
 
@@ -126,12 +141,12 @@ struct HowItWorksOverlay: View {
     private var stepNavigation: some View {
         HStack {
             navButton("chevron.left", disabled: isFirstStep, action: onPrevStep)
-                .padding(.leading, DesignTokens.Spacing.xl)
+                .padding(.leading, scale(DesignTokens.Spacing.xl))
 
             Spacer()
 
             navButton("chevron.right", disabled: isLastStep, action: onNextStep)
-                .padding(.trailing, DesignTokens.Spacing.xl)
+                .padding(.trailing, scale(DesignTokens.Spacing.xl))
         }
     }
 
@@ -142,15 +157,18 @@ struct HowItWorksOverlay: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 34, weight: .semibold))
+                .font(.system(size: scale(34), weight: .semibold))
                 .foregroundStyle(disabled ? Color.white.opacity(0.3) : accent)
-                .frame(width: 68, height: 76)
+                .frame(
+                    width: max(scale(68), DesignTokens.Size.minTapTarget),
+                    height: max(scale(76), DesignTokens.Size.minTapTarget)
+                )
                 .background(
-                    RoundedRectangle(cornerRadius: 18)
+                    RoundedRectangle(cornerRadius: scale(18))
                         .fill(.black.opacity(disabled ? 0.2 : DesignTokens.Opacity.dimmedFill))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18)
+                    RoundedRectangle(cornerRadius: scale(18))
                         .stroke(.white.opacity(0.12), lineWidth: DesignTokens.Stroke.hairline)
                 )
         }
@@ -164,7 +182,7 @@ struct HowItWorksOverlay: View {
         VStack(spacing: 0) {
             Spacer()
 
-            if showsRGBValue {
+            if showsRGBValue, !isShortViewport {
                 RGBValueOverlay(reading: reading, accent: accent)
                 Spacer()
             }
@@ -184,7 +202,7 @@ struct HowItWorksOverlay: View {
                 )
 
             case .explaining:
-                VStack(spacing: DesignTokens.Spacing.lg) {
+                VStack(spacing: scale(DesignTokens.Spacing.lg)) {
                     StepBubble(
                         title: step.title,
                         description: step.description,
@@ -202,9 +220,16 @@ struct HowItWorksOverlay: View {
                         )
                     }
                 }
-                .padding(.horizontal, DesignTokens.Spacing.xl)
+                // The chevrons flank this panel, so it stops short of them.
+                .padding(.horizontal, chevronClearance)
             }
         }
-        .padding(DesignTokens.Spacing.xxxl)
+        .padding(scale(DesignTokens.Spacing.xxxl))
+    }
+
+    /// A short window puts the chevrons alongside the panel, so it stops short of them.
+    private var chevronClearance: CGFloat {
+        guard isShortViewport else { return scale(DesignTokens.Spacing.xl) }
+        return max(scale(68), DesignTokens.Size.minTapTarget) + scale(DesignTokens.Spacing.xl)
     }
 }

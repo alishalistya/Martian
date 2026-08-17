@@ -39,6 +39,15 @@ extension Entity {
         components.set(component)
     }
 
+    // This entity or the first descendant with this name.
+    func descendant(named name: String) -> Entity? {
+        if self.name == name { return self }
+        for child in children {
+            if let match = child.descendant(named: name) { return match }
+        }
+        return nil
+    }
+
     // This entity or the nearest ancestor carrying the component.
     func ancestor<T: Component>(with type: T.Type) -> Entity? {
         var node: Entity? = self

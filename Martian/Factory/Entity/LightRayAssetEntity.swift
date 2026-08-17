@@ -86,21 +86,6 @@ enum LightRayAssetFactory {
         return container
     }
 
-    static func playShineIn(_ rayContainer: Entity, duration: TimeInterval = 3.0, delay: TimeInterval = 0) {
-        let fullScaleY = rayContainer.transform.scale.y
-
-        var start = rayContainer.transform
-        start.scale.y = max(fullScaleY * 0.02, 0.0001)
-        rayContainer.transform = start
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak rayContainer] in
-            guard let rayContainer else { return }
-            var end = rayContainer.transform
-            end.scale.y = fullScaleY
-            rayContainer.move(to: end, relativeTo: rayContainer.parent, duration: duration, timingFunction: .easeOut)
-        }
-    }
-
     private static var loopFullScaleY: [Entity.ID: Float] = [:]
 
     private static var loopGeneration: [Entity.ID: Int] = [:]

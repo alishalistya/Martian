@@ -49,19 +49,17 @@ final class MissionSceneController {
             PartCaptureComponent(arView: arView, readings: readings)
         )
 
-        let reticle = entityFactory.makeReticle()
-        reticle.isEnabled = false // hidden until the first valid hit
-        anchor.addChild(reticle)
-
         arView.scene.addAnchor(anchor)
         self.anchor = anchor
+
+        addReticleIfMissing()
     }
 
     // MARK: - Gates
 
     func setPlacementEnabled(_ enabled: Bool) {
         anchor?.updateComponent(ARPlacementSessionComponent.self) { $0.isPlacementEnabled = enabled }
-        if !enabled { readings.reticle = .unavailable }
+        syncReticlePresence()
     }
 
     func setCoachingActive(_ active: Bool) {
@@ -78,8 +76,26 @@ final class MissionSceneController {
     /// read. Placing the robot took the marker out of the scene, so bring one back.
     func setColorAimingEnabled(_ enabled: Bool) {
         anchor?.updateComponent(ARPlacementSessionComponent.self) { $0.isColorAimingEnabled = enabled }
+        syncReticlePresence()
+    }
+
+    /// Shows the world the way the robot sees it: no colour at all.
+    func setMonoVisionEnabled(_ enabled: Bool) {
+        guard let arView else { return }
 
         if enabled {
+            MonoVisionEffect.install(on: arView)
+        } else {
+            MonoVisionEffect.remove(from: arView)
+        }
+    }
+
+    /// Keeps the marker in the scene while either gate wants it — one gate must
+    /// never remove the reticle the other is still using.
+    private func syncReticlePresence() {
+        guard let session = anchor?.components[ARPlacementSessionComponent.self] else { return }
+
+        if session.isPlacementEnabled || session.isColorAimingEnabled {
             addReticleIfMissing()
         } else {
             arView?.scene.removeEntities(with: ReticleComponent.self)
@@ -199,6 +215,7 @@ final class MissionSceneController {
         arView.scene.removeEntities(with: BoardComponent.self)
         arView.scene.removeEntities(with: PartComponent.self)
         setCaptureTarget(nil)
+        setMonoVisionEnabled(false)
         outlines.removeAll()
 
         readings.reticle = .unavailable
@@ -211,6 +228,12 @@ final class MissionSceneController {
     func part(at point: CGPoint) -> Entity? {
         guard let tapped = arView?.entity(at: point) else { return nil }
         return tapped.ancestor(with: PartComponent.self)
+    }
+
+    // True when the tap landed on the placed robot.
+    func isRobot(at point: CGPoint) -> Bool {
+        guard let tapped = arView?.entity(at: point) else { return false }
+        return tapped.ancestor(with: RobotComponent.self) != nil
     }
 
     // MARK: - Orientation

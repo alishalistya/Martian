@@ -16,15 +16,16 @@ struct PageSlider: View {
     var activeDotSize: CGFloat = 8
     var spacing: CGFloat = 8
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
-        HStack(spacing: spacing) {
+        HStack(spacing: scale(spacing)) {
             ForEach(1...max(total, 1), id: \.self) { page in
+                let diameter = scale(page == current ? activeDotSize : dotSize)
+
                 Circle()
                     .fill(page == current ? activeColor : inactiveColor)
-                    .frame(
-                        width: page == current ? activeDotSize : dotSize,
-                        height: page == current ? activeDotSize : dotSize
-                    )
+                    .frame(width: diameter, height: diameter)
             }
         }
         .animation(.easeInOut(duration: 0.2), value: current)
@@ -35,4 +36,5 @@ struct PageSlider: View {
     PageSlider(total: 5, current: 3)
         .padding()
         .background(Color.black)
+        .measureViewport()
 }

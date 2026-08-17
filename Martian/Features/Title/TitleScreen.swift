@@ -10,13 +10,15 @@ import SwiftUI
 struct TitleScreen: View {
     let onPlay: () -> Void
 
+    @Environment(\.layoutScale) private var scale
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: DesignTokens.Spacing.xxxl) {
+            VStack(spacing: scale(DesignTokens.Spacing.xxxl)) {
                 Text("Martian")
-                    .font(DesignTokens.Typography.appTitle)
+                    .font(DesignTokens.Typography.appTitle(scale))
                     .foregroundStyle(DesignTokens.ColorToken.primaryText)
                     .accessibilityAddTraits(.isHeader)
 
@@ -34,4 +36,5 @@ struct TitleScreen: View {
 
 #Preview {
     TitleScreen {}
+        .measureViewport()
 }

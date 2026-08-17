@@ -199,16 +199,12 @@ enum RGBWaveFactory {
 
     private static var authored: Authored?
 
-    static func clearAuthored() {
-        authored = nil
-    }
-
     static func apply(in scene: Entity, reading: RGBReading? = nil) {
-        guard let step3 = findDescendant(named: step3GroupName, in: scene),
-              let group = findDescendant(named: groupName, in: step3) else { return }
+        guard let step3 = scene.descendant(named: step3GroupName),
+              let group = step3.descendant(named: groupName) else { return }
 
         let waves = waveNames.compactMap { name in
-            findDescendant(named: name, in: group).map { (name: name, entity: $0) }
+            group.descendant(named: name).map { (name: name, entity: $0) }
         }
         guard !waves.isEmpty else {
             if logPlacement { print("RGBWave: no waves found under \(groupName)") }
@@ -294,13 +290,5 @@ enum RGBWaveFactory {
                          scales: scales,
                          centroid: centroid,
                          squareHalf: (halfX + halfZ) / 2)
-    }
-
-    private static func findDescendant(named name: String, in root: Entity) -> Entity? {
-        if root.name == name { return root }
-        for child in root.children {
-            if let match = findDescendant(named: name, in: child) { return match }
-        }
-        return nil
     }
 }

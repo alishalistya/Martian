@@ -16,9 +16,12 @@ import RealityKit
 final class MissionViewModel {
 
     private(set) var missionPhase: MissionPhase
+    private(set) var storyPage: Int = 0
+    private(set) var greetingPage: Int = 0
     private(set) var assemblyStage: AssemblyStage = .intro
     private(set) var howItWorksStage: HowItWorksStage = .aiming
     private(set) var isRobotPlaced: Bool = false
+    private(set) var isRobotVisionActive: Bool = false
     private(set) var collectedParts: [PartKind] = []
 
     // The part being captured right now, and the entity it lives on.
@@ -66,7 +69,16 @@ final class MissionViewModel {
         return .searchingForSurface
     }
 
+    var currentStoryLine: String { StoryScript.pages[storyPage] }
+
+    // The robot's greeting, shown between the landing and the repair.
+    var currentGreetingLine: String { GreetingScript.pages[greetingPage] }
+    var isLastGreetingPage: Bool { greetingPage == GreetingScript.pages.count - 1 }
+
     var collectedComponentCount: Int { collectedParts.count }
+
+    // Nothing to hold until the hunt starts, so the bar stays out of the way.
+    var showsToolbox: Bool { assemblyStage >= .searchingForParts }
 
     // nil once the part is on screen — there is nothing left to point at.
     var partTurnHint: TurnHint? {
@@ -117,6 +129,8 @@ final class MissionViewModel {
         scene.clear()
         colorSensor.clear()
         isRobotPlaced = false
+        isRobotVisionActive = false
+        greetingPage = 0
         assemblyStage = .intro
         howItWorksStage = .aiming
         lockedRGB = RGBReading()
@@ -127,6 +141,9 @@ final class MissionViewModel {
         activePartEntity = nil
         missionPhase = .calibration
         session.prepareForRestart()
+        // Nothing is coaching until the overlay says so; leaving it set would
+        // suspend the reticle's raycast for the whole restarted session.
+        setCoachingActive(false)
 
         startAR(in: arView)
     }
@@ -137,6 +154,45 @@ final class MissionViewModel {
     }
 
     // MARK: - Mission flow
+
+    // The story's last page hands over to calibration.
+    func advanceStory() {
+        guard storyPage + 1 < StoryScript.pages.count else {
+            advanceMissionPhase()
+            return
+        }
+        storyPage += 1
+    }
+
+    // The greeting's last page is what ends calibration.
+    func advanceGreeting() {
+        guard missionPhase == .calibration, isRobotPlaced else { return }
+        guard !isLastGreetingPage else {
+            advanceMissionPhase()
+            return
+        }
+        greetingPage += 1
+    }
+
+    // MARK: - Robot vision
+
+    // Tapping the robot shows the world through its broken colour sensor.
+    func enterRobotVision() {
+        guard isRobotPlaced, !isRobotVisionActive else { return }
+
+        isRobotVisionActive = true
+        scene.setMonoVisionEnabled(true)
+    }
+
+    func exitRobotVision() {
+        guard isRobotVisionActive else { return }
+
+        isRobotVisionActive = false
+        scene.setMonoVisionEnabled(false)
+        // Seeing what the robot sees is what the greeting was asking for, so
+        // coming back from it is what hands calibration over.
+        advanceGreeting()
+    }
 
     func advanceMissionPhase() {
         guard let next = missionPhase.next else { return }
@@ -171,7 +227,7 @@ final class MissionViewModel {
         scene.setCaptureTarget(entity)
     }
 
-    // The part matched the outline: into the backpack it goes.
+    // The part matched the outline: into the toolbox it goes.
     func collectActivePart() {
         guard assemblyStage == .capturingPart, let kind = activePart else { return }
 
@@ -289,10 +345,21 @@ final class MissionViewModel {
 
     // Decides what a tap on the camera means in the current phase.
     func handleWorldTap(at point: CGPoint) {
-        if missionPhase.allowsPlacement {
+        // The visor owns the screen; only its Back button leaves.
+        guard !isRobotVisionActive else { return }
+
+        if missionPhase.allowsPlacement, !isRobotPlaced {
             Task { await placeRobot() }
             return
         }
+
+        // The robot is tappable from the moment it lands, in any AR phase.
+        if isRobotPlaced, scene.isRobot(at: point) {
+            enterRobotVision()
+            return
+        }
+
+        if missionPhase.allowsPlacement { return }
 
         if missionPhase == .howItWorks {
             guard howItWorksStage.isAiming else { return }
@@ -304,12 +371,13 @@ final class MissionViewModel {
         selectPart(part)
     }
 
-    // The robot landing is what ends calibration.
+    // The robot landing hands calibration over to its greeting.
     private func placeRobot() async {
         guard missionPhase.allowsPlacement, !isRobotPlaced, await scene.placeRobot() else { return }
 
         isRobotPlaced = true
         session.isTrackingPlanes = false
-        advanceMissionPhase()
+        // Placement is done, so the reticle leaves and a second tap can't re-place.
+        scene.setPlacementEnabled(false)
     }
 }

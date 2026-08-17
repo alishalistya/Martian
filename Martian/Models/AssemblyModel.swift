@@ -7,6 +7,15 @@
 
 import Foundation
 
+// The robot's line when assembly opens.
+enum AssemblyScript {
+    static let intro = """
+    Ohhh... now I get it!
+    My color sensor is broken.
+    Can you help me fix it?
+    """
+}
+
 // Set the board down beside the robot, hunt the scattered parts, capture each one.
 enum AssemblyStage: Int, Comparable {
     case intro
@@ -14,10 +23,6 @@ enum AssemblyStage: Int, Comparable {
     case searchingForParts
     case capturingPart
     case partsCollected
-
-    var next: AssemblyStage? {
-        AssemblyStage(rawValue: rawValue + 1)
-    }
 
     var instruction: String {
         switch self {
@@ -30,7 +35,7 @@ enum AssemblyStage: Int, Comparable {
         case .capturingPart:
             return "Step closer and line the part up with the outline."
         case .partsCollected:
-            return "Every part is in your backpack."
+            return "Every part is in your toolbox."
         }
     }
 
