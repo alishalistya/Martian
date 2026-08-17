@@ -19,11 +19,19 @@ enum ARECSRegistry {
         PartComponent.registerComponent()
         PartHuntComponent.registerComponent()
         PartCaptureComponent.registerComponent()
+        ExplainStepComponent.registerComponent()
+        ExplainStepVisibilityComponent.registerComponent()
+        RotatableComponent.registerComponent()
+        ZoomableComponent.registerComponent()
 
         ReticleRaycastSystem.registerSystem()
         ReticleAppearanceSystem.registerSystem()
         PartHuntSystem.registerSystem()
         PartCaptureSystem.registerSystem()
         PartAppearanceSystem.registerSystem()
+        ColorSampleSystem.registerSystem()
+        ZoomSystem.registerSystem()
+        RotationSystem.registerSystem()
+        ExplainStepVisibilitySystem.registerSystem()
     }
 }

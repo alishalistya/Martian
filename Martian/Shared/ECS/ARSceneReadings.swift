@@ -29,6 +29,12 @@ enum ReticleReading: Equatable {
         if case let .surface(transform, true) = self { return transform }
         return nil
     }
+
+    // Whatever the reticle is sitting on, placeable or not.
+    var surfaceTransform: simd_float4x4? {
+        if case let .surface(transform, _) = self { return transform }
+        return nil
+    }
 }
 
 /// Where the hunted part is relative to what the user is looking at.
@@ -63,4 +69,7 @@ final class ARSceneReadings {
     var reticle: ReticleReading = .unavailable
     var partGaze: PartGazeReading = .unavailable
     var partCapture: PartCaptureReading = .unavailable
+
+    // The colour under the reticle right now, while How It Works is aiming.
+    var colorSample: RGBReading = RGBReading()
 }

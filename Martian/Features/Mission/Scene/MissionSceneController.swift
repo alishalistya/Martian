@@ -74,6 +74,29 @@ final class MissionSceneController {
         if !enabled { readings.partGaze = .unavailable }
     }
 
+    /// Runs the reticle for How It Works, where any surface is a valid colour to
+    /// read. Placing the robot took the marker out of the scene, so bring one back.
+    func setColorAimingEnabled(_ enabled: Bool) {
+        anchor?.updateComponent(ARPlacementSessionComponent.self) { $0.isColorAimingEnabled = enabled }
+
+        if enabled {
+            addReticleIfMissing()
+        } else {
+            arView?.scene.removeEntities(with: ReticleComponent.self)
+            readings.reticle = .unavailable
+        }
+    }
+
+    private func addReticleIfMissing() {
+        guard let arView, let anchor,
+              arView.scene.entities(with: ReticleComponent.self).isEmpty
+        else { return }
+
+        let reticle = entityFactory.makeReticle()
+        reticle.isEnabled = false // hidden until the first valid hit
+        anchor.addChild(reticle)
+    }
+
     // MARK: - Placement
 
     // Places the robot where the reticle sits; false if there is nowhere to put it.

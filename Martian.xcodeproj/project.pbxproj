@@ -18,6 +18,7 @@
 		E29FEC08302B529B00603CED /* Exceptions for "Martian" folder in "Martian" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Info.plist,
 				MartianContent,
 			);
 			target = E225F84B301C406500C256D0 /* Martian */;
@@ -278,6 +279,7 @@
 				DEVELOPMENT_TEAM = B9QWQB6MB6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Martian/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = Butuh;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -311,6 +313,7 @@
 				DEVELOPMENT_TEAM = B9QWQB6MB6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Martian/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = Butuh;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

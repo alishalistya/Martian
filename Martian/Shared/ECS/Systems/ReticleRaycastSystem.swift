@@ -38,7 +38,8 @@ struct ReticleRaycastSystem: System {
             return .surface(transform: result.worldTransform, isPlacementAllowed: true)
         }
         if let result = raycast(in: arView, at: center, alignment: .vertical) {
-            return .surface(transform: result.worldTransform, isPlacementAllowed: false)
+            return .surface(transform: result.worldTransform,
+                            isPlacementAllowed: session.acceptsAnyAlignment)
         }
         return .unavailable
     }

@@ -24,6 +24,12 @@ final class ARSessionController: NSObject {
 
     private(set) weak var arView: ARView?
 
+    /// The camera image right now. Read it once and use it immediately — holding
+    /// onto ARKit's buffers starves the session's pool.
+    var currentPixelBuffer: CVPixelBuffer? {
+        arView?.session.currentFrame?.capturedImage
+    }
+
     // Configures and runs the session on this view.
     func start(on arView: ARView) {
         self.arView = arView

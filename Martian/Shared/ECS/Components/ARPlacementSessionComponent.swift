@@ -19,7 +19,13 @@ struct ARPlacementSessionComponent: Component {
     // False outside the calibration phase.
     var isPlacementEnabled: Bool = true
 
+    // True while How It Works is aiming at a colour, which needs the reticle
+    // without the robot-placement rules: any surface will do, wall included.
+    var isColorAimingEnabled: Bool = false
+
+    var acceptsAnyAlignment: Bool { isColorAimingEnabled }
+
     var isRaycastingSuspended: Bool {
-        isCoachingActive || !isPlacementEnabled
+        isCoachingActive || !(isPlacementEnabled || isColorAimingEnabled)
     }
 }

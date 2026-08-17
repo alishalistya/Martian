@@ -14,6 +14,9 @@ enum MartianScene {
     static let robot = "robot_shem"
     static let board = "Workspace_table"
 
+    /// The How It Works explainer's own scene, authored as five step groups.
+    static let bayerFilterAnimation = "BayerFilterAnimation"
+
     static let ledLights = "Led_Lights"
     static let headerPin1 = "HeaderPin1"
     static let headerPin2 = "HeaderPin2"

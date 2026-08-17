@@ -34,6 +34,7 @@ struct MissionView: View {
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isCoachingActive)
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.calibrationPhase)
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.assemblyStage)
+        .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.howItWorksStage)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
     }
 
@@ -62,7 +63,22 @@ struct MissionView: View {
                 onContinue: viewModel.advanceMissionPhase
             )
         case .howItWorks:
-            HowItWorksOverlay(onContinue: viewModel.advanceMissionPhase)
+            HowItWorksOverlay(
+                stage: viewModel.howItWorksStage,
+                reading: viewModel.displayedRGB,
+                step: viewModel.currentExplainStep,
+                stepNumber: viewModel.explainStep,
+                stepCount: viewModel.explainStepCount,
+                isFirstStep: viewModel.isFirstExplainStep,
+                isLastStep: viewModel.isLastExplainStep,
+                showsZoomTip: viewModel.showsZoomTip,
+                showsRotateTip: viewModel.showsRotateTip,
+                onEnterExplain: viewModel.enterExplain,
+                onNextStep: viewModel.nextExplainStep,
+                onPrevStep: viewModel.prevExplainStep,
+                onReset: viewModel.resetHowItWorks,
+                onContinue: viewModel.advanceMissionPhase
+            )
         case .endStory:
             EndStoryScreen()
         }

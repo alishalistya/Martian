@@ -17,6 +17,7 @@ final class MissionViewModel {
 
     private(set) var missionPhase: MissionPhase
     private(set) var assemblyStage: AssemblyStage = .intro
+    private(set) var howItWorksStage: HowItWorksStage = .aiming
     private(set) var isRobotPlaced: Bool = false
     private(set) var collectedParts: [PartKind] = []
 
@@ -24,8 +25,16 @@ final class MissionViewModel {
     private(set) var activePart: PartKind?
     private var activePartEntity: Entity?
 
+    // How It Works: the colour that was locked, and which step is on screen.
+    private(set) var lockedRGB = RGBReading()
+    private(set) var explainStep = 1
+    private(set) var hasZoomed = false
+    private(set) var hasRotated = false
+    private(set) var showsGestureTips = false
+
     private let session = ARSessionController()
     private let scene: MissionSceneController
+    private let colorSensor = ColorSensorSceneController()
 
     init(
         entityFactory: EntityFactory? = nil,
@@ -39,6 +48,8 @@ final class MissionViewModel {
         #endif
 
         session.onInterruptionEnded = { [weak self] in self?.resetCalibration() }
+        colorSensor.onZoomGesture = { [weak self] in self?.hasZoomed = true }
+        colorSensor.onRotateGesture = { [weak self] in self?.hasRotated = true }
     }
 
     // MARK: - Overlay state
@@ -70,6 +81,20 @@ final class MissionViewModel {
     var partCapture: PartCaptureReading { scene.readings.partCapture }
     var isCaptureComplete: Bool { partCapture.isComplete }
 
+    // MARK: - How It Works
+
+    // The colour under the reticle while aiming, frozen once it is locked.
+    var liveRGB: RGBReading { scene.readings.colorSample }
+    var displayedRGB: RGBReading { howItWorksStage.isAiming ? liveRGB : lockedRGB }
+
+    var currentExplainStep: ExplainStepContent { ExplainStepLibrary.steps[explainStep - 1] }
+    var explainStepCount: Int { ExplainStepLibrary.steps.count }
+    var isFirstExplainStep: Bool { explainStep == 1 }
+    var isLastExplainStep: Bool { explainStep == explainStepCount }
+
+    var showsZoomTip: Bool { showsGestureTips && !hasZoomed }
+    var showsRotateTip: Bool { showsGestureTips && !hasRotated }
+
     // MARK: - Session lifecycle
 
     // Starts the session and builds the scene for the current phase.
@@ -81,6 +106,8 @@ final class MissionViewModel {
             isCoachingActive: session.isCoachingActive,
             isHuntingParts: assemblyStage.isHuntingParts
         )
+        // Covers `-startPhase howItWorks`, which lands here already aiming.
+        scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
     }
 
     // Clears the placed entities and restarts at calibration.
@@ -88,8 +115,13 @@ final class MissionViewModel {
         guard let arView = session.arView else { return }
 
         scene.clear()
+        colorSensor.clear()
         isRobotPlaced = false
         assemblyStage = .intro
+        howItWorksStage = .aiming
+        lockedRGB = RGBReading()
+        explainStep = 1
+        showsGestureTips = false
         collectedParts = []
         activePart = nil
         activePartEntity = nil
@@ -110,6 +142,10 @@ final class MissionViewModel {
         guard let next = missionPhase.next else { return }
         missionPhase = next
         scene.setPlacementEnabled(missionPhase.allowsPlacement)
+
+        // The explainer aims with the same reticle; nothing else may.
+        scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
+        if missionPhase != .howItWorks { colorSensor.clear() }
     }
 
     // "Let's fix it!" — the board appears beside the robot.
@@ -175,12 +211,92 @@ final class MissionViewModel {
         return true
     }
 
+    // MARK: - How It Works flow
+
+    // The user aimed at a colour and tapped: freeze it and drop the sensor there.
+    func lockSurface() {
+        guard let transform = scene.readings.reticle.surfaceTransform,
+              let arView = session.arView
+        else { return }
+
+        lockedRGB = liveRGB
+        let pixelBuffer = session.currentPixelBuffer
+
+        guard setHowItWorksStage(.surfaceLocked, from: .aiming) else { return }
+
+        Task {
+            do {
+                try await colorSensor.place(at: transform, pixelBuffer: pixelBuffer, in: arView)
+            } catch {
+                print("MissionViewModel: failed to place the colour sensor - \(error)")
+            }
+        }
+    }
+
+    // "Take a closer look" — zoom in and start the five-step explanation.
+    func enterExplain() {
+        guard setHowItWorksStage(.explaining, from: .surfaceLocked) else { return }
+
+        explainStep = 1
+        hasZoomed = false
+        hasRotated = false
+        showsGestureTips = true
+
+        colorSensor.setZoom(ColorSensorConfig.explainZoom)
+
+        Task {
+            await colorSensor.showLightPath(reflectedColor: lockedRGB)
+            await colorSensor.loadStepTimelines()
+            colorSensor.applyExplainStep(explainStep)
+        }
+    }
+
+    func nextExplainStep() {
+        guard howItWorksStage == .explaining, !isLastExplainStep else { return }
+        explainStep += 1
+        colorSensor.applyExplainStep(explainStep)
+    }
+
+    func prevExplainStep() {
+        guard howItWorksStage == .explaining, !isFirstExplainStep else { return }
+        explainStep -= 1
+        colorSensor.applyExplainStep(explainStep)
+    }
+
+    // Drops the sensor and goes back to aiming at a fresh colour.
+    func resetHowItWorks() {
+        guard missionPhase == .howItWorks else { return }
+
+        colorSensor.clear()
+        lockedRGB = RGBReading()
+        explainStep = 1
+        showsGestureTips = false
+        howItWorksStage = .aiming
+        scene.setColorAimingEnabled(true)
+    }
+
+    // Refuses any transition that does not start from the stage it expects.
+    @discardableResult
+    private func setHowItWorksStage(_ stage: HowItWorksStage, from expected: HowItWorksStage) -> Bool {
+        guard missionPhase == .howItWorks, howItWorksStage == expected else { return false }
+
+        howItWorksStage = stage
+        scene.setColorAimingEnabled(stage.isAiming)
+        return true
+    }
+
     // MARK: - Tap routing
 
     // Decides what a tap on the camera means in the current phase.
     func handleWorldTap(at point: CGPoint) {
         if missionPhase.allowsPlacement {
             Task { await placeRobot() }
+            return
+        }
+
+        if missionPhase == .howItWorks {
+            guard howItWorksStage.isAiming else { return }
+            lockSurface()
             return
         }
 
