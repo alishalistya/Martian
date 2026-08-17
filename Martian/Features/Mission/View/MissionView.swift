@@ -25,6 +25,10 @@ struct MissionView: View {
                 phaseContent
             }
 
+            #if DEBUG
+            debugPhaseSkip
+            #endif
+
             if viewModel.missionPhase.usesAR, viewModel.showsToolbox, !viewModel.isRobotVisionActive {
                 // No horizontal padding: at full width the bar already fills a large iPad.
                 ToolboxBar(collectedParts: viewModel.collectedParts)
@@ -97,6 +101,24 @@ struct MissionView: View {
         }
     }
 
+    #if DEBUG
+    // Temporary: jumps past the earlier phases so How It Works is one tap away.
+    @ViewBuilder
+    private var debugPhaseSkip: some View {
+        if viewModel.missionPhase < .howItWorks, !viewModel.isRobotVisionActive {
+            CapsuleActionButton(
+                title: "Skip to How It Works",
+                systemImage: "forward.end.fill",
+                horizontalInset: DesignTokens.Spacing.md
+            ) {
+                viewModel.debugJump(to: .howItWorks)
+            }
+            .accessibilityHint("Debug control; skips the story, calibration and assembly.")
+            .padding(DesignTokens.Spacing.md)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+    #endif
 }
 
 #Preview {
