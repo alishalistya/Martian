@@ -15,20 +15,18 @@ struct ReticleAppearanceSystem: System {
         [.after(ReticleRaycastSystem.self)]
     }
 
-    private static let query = EntityQuery(where: .has(ReticleComponent.self))
-
     init(scene: Scene) {}
 
     func update(context: SceneUpdateContext) {
-        for entity in context.scene.performQuery(Self.query) {
-            guard var reticle = entity.components[ReticleComponent.self],
+        for entity in context.scene.entities(with: ReticleComponent.self) {
+            guard let reticle = entity.components[ReticleComponent.self],
                   reticle.appliedPlacementAllowed != reticle.isPlacementAllowed
             else { continue }
 
             Self.paint(entity, isPlacementAllowed: reticle.isPlacementAllowed)
-
-            reticle.appliedPlacementAllowed = reticle.isPlacementAllowed
-            entity.components.set(reticle)
+            entity.updateComponent(ReticleComponent.self) {
+                $0.appliedPlacementAllowed = $0.isPlacementAllowed
+            }
         }
     }
 

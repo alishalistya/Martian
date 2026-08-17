@@ -3,7 +3,7 @@
 //  Martian
 //
 //  Created by Shem Josh Lowell on 11/08/26.
-//  Session-wide inputs for the placement systems, stored on a single entity.
+//  Session-wide inputs for the placement systems, stored on one world anchor.
 //
 
 import ARKit
@@ -12,12 +12,11 @@ import RealityKit
 struct ARPlacementSessionComponent: Component {
     weak var arView: ARView?
 
-    let state: PlacementState
+    let readings: ARSceneReadings
 
-    /// For Coaching Section
     var isCoachingActive: Bool = false
 
-    /// Turned off once the robot is placed; the reticle has nothing left to aim.
+    // False outside the calibration phase.
     var isPlacementEnabled: Bool = true
 
     var isRaycastingSuspended: Bool {

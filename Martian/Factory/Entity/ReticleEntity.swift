@@ -3,81 +3,51 @@
 //  Martian
 //
 //  Created by Shem Josh Lowell on 10/08/26.
+//  Builds the placement marker. Geometry only — ReticleAppearanceSystem paints it.
 //
 
 import RealityKit
-import UIKit
 
 enum ReticleEntity {
 
-    private static let ringEntityName = "ReticleRing"
-    private static let dashEntityName = "ReticleDash"
-    private static let dotEntityName = "ReticleDot"
-
-    static func makeReticle() -> Entity {
+    /// A ring, evenly spaced dashes and a centre dot, all untinted.
+    static func make() -> Entity {
         let root = Entity()
         root.name = "PlacementReticle"
 
-        let radius = CalibrationConfig.reticleDiameter / 2
+        let radius = ReticleConfig.diameter / 2
 
         root.addChild(makeRing(radius: radius))
 
-        let angleStep = (2 * Float.pi) / Float(CalibrationConfig.reticleDashCount)
-        for index in 0..<CalibrationConfig.reticleDashCount {
+        let angleStep = (2 * Float.pi) / Float(ReticleConfig.dashCount)
+        for index in 0..<ReticleConfig.dashCount {
             root.addChild(makeDash(angle: angleStep * Float(index), radius: radius))
         }
 
         root.addChild(makeCenterDot())
-
-        updateAppearance(of: root, isPlacementAllowed: true)
-
-        // The tag that lets ReticleRaycastSystem/ReticleAppearanceSystem find it.
-        root.components.set(ReticleComponent(isPlacementAllowed: true, appliedPlacementAllowed: true))
+        root.components.set(ReticleComponent(isPlacementAllowed: true))
 
         return root
-    }
-
-    static func updateAppearance(of reticle: Entity, isPlacementAllowed: Bool) {
-        for child in reticle.children {
-            guard let model = child as? ModelEntity else { continue }
-
-            var material = UnlitMaterial()
-            switch child.name {
-            case dotEntityName:
-                material.color = .init(tint: dotColor(isPlacementAllowed: isPlacementAllowed))
-            case dashEntityName:
-                material.color = .init(tint: dashColor(isPlacementAllowed: isPlacementAllowed))
-            default: // ringEntityName
-                material.color = .init(tint: ringColor(isPlacementAllowed: isPlacementAllowed))
-            }
-            model.model?.materials = [material]
-        }
     }
 
     private static func makeRing(radius: Float) -> ModelEntity {
         let mesh = makeRingMesh(
             outerRadius: radius,
-            thickness: CalibrationConfig.reticleRingThickness,
-            segments: CalibrationConfig.reticleRingSegments
+            thickness: ReticleConfig.ringThickness,
+            segments: ReticleConfig.ringSegments
         )
-        var material = UnlitMaterial()
-        material.color = .init(tint: ringColor(isPlacementAllowed: true))
-
-        let ring = ModelEntity(mesh: mesh, materials: [material])
-        ring.name = ringEntityName
+        let ring = ModelEntity(mesh: mesh, materials: [UnlitMaterial()])
+        ring.name = ReticleComponent.Part.ring.rawValue
         return ring
     }
 
     private static func makeDash(angle: Float, radius: Float) -> ModelEntity {
         let mesh = MeshResource.generatePlane(
-            width: CalibrationConfig.reticleDashLength,
-            depth: CalibrationConfig.reticleDashThickness
+            width: ReticleConfig.dashLength,
+            depth: ReticleConfig.dashThickness
         )
-        var material = UnlitMaterial()
-        material.color = .init(tint: dashColor(isPlacementAllowed: true))
-
-        let dash = ModelEntity(mesh: mesh, materials: [material])
-        dash.name = dashEntityName
+        let dash = ModelEntity(mesh: mesh, materials: [UnlitMaterial()])
+        dash.name = ReticleComponent.Part.dash.rawValue
         dash.position = SIMD3<Float>(radius * cos(angle), 0.0005, radius * sin(angle))
         dash.orientation = simd_quatf(angle: angle + .pi / 2, axis: SIMD3<Float>(0, 1, 0))
         return dash
@@ -85,19 +55,17 @@ enum ReticleEntity {
 
     private static func makeCenterDot() -> ModelEntity {
         let mesh = MeshResource.generatePlane(
-            width: CalibrationConfig.reticleCenterDotDiameter,
-            depth: CalibrationConfig.reticleCenterDotDiameter,
-            cornerRadius: CalibrationConfig.reticleCenterDotDiameter / 2 // half-width ≈ a circle
+            width: ReticleConfig.centerDotDiameter,
+            depth: ReticleConfig.centerDotDiameter,
+            cornerRadius: ReticleConfig.centerDotDiameter / 2 // half-width ≈ a circle
         )
-        var material = UnlitMaterial()
-        material.color = .init(tint: dotColor(isPlacementAllowed: true))
-
-        let dot = ModelEntity(mesh: mesh, materials: [material])
-        dot.name = dotEntityName
+        let dot = ModelEntity(mesh: mesh, materials: [UnlitMaterial()])
+        dot.name = ReticleComponent.Part.dot.rawValue
         dot.position = SIMD3<Float>(0, 0.001, 0)
         return dot
     }
 
+    /// A flat annulus, falling back to a quad if the mesh cannot be generated.
     private static func makeRingMesh(outerRadius: Float, thickness: Float, segments: Int) -> MeshResource {
         let innerRadius = max(outerRadius - thickness, 0.001)
 
@@ -132,27 +100,7 @@ enum ReticleEntity {
         descriptor.normals = MeshBuffers.Normals(normals)
         descriptor.primitives = .triangles(indices)
 
-        if let mesh = try? MeshResource.generate(from: [descriptor]) {
-            return mesh
-        }
-        return MeshResource.generatePlane(width: outerRadius * 2, depth: outerRadius * 2)
-    }
-
-    private static func ringColor(isPlacementAllowed: Bool) -> UIColor {
-        isPlacementAllowed
-            ? UIColor.white.withAlphaComponent(0.7)
-            : UIColor.systemRed.withAlphaComponent(0.75)
-    }
-
-    private static func dashColor(isPlacementAllowed: Bool) -> UIColor {
-        isPlacementAllowed
-            ? UIColor.white.withAlphaComponent(0.95)
-            : UIColor.systemRed.withAlphaComponent(0.95)
-    }
-
-    private static func dotColor(isPlacementAllowed: Bool) -> UIColor {
-        isPlacementAllowed
-            ? UIColor.white.withAlphaComponent(0.9)
-            : UIColor.systemRed.withAlphaComponent(0.9)
+        return (try? MeshResource.generate(from: [descriptor]))
+            ?? MeshResource.generatePlane(width: outerRadius * 2, depth: outerRadius * 2)
     }
 }

@@ -3,247 +3,197 @@
 //  Martian
 //
 //  Created by Shem Josh Lowell on 07/08/26.
-//  Backs the whole mission, not a single phase: it owns the ARSession for the
-//  lifetime of the screen so phases can swap overlays without restarting it.
+//  Drives the mission flow and feeds the phase overlays. The AR session and
+//  the scene belong to the two controllers it owns.
 //
 
-import Foundation
 import ARKit
+import Foundation
 import RealityKit
 
+@MainActor
 @Observable
-final class MissionViewModel: NSObject {
+final class MissionViewModel {
 
-    private(set) var detectedPlaneCount: Int = 0
-    private(set) var isStationPlaced: Bool = false
-    private(set) var isAssemblyOverlayBoxPlaced: Bool = false
-    private(set) var isCoachingActive: Bool = false
-    private(set) var collectedComponentCount: Int = 0
+    private(set) var missionPhase: MissionPhase
+    private(set) var assemblyStage: AssemblyStage = .intro
+    private(set) var isRobotPlaced: Bool = false
+    private(set) var collectedParts: [PartKind] = []
 
-    private(set) var isSessionRunning: Bool = false
+    // The part being captured right now, and the entity it lives on.
+    private(set) var activePart: PartKind?
+    private var activePartEntity: Entity?
 
-    private let placementState = PlacementState()
-
-    var isReticleValid: Bool { placementState.reticle.isValid }
-    var isPlacementAllowed: Bool { placementState.reticle.isPlacementAllowed }
-
-    // Start from .story state
-    private(set) var missionPhase: MissionPhase = .story
-
-    // Function to move the mission phase
-    func advanceMissionPhase() {
-        guard let next = missionPhase.next else { return }
-        missionPhase = next
-        syncPlacementEnabled()
-    }
-
-    private func syncPlacementEnabled() {
-        updatePlacementSession { $0.isPlacementEnabled = missionPhase.allowsPlacement }
-
-        if !missionPhase.allowsPlacement {
-            placementState.reticle = .unavailable
-        }
-    }
-
-    var phase: CalibrationPhase {
-        if isStationPlaced { return .placed }
-        guard isSessionRunning else { return .initializing }
-        if isReticleValid || detectedPlaneCount > 0 { return .aiming }
-        return .searchingForSurface
-    }
-
-    // MARK: - Scene
-    
-    private weak var arView: ARView?
-
-    private var placementAnchor: AnchorEntity?
-
-    private let entityFactory: EntityFactory
+    private let session = ARSessionController()
+    private let scene: MissionSceneController
 
     init(
-        entityFactory: EntityFactory = PlaceholderEntityFactory(),
+        entityFactory: EntityFactory? = nil,
         startingPhase: MissionPhase = .story
     ) {
-        self.entityFactory = entityFactory
+        self.scene = MissionSceneController(entityFactory: entityFactory ?? MartianEntityFactory())
         #if DEBUG
         self.missionPhase = MissionPhase.debugOverride ?? startingPhase
         #else
         self.missionPhase = startingPhase
         #endif
-        super.init()
+
+        session.onInterruptionEnded = { [weak self] in self?.resetCalibration() }
     }
+
+    // MARK: - Overlay state
+
+    var isCoachingActive: Bool { session.isCoachingActive }
+    var isReticleValid: Bool { scene.readings.reticle.isValid }
+    var isPlacementAllowed: Bool { scene.readings.reticle.isPlacementAllowed }
+
+    // Derived from the scene, so it cannot drift from it.
+    var calibrationPhase: CalibrationPhase {
+        if isRobotPlaced { return .placed }
+        guard session.isRunning else { return .initializing }
+        if isReticleValid || session.detectedPlaneCount > 0 { return .aiming }
+        return .searchingForSurface
+    }
+
+    var collectedComponentCount: Int { collectedParts.count }
+
+    // nil once the part is on screen — there is nothing left to point at.
+    var partTurnHint: TurnHint? {
+        let gaze = scene.readings.partGaze
+        guard gaze.isPartPresent, !gaze.isOnScreen else { return nil }
+        return gaze.yawDelta > 0 ? .left : .right
+    }
+
+    // The traced part outlines the overlays draw.
+    var partOutlines: PartOutlineLibrary { scene.outlines }
+
+    var partCapture: PartCaptureReading { scene.readings.partCapture }
+    var isCaptureComplete: Bool { partCapture.isComplete }
 
     // MARK: - Session lifecycle
-    
-    func configureSession(for arView: ARView) {
-        self.arView = arView
-        arView.session.delegate = self
-        arView.automaticallyConfigureSession = false
 
-        let configuration = ARWorldTrackingConfiguration()
-        configuration.planeDetection = [.horizontal, .vertical]
-        configuration.environmentTexturing = .automatic
-
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            configuration.sceneReconstruction = .mesh
-        }
-
-        arView.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
-
-        setUpPlacementScene(in: arView)
-        isSessionRunning = true
+    // Starts the session and builds the scene for the current phase.
+    func startAR(in arView: ARView) {
+        session.start(on: arView)
+        scene.attach(
+            to: arView,
+            isPlacementEnabled: missionPhase.allowsPlacement,
+            isCoachingActive: session.isCoachingActive,
+            isHuntingParts: assemblyStage.isHuntingParts
+        )
     }
 
+    // Clears the placed entities and restarts at calibration.
     func resetCalibration() {
-        guard let arView else { return }
+        guard let arView = session.arView else { return }
 
-        removePlacedRobots(from: arView)
-
-        isStationPlaced = false
-        isAssemblyOverlayBoxPlaced = false
-        isCoachingActive = true
-        detectedPlaneCount = 0
-        isSessionRunning = false
-        placementState.reticle = .unavailable
-        
+        scene.clear()
+        isRobotPlaced = false
+        assemblyStage = .intro
+        collectedParts = []
+        activePart = nil
+        activePartEntity = nil
         missionPhase = .calibration
+        session.prepareForRestart()
 
-        configureSession(for: arView)
+        startAR(in: arView)
     }
 
     func setCoachingActive(_ active: Bool) {
-        isCoachingActive = active
-        updatePlacementSession { $0.isCoachingActive = active }
+        session.setCoachingActive(active)
+        scene.setCoachingActive(active)
+    }
 
-        if active {
-            placementState.reticle = .unavailable
+    // MARK: - Mission flow
+
+    func advanceMissionPhase() {
+        guard let next = missionPhase.next else { return }
+        missionPhase = next
+        scene.setPlacementEnabled(missionPhase.allowsPlacement)
+    }
+
+    // "Let's fix it!" — the board appears beside the robot.
+    func beginRepair() {
+        guard setAssemblyStage(.boardPlaced, from: .intro) else { return }
+        Task { await scene.placeBoard() }
+    }
+
+    // Scatters every part still missing, then starts the hunt.
+    func beginPartHunt() {
+        guard setAssemblyStage(.searchingForParts, from: .boardPlaced) else { return }
+        Task { await scene.scatterParts(remainingParts) }
+    }
+
+    // The user found a part and tapped it: line it up with the outline next.
+    func selectPart(_ entity: Entity) {
+        guard let kind = entity.components[PartComponent.self]?.kind,
+              setAssemblyStage(.capturingPart, from: .searchingForParts)
+        else { return }
+
+        activePart = kind
+        activePartEntity = entity
+        scene.setCaptureTarget(entity)
+    }
+
+    // The part matched the outline: into the backpack it goes.
+    func collectActivePart() {
+        guard assemblyStage == .capturingPart, let kind = activePart else { return }
+
+        if let entity = activePartEntity {
+            scene.removePart(entity)
         }
+        collectedParts.append(kind)
+
+        let isLastPart = collectedParts.count == PartKind.allCases.count
+        endCapture(returningTo: isLastPart ? .partsCollected : .searchingForParts)
     }
 
-    // MARK: - Scene setup
-    
-    private func setUpPlacementScene(in arView: ARView) {
-        placementAnchor?.removeFromParent()
-
-        let anchor = AnchorEntity(world: matrix_identity_float4x4)
-        anchor.name = "PlacementSession"
-        anchor.components.set(
-            ARPlacementSessionComponent(
-                arView: arView,
-                state: placementState,
-                isCoachingActive: isCoachingActive,
-                isPlacementEnabled: missionPhase.allowsPlacement
-            )
-        )
-
-        let reticle = entityFactory.makeReticle()
-        reticle.isEnabled = false // hidden until the first valid hit
-        anchor.addChild(reticle)
-
-        arView.scene.addAnchor(anchor)
-        placementAnchor = anchor
+    // The user backed out of a capture; the part stays where it is.
+    func cancelCapture() {
+        guard assemblyStage == .capturingPart else { return }
+        endCapture(returningTo: .searchingForParts)
     }
 
-    private func updatePlacementSession(_ mutate: (inout ARPlacementSessionComponent) -> Void) {
-        guard let anchor = placementAnchor,
-              var session = anchor.components[ARPlacementSessionComponent.self]
-        else { return }
-
-        mutate(&session)
-        anchor.components.set(session)
+    private func endCapture(returningTo stage: AssemblyStage) {
+        scene.setCaptureTarget(nil)
+        activePart = nil
+        activePartEntity = nil
+        _ = setAssemblyStage(stage, from: .capturingPart)
     }
 
-    // MARK: - Placement
+    private var remainingParts: [PartKind] {
+        PartKind.allCases.filter { !collectedParts.contains($0) }
+    }
 
-    func placeRobotAtReticle() async {
-        guard
-            missionPhase.allowsPlacement,
-            !isStationPlaced,
-            let transform = placementState.reticle.placementTransform,
-            let arView
-        else { return }
+    // Refuses any transition that does not start from the stage it expects.
+    @discardableResult
+    private func setAssemblyStage(_ stage: AssemblyStage, from expected: AssemblyStage) -> Bool {
+        guard missionPhase == .assembly, assemblyStage == expected else { return false }
 
-        let anchor = AnchorEntity(world: transform)
-        let robot = await entityFactory.makeRobot()
-        robot.position = .zero
-        anchor.addChild(robot)
-        arView.scene.addAnchor(anchor)
-        orientRobotTowardCamera(robot, in: arView)
-        entityFactory.startIdleAnimation(on: robot)
+        assemblyStage = stage
+        scene.setPartHuntEnabled(stage.isHuntingParts)
+        return true
+    }
 
-        isStationPlaced = true
+    // MARK: - Tap routing
 
-        // When the robot placed, it will continue to the next mission
+    // Decides what a tap on the camera means in the current phase.
+    func handleWorldTap(at point: CGPoint) {
+        if missionPhase.allowsPlacement {
+            Task { await placeRobot() }
+            return
+        }
+
+        guard assemblyStage == .searchingForParts, let part = scene.part(at: point) else { return }
+        selectPart(part)
+    }
+
+    // The robot landing is what ends calibration.
+    private func placeRobot() async {
+        guard missionPhase.allowsPlacement, !isRobotPlaced, await scene.placeRobot() else { return }
+
+        isRobotPlaced = true
+        session.isTrackingPlanes = false
         advanceMissionPhase()
-        removeReticles(from: arView)
-    }
-
-    // Robot faced into the camera
-    private func orientRobotTowardCamera(_ robot: Entity, in arView: ARView) {
-        let robotPosition = robot.position(relativeTo: nil)
-        var cameraPosition = arView.cameraTransform.translation
-        cameraPosition.y = robotPosition.y
-
-        guard simd_length(cameraPosition - robotPosition) > .ulpOfOne else { return }
-        robot.look(at: cameraPosition, from: robotPosition, relativeTo: nil)
-        robot.orientation *= simd_quatf(angle: CalibrationConfig.robotForwardYawOffset, axis: [0, 1, 0])
-    }
-
-    // MARK: - Scene queries
-
-    private func removeReticles(from arView: ARView) {
-        let query = EntityQuery(where: .has(ReticleComponent.self))
-        for reticle in Array(arView.scene.performQuery(query)) {
-            reticle.removeFromParent()
-        }
-    }
-
-    private func removePlacedRobots(from arView: ARView) {
-        let query = EntityQuery(where: .has(RobotComponent.self))
-        for robot in Array(arView.scene.performQuery(query)) {
-            (robot.anchor ?? robot).removeFromParent()
-        }
-    }
-}
-
-// MARK: - ARSessionDelegate
-
-extension MissionViewModel: ARSessionDelegate {
-
-    func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
-    }
-
-    func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
-    }
-
-    func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
-    }
-
-    private func refreshPlaneCount(with session: ARSession) {
-        guard let frame = session.currentFrame else { return }
-
-        let usablePlanes = frame.anchors
-            .compactMap { $0 as? ARPlaneAnchor }
-            .filter { max($0.extent.x, $0.extent.z) >= CalibrationConfig.minimumPlaneExtent }
-
-        DispatchQueue.main.async { [weak self] in
-            guard let self, !self.isStationPlaced else { return }
-            self.detectedPlaneCount = usablePlanes.count
-        }
-    }
-
-    func session(_ session: ARSession, didFailWithError error: Error) {
-        print("AR Session failed: \(error.localizedDescription)")
-    }
-
-    func sessionWasInterrupted(_ session: ARSession) {
-        print("AR Session interrupted.")
-    }
-
-    func sessionInterruptionEnded(_ session: ARSession) {
-        resetCalibration()
     }
 }

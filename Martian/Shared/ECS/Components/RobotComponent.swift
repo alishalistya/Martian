@@ -8,6 +8,6 @@
 import RealityKit
 
 struct RobotComponent: Component {
-    /// Height the model was normalized to, in meters.
-    var targetHeight: Float = CalibrationConfig.robotTargetHeight
+    // Place the board on the right of the robot, no matter if the user walks
+    var viewerRightAxis: SIMD3<Float> = [1, 0, 0]
 }

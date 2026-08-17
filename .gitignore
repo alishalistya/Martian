@@ -1,1 +1,3 @@
 .serena/
+.build/
+.DS_Store

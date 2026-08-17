@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		83087BB817FE4F94A6667158 /* Robot in Frameworks */ = {isa = PBXBuildFile; productRef = 1BA9EE93297C4BA397F8E42E /* Robot */; };
+		E2AA0003302E0000 /* MartianContent in Frameworks */ = {isa = PBXBuildFile; productRef = E2AA0002302E0000 /* MartianContent */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,7 +18,7 @@
 		E29FEC08302B529B00603CED /* Exceptions for "Martian" folder in "Martian" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Robot,
+				MartianContent,
 			);
 			target = E225F84B301C406500C256D0 /* Martian */;
 		};
@@ -40,7 +40,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				83087BB817FE4F94A6667158 /* Robot in Frameworks */,
+				E2AA0003302E0000 /* MartianContent in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -83,7 +83,7 @@
 			);
 			name = Martian;
 			packageProductDependencies = (
-				1BA9EE93297C4BA397F8E42E /* Robot */,
+				E2AA0002302E0000 /* MartianContent */,
 			);
 			productName = Martian;
 			productReference = E225F84C301C406500C256D0 /* Martian.app */;
@@ -114,7 +114,7 @@
 			mainGroup = E225F843301C406500C256D0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */,
+				E2AA0001302E0000 /* XCLocalSwiftPackageReference "MartianContent" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E225F84D301C406500C256D0 /* Products */;
@@ -358,17 +358,17 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */ = {
+		E2AA0001302E0000 /* XCLocalSwiftPackageReference "MartianContent" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = Robot;
+			relativePath = MartianContent;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		1BA9EE93297C4BA397F8E42E /* Robot */ = {
+		E2AA0002302E0000 /* MartianContent */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E29FEB83302B214C00603CED /* XCLocalSwiftPackageReference "Robot" */;
-			productName = Robot;
+			package = E2AA0001302E0000 /* XCLocalSwiftPackageReference "MartianContent" */;
+			productName = MartianContent;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

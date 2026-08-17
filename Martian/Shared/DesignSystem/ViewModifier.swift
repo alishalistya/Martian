@@ -61,6 +61,16 @@ struct PrimaryActionCircleBackground: ViewModifier {
     }
 }
 
+struct PrimaryActionCapsuleBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, DesignTokens.Spacing.xxl)
+            .frame(minHeight: DesignTokens.Size.minTapTarget)
+            .background(DesignTokens.ColorToken.primaryActionFill, in: Capsule())
+            .shadow(radius: DesignTokens.Spacing.xs, y: 2)
+    }
+}
+
 struct BadgeStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -88,6 +98,10 @@ extension View {
 
     func primaryActionCircleBackground(diameter: CGFloat = DesignTokens.Size.primaryActionDiameter) -> some View {
         modifier(PrimaryActionCircleBackground(diameter: diameter))
+    }
+
+    func primaryActionCapsuleBackground() -> some View {
+        modifier(PrimaryActionCapsuleBackground())
     }
 
     func badgeStyle() -> some View {

@@ -7,6 +7,7 @@
 
 import Foundation
 
+// Sub-state within `MissionPhase.calibration`, derived from the scene.
 enum CalibrationPhase: Equatable {
     case initializing
     case searchingForSurface
@@ -27,20 +28,7 @@ enum CalibrationPhase: Equatable {
     }
 }
 
-enum CalibrationConfig {
-    static let robotTargetHeight: Float = 0.2
-    /// The Robot asset's modeled front isn't RealityKit's default -Z forward,
-    /// so `look(at:from:)` alone leaves it facing 90° to the left of the
-    /// camera. This corrects the yaw so the model's actual front faces it.
-    static let robotForwardYawOffset: Float = .pi / 2
-    static let assemblyOverlayOffsetFromRobot: Float = 0.18
+nonisolated enum CalibrationConfig {
+    // Smallest plane ARKit may report and still count as a usable surface.
     static let minimumPlaneExtent: Float = 0.25
-    static let reticleDiameter: Float = 0.12
-    static let reticleCenterDotDiameter: Float = 0.02
-    static let assemblyOverlayBoxSize: Float = 0.1
-    static let reticleRingThickness: Float = 0.004
-    static let reticleRingSegments: Int = 64
-    static let reticleDashCount: Int = 4
-    static let reticleDashLength: Float = 0.024
-    static let reticleDashThickness: Float = 0.008
 }
