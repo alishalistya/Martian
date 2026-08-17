@@ -75,6 +75,14 @@ struct HowItWorksView: View {
                 }
             }
 
+            if viewModel.state == .surfaceLocked {
+                HStack {
+                    Spacer()
+                    RGBValueOverlay(reading: shown, accent: accent)
+                }
+                .padding(.trailing, 40)
+            }
+
             VStack(spacing: 0) {
                 Spacer()
 
@@ -87,7 +95,7 @@ struct HowItWorksView: View {
                 case .aiming:
                     EmptyView()
                 case .surfaceLocked:
-                    introBubble
+                    introDialogue
                 case .explaining:
                     explainPanel
                 }
@@ -118,30 +126,15 @@ struct HowItWorksView: View {
         )
     }
 
-    private var introBubble: some View {
-        VStack(alignment: .leading, spacing: 14){
-            Text(
-                "This is how my color sensor looks like in real life!\nIt's tiny, but it can recognize all kinds of colors. \nAmazing, right?"
-            )
-            .font(.headline.bold())
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 12) {
-                Spacer()
-                actionButton("Take a closer look", .blue) {
-                    viewModel.enterExplain()
-                }
-                actionButton("Reset", .orange) { viewModel.reset() }
-            }
-        }
-        .padding(20)
-        .background(
-            .black.opacity(0.75),
-            in: RoundedRectangle(cornerRadius: 16)
+    private var introDialogue: some View {
+        DialogueBox(
+            text: "This is what my color sensor really looks like in real life!\nIt's tiny, but it can see all kinds of colors.\nAmazing, right?",
+            nextTitle: "Take a closer look",
+            showsNextButton: true,
+            accent: accent,
+            onNext: { viewModel.enterExplain() },
+            onReset: { viewModel.reset() }
         )
-        .padding(.horizontal, 20)
     }
 
     // Panel pas explaining
@@ -207,14 +200,6 @@ struct HowItWorksView: View {
                 )
         }
         .disabled(disabled)
-    }
-
-    private func actionButton(_ title: String, _ color: Color, _ action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .font(.headline.bold())
-            .padding(.horizontal, 28).padding(.vertical, 12)
-            .background(color, in: Capsule())
-            .foregroundStyle(.white)
     }
 
     private var zoomPill: some View {

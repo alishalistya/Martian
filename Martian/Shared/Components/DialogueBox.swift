@@ -180,8 +180,16 @@ struct DialogueBox: View {
 
     var onNext: (() -> Void)? = nil
 
+    /// Optional icon button rendered next to the next button.
+    var resetSymbol: String = "arrow.clockwise"
+    var resetTint: Color = Palette.accentDefault
+    var resetCornerRadius: CGFloat = 24
+    var onReset: (() -> Void)? = nil
+
     private let titleOverhang: CGFloat = 26
     private let buttonOverhang: CGFloat = 30
+
+    private var showsActions: Bool { showsNextButton || onReset != nil }
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
@@ -192,7 +200,7 @@ struct DialogueBox: View {
             card
         }
         .padding(.top, showsTitle ? titleOverhang : 0)
-        .padding(.bottom, showsNextButton ? buttonOverhang : 0)
+        .padding(.bottom, showsActions ? buttonOverhang : 0)
     }
 
     private var card: some View {
@@ -203,7 +211,7 @@ struct DialogueBox: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 40)
-            .padding(.vertical, showsTitle || showsNextButton ? 50 : 40)
+            .padding(.vertical, showsTitle || showsActions ? 50 : 40)
             .background(cardColor, in: RoundedRectangle(cornerRadius: cornerRadius))
             .overlay(DialogueFrame(accent: accent, cornerRadius: cornerRadius))
             .overlay(alignment: .topTrailing) {
@@ -212,8 +220,8 @@ struct DialogueBox: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if showsNextButton {
-                    nextButton.offset(y: buttonOverhang)
+                if showsActions {
+                    actionButtons.offset(y: buttonOverhang)
                 }
             }
     }
@@ -233,6 +241,18 @@ struct DialogueBox: View {
             )
     }
 
+    private var actionButtons: some View {
+        HStack(spacing: 12) {
+            if showsNextButton {
+                nextButton
+            }
+
+            if onReset != nil {
+                resetButton
+            }
+        }
+    }
+
     private var nextButton: some View {
         Button { onNext?() } label: {
             Text(nextTitle)
@@ -242,6 +262,20 @@ struct DialogueBox: View {
                 .padding(.vertical, 9)
         }
         .buttonStyle(.glass)
+    }
+
+    private var resetButton: some View {
+        Button { onReset?() } label: {
+            Image(systemName: resetSymbol)
+                .font(Typography.caption.bold())
+                .foregroundStyle(Palette.textPrimary)
+                .frame(width: 30, height: 30)
+                .padding(5)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(resetTint)
+        .buttonBorderShape(.roundedRectangle(radius: resetCornerRadius))
+        .controlSize(.large)
     }
 }
 
@@ -266,6 +300,13 @@ nostrud exercitation. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
             )
 
             DialogueBox(text: previewText, showsNextButton: true)
+
+            DialogueBox(
+                text: previewText,
+                nextTitle: "Take a closer look",
+                showsNextButton: true,
+                onReset: {}
+            )
 
             DialogueBox(text: previewText, showsAvatar: false)
         }
