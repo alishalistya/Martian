@@ -49,19 +49,17 @@ final class MissionSceneController {
             PartCaptureComponent(arView: arView, readings: readings)
         )
 
-        let reticle = entityFactory.makeReticle()
-        reticle.isEnabled = false // hidden until the first valid hit
-        anchor.addChild(reticle)
-
         arView.scene.addAnchor(anchor)
         self.anchor = anchor
+
+        addReticleIfMissing()
     }
 
     // MARK: - Gates
 
     func setPlacementEnabled(_ enabled: Bool) {
         anchor?.updateComponent(ARPlacementSessionComponent.self) { $0.isPlacementEnabled = enabled }
-        if !enabled { readings.reticle = .unavailable }
+        syncReticlePresence()
     }
 
     func setCoachingActive(_ active: Bool) {
@@ -78,8 +76,15 @@ final class MissionSceneController {
     /// read. Placing the robot took the marker out of the scene, so bring one back.
     func setColorAimingEnabled(_ enabled: Bool) {
         anchor?.updateComponent(ARPlacementSessionComponent.self) { $0.isColorAimingEnabled = enabled }
+        syncReticlePresence()
+    }
 
-        if enabled {
+    /// Keeps the marker in the scene while either gate wants it — one gate must
+    /// never remove the reticle the other is still using.
+    private func syncReticlePresence() {
+        guard let session = anchor?.components[ARPlacementSessionComponent.self] else { return }
+
+        if session.isPlacementEnabled || session.isColorAimingEnabled {
             addReticleIfMissing()
         } else {
             arView?.scene.removeEntities(with: ReticleComponent.self)

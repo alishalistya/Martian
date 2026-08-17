@@ -127,6 +127,9 @@ final class MissionViewModel {
         activePartEntity = nil
         missionPhase = .calibration
         session.prepareForRestart()
+        // Nothing is coaching until the overlay says so; leaving it set would
+        // suspend the reticle's raycast for the whole restarted session.
+        setCoachingActive(false)
 
         startAR(in: arView)
     }
