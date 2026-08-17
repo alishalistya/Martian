@@ -64,7 +64,10 @@ struct ReticleRaycastSystem: System {
             entity.isEnabled = false
 
         case let .surface(transform, isPlacementAllowed):
-            entity.transform = Transform(matrix: transform)
+            // Pose comes from the raycast; the marker's size is the scene's call.
+            var pose = Transform(matrix: transform)
+            pose.scale = entity.scale
+            entity.transform = pose
             entity.isEnabled = true
 
             if reticle.isPlacementAllowed != isPlacementAllowed {

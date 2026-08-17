@@ -101,6 +101,11 @@ final class MissionSceneController {
 
         if session.isPlacementEnabled || session.isColorAimingEnabled {
             addReticleIfMissing()
+            // Placement keeps the authored size; colour aiming shrinks it.
+            let scale = session.isColorAimingEnabled ? ReticleConfig.colorAimingScale : 1
+            for reticle in arView?.scene.entities(with: ReticleComponent.self) ?? [] {
+                reticle.scale = SIMD3<Float>(repeating: scale)
+            }
         } else {
             arView?.scene.removeEntities(with: ReticleComponent.self)
             readings.reticle = .unavailable
