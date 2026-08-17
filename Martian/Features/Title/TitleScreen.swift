@@ -33,6 +33,7 @@ struct TitleScreen: View {
                     .offset(y: scale(60))
             }
         }
+        .loopingSound("title_bgm")
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: showsPlay)
         .task {
             try? await Task.sleep(for: playDelay)
