@@ -7,12 +7,18 @@
 
 import Foundation
 
-// The robot's line when assembly opens.
+// The robot's lines through assembly.
 enum AssemblyScript {
     static let intro = """
     Ohhh... now I get it!
     My color sensor is broken.
     Can you help me fix it?
+    """
+
+    static let boardTitle = "Workboard"
+    static let board = """
+    This is the Work board! You can assemble my color sensor here. \
+    Just drag and drop the component here.
     """
 }
 
@@ -28,6 +34,7 @@ enum AssemblyStage: Int, Comparable {
         switch self {
         case .intro:
             return "The robot took damage on the way down."
+        // Drawn by the robot's Workboard card instead, like `.intro`.
         case .boardPlaced:
             return "The workbench is ready beside the robot."
         case .searchingForParts:

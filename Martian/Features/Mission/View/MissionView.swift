@@ -69,6 +69,7 @@ struct MissionView: View {
                 activePart: viewModel.activePart,
                 capture: viewModel.partCapture,
                 collectedCount: viewModel.collectedComponentCount,
+                isBoardIntroPlaying: viewModel.isBoardIntroPlaying,
                 onBeginRepair: viewModel.beginRepair,
                 onBeginPartHunt: viewModel.beginPartHunt,
                 onCancelCapture: viewModel.cancelCapture,

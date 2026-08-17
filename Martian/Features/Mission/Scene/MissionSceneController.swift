@@ -21,6 +21,10 @@ final class MissionSceneController {
     private var anchor: AnchorEntity?
     private let entityFactory: EntityFactory
 
+    // The placed board and the pose it returns to after presenting itself.
+    private weak var board: Entity?
+    private var boardRestingTransform = Transform()
+
     init(entityFactory: EntityFactory) {
         self.entityFactory = entityFactory
     }
@@ -146,12 +150,75 @@ final class MissionSceneController {
         let axis = component.viewerRightAxis
         let board = await entityFactory.makeBoard()
 
-        board.transform = Transform(
+        let resting = Transform(
             scale: .one,
             rotation: WorldGeometry.yawRotation(towards: axis),
             translation: robot.position(relativeTo: nil) + axis * BoardConfig.sideOffset
         )
+
+        // Grows into place, so the arrival is something the eye can catch.
+        board.transform = Transform(
+            scale: .init(repeating: BoardConfig.revealScale),
+            rotation: resting.rotation,
+            translation: resting.translation
+        )
         anchor.addChild(board)
+        board.move(
+            to: resting,
+            relativeTo: anchor,
+            duration: BoardConfig.revealDuration,
+            timingFunction: .easeOut
+        )
+
+        self.board = board
+        boardRestingTransform = resting
+        try? await Task.sleep(for: .seconds(BoardConfig.revealDuration))
+    }
+
+    /// Pulls the user's focus to the board. The camera in an AR session is the
+    /// device itself and cannot be flown, so the board comes to the viewer
+    /// instead: it glides up to arm's length, turns one way and back the way a
+    /// held object is shown, then settles onto the table again.
+    func playBoardFocus() async {
+        guard let board, let arView else { return }
+
+        let sway = BoardConfig.presentSway
+
+        await move(board, to: boardFocusTransform(camera: arView.cameraTransform, yaw: -sway),
+                   over: BoardConfig.focusMoveDuration)
+        await move(board, to: boardFocusTransform(camera: arView.cameraTransform, yaw: sway),
+                   over: BoardConfig.presentDuration)
+        await move(board, to: boardFocusTransform(camera: arView.cameraTransform, yaw: 0),
+                   over: BoardConfig.presentDuration)
+        await move(board, to: boardRestingTransform, over: BoardConfig.returnDuration)
+    }
+
+    // One leg of an animated move, awaited so legs can be written in sequence.
+    private func move(_ entity: Entity, to transform: Transform, over duration: TimeInterval) async {
+        entity.move(to: transform, relativeTo: nil, duration: duration, timingFunction: .easeInOut)
+        try? await Task.sleep(for: .seconds(duration))
+    }
+
+    /// Where the board hangs while it has the screen: in front of the camera,
+    /// tipped out of flat so its face reads, and turned by `yaw` about vertical.
+    private func boardFocusTransform(camera: Transform, yaw: Float) -> Transform {
+        let forward = camera.horizontalForward ?? SIMD3<Float>(0, 0, -1)
+        let up = SIMD3<Float>(0, 1, 0)
+
+        var translation = camera.translation + forward * BoardConfig.focusDistance
+        translation.y = camera.translation.y - BoardConfig.focusHeightDrop
+
+        // Rotating the flat pose's own normal towards the camera keeps the tilt
+        // direction correct whichever way the user is facing.
+        let normal = simd_normalize(up + (-forward - up) * BoardConfig.focusTilt)
+        let flat = WorldGeometry.yawRotation(towards: WorldGeometry.rightAxis(facing: forward))
+            * simd_quatf(angle: BoardConfig.focusYawOffset, axis: up)
+
+        return Transform(
+            scale: .init(repeating: BoardConfig.focusScale),
+            rotation: simd_quatf(angle: yaw, axis: up) * simd_quatf(from: up, to: normal) * flat,
+            translation: translation
+        )
     }
 
     // MARK: - Parts
@@ -214,6 +281,7 @@ final class MissionSceneController {
         arView.scene.removeEntities(with: RobotComponent.self, includingAnchor: true)
         arView.scene.removeEntities(with: BoardComponent.self)
         arView.scene.removeEntities(with: PartComponent.self)
+        board = nil
         setCaptureTarget(nil)
         setMonoVisionEnabled(false)
         outlines.removeAll()

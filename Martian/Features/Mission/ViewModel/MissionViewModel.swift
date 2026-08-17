@@ -22,6 +22,7 @@ final class MissionViewModel {
     private(set) var howItWorksStage: HowItWorksStage = .aiming
     private(set) var isRobotPlaced: Bool = false
     private(set) var isRobotVisionActive: Bool = false
+    private(set) var isBoardIntroPlaying: Bool = false
     private(set) var collectedParts: [PartKind] = []
 
     // The part being captured right now, and the entity it lives on.
@@ -130,6 +131,7 @@ final class MissionViewModel {
         colorSensor.clear()
         isRobotPlaced = false
         isRobotVisionActive = false
+        isBoardIntroPlaying = false
         greetingPage = 0
         assemblyStage = .intro
         howItWorksStage = .aiming
@@ -204,10 +206,18 @@ final class MissionViewModel {
         if missionPhase != .howItWorks { colorSensor.clear() }
     }
 
-    // "Let's fix it!" — the board appears beside the robot.
+    // "Let's fix it!" — the board appears beside the robot and presents itself.
     func beginRepair() {
         guard setAssemblyStage(.boardPlaced, from: .intro) else { return }
-        Task { await scene.placeBoard() }
+
+        isBoardIntroPlaying = true
+        Task {
+            await scene.placeBoard()
+            await scene.playBoardFocus()
+            // A reset mid-flight has already cleared this; don't step on it.
+            guard assemblyStage == .boardPlaced else { return }
+            isBoardIntroPlaying = false
+        }
     }
 
     // Scatters every part still missing, then starts the hunt.

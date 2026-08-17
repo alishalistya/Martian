@@ -14,6 +14,7 @@ struct AssemblyOverlay: View {
     let activePart: PartKind?
     let capture: PartCaptureReading
     let collectedCount: Int
+    let isBoardIntroPlaying: Bool
     let onBeginRepair: () -> Void
     let onBeginPartHunt: () -> Void
     let onCancelCapture: () -> Void
@@ -26,6 +27,8 @@ struct AssemblyOverlay: View {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
         } else if stage == .intro {
             introContent
+        } else if stage == .boardPlaced {
+            boardContent
         } else {
             stageContent
         }
@@ -48,6 +51,28 @@ struct AssemblyOverlay: View {
             .transition(.opacity)
     }
 
+    /// The board presents itself to the camera, then the robot says what it is
+    /// for. Nothing is drawn while it does — the screen belongs to the board.
+    private var boardContent: some View {
+        Group {
+            if !isBoardIntroPlaying {
+                DialogueBox(
+                    text: AssemblyScript.board,
+                    title: AssemblyScript.boardTitle,
+                    nextTitle: "Continue",
+                    showsTitle: true,
+                    showsNextButton: true,
+                    onNext: onBeginPartHunt
+                )
+                .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isBoardIntroPlaying)
+    }
+
     private var stageContent: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
             Spacer()
@@ -63,17 +88,9 @@ struct AssemblyOverlay: View {
     @ViewBuilder
     private var actionControl: some View {
         switch stage {
-        // Drawn by `introContent`, not by the banner-and-button layout.
-        case .intro:
+        // Drawn by `introContent` and `boardContent`, not by the banner-and-button layout.
+        case .intro, .boardPlaced:
             EmptyView()
-
-        case .boardPlaced:
-            CapsuleActionButton(
-                title: "Find the parts",
-                systemImage: "arrow.right",
-                style: .primary,
-                action: onBeginPartHunt
-            )
 
         case .searchingForParts:
             VStack(spacing: DesignTokens.Spacing.md) {
@@ -148,6 +165,7 @@ private struct PartTurnHintView: View {
             activePart: nil,
             capture: .unavailable,
             collectedCount: 0,
+            isBoardIntroPlaying: false,
             onBeginRepair: {},
             onBeginPartHunt: {},
             onCancelCapture: {},
