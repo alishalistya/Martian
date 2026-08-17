@@ -28,7 +28,7 @@ enum ExplainStepLibrary {
         ),
         ExplainStepContent(
             title: " Step 4: Turn Light Into Signals",
-            description: "Now the sensor turns the light it detects into electrical signals. \nThese signals carry information about the color back to my brain!"
+            description: "Now the sensor turns the electrical current into wave signals that my brain can read. \nThe signals are ready to travel to my brain!"
         ),
         ExplainStepContent(
             title: " Step 5: I Know the Color!",
