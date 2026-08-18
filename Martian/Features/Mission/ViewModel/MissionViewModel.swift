@@ -505,6 +505,9 @@ final class MissionViewModel {
 
         guard setHowItWorksStage(.surfaceLocked, from: .aiming) else { return }
 
+        // The explainer's own sensor is the one on screen from here on.
+        scene.setAssemblyHidden(true)
+
         Task {
             do {
                 try await colorSensor.place(at: transform, pixelBuffer: pixelBuffer, in: arView)
@@ -549,6 +552,7 @@ final class MissionViewModel {
         guard missionPhase == .howItWorks else { return }
 
         colorSensor.clear()
+        scene.setAssemblyHidden(false)
         lockedRGB = RGBReading()
         explainStep = 1
         showsGestureTips = false

@@ -37,6 +37,9 @@ enum BoardConfig {
     // Spins the board within its own plane, if the wrong edge ends up forward.
     static let focusYawOffset: Float = 0
 
+    // How much room the presented board leaves around the robot.
+    static let focusClearance: Float = 0.05
+
     // How far it turns each way while it is being shown, and how long that takes.
     static let presentSway: Float = 0.21
     static let presentDuration: TimeInterval = 0.7
