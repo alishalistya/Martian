@@ -7,25 +7,17 @@
 
 import SwiftUI
 
-/// The always-on inventory: one slot per toolbox space, filled as parts are collected.
+/// The always-on inventory: one slot per part, its outline filling in with colour
+/// as the part is collected.
 struct ToolboxBar: View {
     let collectedParts: [PartKind]
 
     @Environment(\.layoutScale) private var scale
 
-    // Slots stay fixed; the mission fills them left to right.
-    private static let slotCount = 8
-
-    private var slots: [PartKind?] {
-        (0 ..< Self.slotCount).map { index in
-            index < collectedParts.count ? collectedParts[index] : nil
-        }
-    }
-
     var body: some View {
         HStack(spacing: scale(16)) {
-            ForEach(Array(slots.enumerated()), id: \.offset) { _, part in
-                ToolboxSlot(part: part)
+            ForEach(PartKind.allCases) { part in
+                ToolboxSlot(part: part, isCollected: collectedParts.contains(part))
             }
         }
         .padding(scale(16))
@@ -64,12 +56,21 @@ struct ToolboxBar: View {
     )
 }
 
-/// One toolbox space, holding a collected part's silhouette once it is filled.
+/// One toolbox space: the part's dashed outline until it is found, its full-colour
+/// art after.
 private struct ToolboxSlot: View {
-    let part: PartKind?
+    let part: PartKind
+    let isCollected: Bool
+
+    // The space itself, and how far the artwork sits in from its edge.
+    private let side: CGFloat = 96
+    private let artworkInset: CGFloat = -5
+
+    // The two sets are authored on different canvases, so the full-colour art
+    // gets its own multiplier to bring it back in step with the outline.
+    private let collectedArtworkScale: CGFloat = 0.7
 
     @Environment(\.layoutScale) private var scale
-    @Environment(PartOutlineLibrary.self) private var outlines: PartOutlineLibrary?
 
     var body: some View {
         RoundedRectangle(cornerRadius: scale(25), style: .continuous)
@@ -84,19 +85,25 @@ private struct ToolboxSlot: View {
                     .strokeBorder(Palette.accentDefault, lineWidth: scale.stroke(1))
             )
             .overlay(content)
-            .frame(width: scale(96), height: scale(96))
+            .frame(width: scale(side), height: scale(side))
     }
 
-    @ViewBuilder
+    // Both are drawn and cross-faded, so finding a part reads as it filling in.
     private var content: some View {
-        if let part {
-            PartSilhouette(contours: outlines?[part] ?? [])
-                .stroke(
-                    Palette.textPrimary,
-                    style: StrokeStyle(lineWidth: scale.stroke(2), lineJoin: .round)
-                )
-                .padding(scale(20))
+        ZStack {
+            artwork(part.outlineImageName).opacity(isCollected ? 0 : 1)
+            artwork(part.collectedImageName)
+                .scaleEffect(collectedArtworkScale)
+                .opacity(isCollected ? 1 : 0)
         }
+        .padding(scale(artworkInset))
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isCollected)
+    }
+
+    private func artwork(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
     }
 
     // Recessed: shaded under the top lip, lit along the bottom.

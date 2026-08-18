@@ -34,6 +34,33 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    // The dashed outline a toolbox slot shows before the part is found. The four
+    // filter chips share one, since they are the same shape in different colours.
+    var outlineImageName: String {
+        switch self {
+        case .ledLights: return "Overlay - LED"
+        case .headerPins: return "Overlay - Pins"
+        case .rangkaColor: return "Overlay - Base"
+        case .photodiode: return "Overlay - Photodiode"
+        case .filterChipRed, .filterChipGreen, .filterChipBlue, .filterChipClear:
+            return "Overlay - ColorChip"
+        }
+    }
+
+    // The full-colour art the slot turns into once the part is collected.
+    var collectedImageName: String {
+        switch self {
+        case .ledLights: return "2D - LED"
+        case .headerPins: return "2D - Pins"
+        case .rangkaColor: return "2D - Base"
+        case .photodiode: return "2D - Photodiode"
+        case .filterChipRed: return "2D - RedFilter"
+        case .filterChipGreen: return "2D - Greenfilter"
+        case .filterChipBlue: return "2D - Bluefilter"
+        case .filterChipClear: return "2D - Clearfilter"
+        }
+    }
+
     var displayName: String {
         switch self {
         case .ledLights: return "LED Array"

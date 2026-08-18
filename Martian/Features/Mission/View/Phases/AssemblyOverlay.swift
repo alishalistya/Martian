@@ -95,15 +95,8 @@ struct AssemblyOverlay: View {
     }
 
     private var stageContent: some View {
-        VStack(spacing: DesignTokens.Spacing.xl) {
+        VStack {
             Spacer()
-
-            DialogueBox(
-                text: stage.instruction,
-                showsAvatar: false,
-                textAlignment: .center
-            )
-            .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
 
             actionControl
                 .padding(.bottom, DesignTokens.Spacing.xxxl)

@@ -33,21 +33,6 @@ enum AssemblyStage: Int, Comparable {
     case capturingPart
     case partsCollected
 
-    var instruction: String {
-        switch self {
-        case .intro:
-            return "The robot took damage on the way down."
-        case .boardPlaced:
-            return "The workbench is ready beside the robot."
-        case .searchingForParts:
-            return "The parts scattered on impact — turn and look for them."
-        case .capturingPart:
-            return "Step closer and line the part up with the outline."
-        case .partsCollected:
-            return "Every part is in your toolbox."
-        }
-    }
-
     var isHuntingParts: Bool { self == .searchingForParts }
 
     static func < (lhs: AssemblyStage, rhs: AssemblyStage) -> Bool {
