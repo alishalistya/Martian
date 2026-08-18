@@ -79,6 +79,11 @@ final class MissionViewModel {
     var currentGreetingLine: String { GreetingScript.pages[greetingPage] }
     var isLastGreetingPage: Bool { greetingPage == GreetingScript.pages.count - 1 }
 
+    // The robot pulses only while its greeting is the one asking to be tapped.
+    private var wantsTapPrompt: Bool {
+        missionPhase == .calibration && isRobotPlaced && isLastGreetingPage && !isRobotVisionActive
+    }
+
     var collectedComponentCount: Int { collectedParts.count }
 
     // Nothing to hold until the hunt starts, so the bar stays out of the way.
@@ -93,6 +98,9 @@ final class MissionViewModel {
 
     // The traced part outlines the overlays draw.
     var partOutlines: PartOutlineLibrary { scene.outlines }
+
+    // Where the marker asking for a tap sits on screen.
+    var tapPrompt: TapPromptReading { scene.readings.tapPrompt }
 
     var partCapture: PartCaptureReading { scene.readings.partCapture }
     var isCaptureComplete: Bool { partCapture.isComplete }
@@ -183,6 +191,7 @@ final class MissionViewModel {
             return
         }
         greetingPage += 1
+        syncTapPrompt()
     }
 
     #if DEBUG
@@ -193,6 +202,7 @@ final class MissionViewModel {
         exitRobotVision()
         missionPhase = phase
         scene.setPlacementEnabled(phase.allowsPlacement)
+        syncTapPrompt()
         scene.setColorAimingEnabled(phase == .howItWorks && howItWorksStage.isAiming)
         if phase != .howItWorks { colorSensor.clear() }
     }
@@ -206,6 +216,7 @@ final class MissionViewModel {
 
         isRobotVisionActive = true
         scene.setMonoVisionEnabled(true)
+        syncTapPrompt()
     }
 
     func exitRobotVision() {
@@ -213,6 +224,7 @@ final class MissionViewModel {
 
         isRobotVisionActive = false
         scene.setMonoVisionEnabled(false)
+        syncTapPrompt()
         // Seeing what the robot sees is what the greeting was asking for, so
         // coming back from it is what hands calibration over.
         advanceGreeting()
@@ -222,6 +234,7 @@ final class MissionViewModel {
         guard let next = missionPhase.next else { return }
         missionPhase = next
         scene.setPlacementEnabled(missionPhase.allowsPlacement)
+        syncTapPrompt()
 
         // The explainer aims with the same reticle; nothing else may.
         scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
@@ -411,5 +424,11 @@ final class MissionViewModel {
         session.isTrackingPlanes = false
         // Placement is done, so the reticle leaves and a second tap can't re-place.
         scene.setPlacementEnabled(false)
+        syncTapPrompt()
+    }
+
+    // The single point where the greeting's pulse is switched.
+    private func syncTapPrompt() {
+        scene.setTapPromptEnabled(wantsTapPrompt)
     }
 }

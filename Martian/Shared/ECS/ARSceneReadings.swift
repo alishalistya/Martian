@@ -6,6 +6,7 @@
 //  The one channel RealityKit systems use to publish state back to SwiftUI.
 //
 
+import CoreGraphics
 import Foundation
 import simd
 
@@ -64,11 +65,20 @@ struct PartCaptureReading: Equatable {
     static let unavailable = PartCaptureReading()
 }
 
+/// Where on screen the tap-prompt marker belongs, while something is asking for a tap.
+struct TapPromptReading: Equatable {
+    var isVisible: Bool = false
+    var screenPoint: CGPoint = .zero
+
+    static let unavailable = TapPromptReading()
+}
+
 @Observable
 final class ARSceneReadings {
     var reticle: ReticleReading = .unavailable
     var partGaze: PartGazeReading = .unavailable
     var partCapture: PartCaptureReading = .unavailable
+    var tapPrompt: TapPromptReading = .unavailable
 
     // The colour under the reticle right now, while How It Works is aiming.
     var colorSample: RGBReading = RGBReading()

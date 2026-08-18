@@ -18,6 +18,14 @@ struct MissionView: View {
                     .ignoresSafeArea()
             }
 
+            // Artwork only, in the AR view's own coordinates — hence no safe area.
+            if viewModel.tapPrompt.isVisible {
+                TapPromptRipple()
+                    .position(viewModel.tapPrompt.screenPoint)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
+
             // The visor replaces the phase's own UI for as long as it is up.
             if viewModel.isRobotVisionActive {
                 RobotVisionOverlay(onBack: viewModel.exitRobotVision)
@@ -49,6 +57,7 @@ struct MissionView: View {
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.howItWorksStage)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.isRobotVisionActive)
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.tapPrompt.isVisible)
     }
 
     @ViewBuilder

@@ -83,6 +83,14 @@ final class MissionSceneController {
         syncReticlePresence()
     }
 
+    /// Pulses whatever is asking to be tapped — the robot, while its greeting
+    /// asks the user to look through its eyes.
+    func setTapPromptEnabled(_ enabled: Bool) {
+        for entity in arView?.scene.entities(with: TapPromptComponent.self) ?? [] {
+            entity.updateComponent(TapPromptComponent.self) { $0.isEnabled = enabled }
+        }
+    }
+
     /// Shows the world the way the robot sees it: no colour at all.
     func setMonoVisionEnabled(_ enabled: Bool) {
         guard let arView else { return }

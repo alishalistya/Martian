@@ -52,6 +52,12 @@ enum RobotEntity {
 
         root.generateCollisionShapes(recursive: true)
         root.components.set(RobotComponent())
+        root.components.set(
+            TapPromptComponent(
+                lift: RobotConfig.tapPromptLift,
+                side: RobotConfig.tapPromptSide
+            )
+        )
 
         return root
     }
