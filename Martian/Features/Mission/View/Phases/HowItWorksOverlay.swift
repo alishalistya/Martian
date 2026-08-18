@@ -188,12 +188,11 @@ struct HowItWorksOverlay: View {
                     )
 
                     if isLastStep {
-                        CapsuleActionButton(
+                        PillButton(
                             title: "Continue",
-                            systemImage: "arrow.right",
-                            style: .primary,
+                            trailingSymbol: "arrow.right",
                             action: onContinue
-                        )
+                            )
                     }
                 }
                 .padding(.horizontal, chevronClearance)

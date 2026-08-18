@@ -14,7 +14,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if hasStarted {
-                MissionView()
+                MissionView(onFinished: { hasStarted = false })
             } else {
                 TitleScreen { hasStarted = true }
             }
