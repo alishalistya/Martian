@@ -25,8 +25,6 @@ struct CalibrationOverlay: View {
                 Spacer()
 
                 switch phase {
-                // The robot has landed and introduces itself; the last page ends
-                // on a tap of the robot rather than a button.
                 case .placed:
                     DialogueBox(
                         text: greetingLine,
@@ -36,9 +34,7 @@ struct CalibrationOverlay: View {
                     .padding(.horizontal, scale(DesignTokens.Spacing.xl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
 
-                // The reticle is only in the scene while aiming, and that's the
-                // beat the dialogue card is drawn for.
-                case .aiming:
+                default:
                     DialogueBox(
                         text: bannerText,
                         showsAvatar: false,
@@ -46,13 +42,6 @@ struct CalibrationOverlay: View {
                     )
                     .padding(.horizontal, scale(DesignTokens.Spacing.xl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
-
-                default:
-                    InstructionBanner(
-                        text: bannerText,
-                        isReady: isPlacementAllowed
-                    )
-                    .padding(.bottom, DesignTokens.Spacing.xxxl)
                 }
             }
             .transition(.opacity)

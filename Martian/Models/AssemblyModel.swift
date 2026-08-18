@@ -7,7 +7,6 @@
 
 import Foundation
 
-// The robot's lines through assembly.
 enum AssemblyScript {
     static let intro = """
     Ohhh... now I get it!
@@ -20,9 +19,13 @@ enum AssemblyScript {
     This is the Work board! You can assemble my color sensor here. \
     Just drag and drop the component here.
     """
+
+    static let missingComponents = """
+    Hmm.. But where are the components?
+    I need you to help me gather the Color Sensor Component first.
+    """
 }
 
-// Set the board down beside the robot, hunt the scattered parts, capture each one.
 enum AssemblyStage: Int, Comparable {
     case intro
     case boardPlaced
@@ -34,7 +37,6 @@ enum AssemblyStage: Int, Comparable {
         switch self {
         case .intro:
             return "The robot took damage on the way down."
-        // Drawn by the robot's Workboard card instead, like `.intro`.
         case .boardPlaced:
             return "The workbench is ready beside the robot."
         case .searchingForParts:
@@ -46,7 +48,6 @@ enum AssemblyStage: Int, Comparable {
         }
     }
 
-    // True while the parts are in the world and the hunt system should run.
     var isHuntingParts: Bool { self == .searchingForParts }
 
     static func < (lhs: AssemblyStage, rhs: AssemblyStage) -> Bool {

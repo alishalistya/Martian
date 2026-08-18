@@ -20,7 +20,14 @@ struct AssemblyOverlay: View {
     let onCancelCapture: () -> Void
     let onContinue: () -> Void
 
+    private enum BoardPage: Equatable {
+        case workboard
+        case missingComponents
+        case questIntro
+    }
+
     @Environment(\.layoutScale) private var scale
+    @State private var boardPage: BoardPage = .workboard
 
     var body: some View {
         if stage == .capturingPart, let activePart {
@@ -34,7 +41,6 @@ struct AssemblyOverlay: View {
         }
     }
 
-    /// The robot asks for help, and the call to action sits clear of its card.
     private var introContent: some View {
         DialogueBox(text: AssemblyScript.intro)
             .padding(.horizontal, scale(DesignTokens.Spacing.xl))
@@ -51,33 +57,56 @@ struct AssemblyOverlay: View {
             .transition(.opacity)
     }
 
-    /// The board presents itself to the camera, then the robot says what it is
-    /// for. Nothing is drawn while it does — the screen belongs to the board.
     private var boardContent: some View {
         Group {
             if !isBoardIntroPlaying {
-                DialogueBox(
-                    text: AssemblyScript.board,
-                    title: AssemblyScript.boardTitle,
-                    nextTitle: "Continue",
-                    showsTitle: true,
-                    showsNextButton: true,
-                    onNext: onBeginPartHunt
-                )
-                .padding(.horizontal, scale(DesignTokens.Spacing.xl))
-                .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .transition(.opacity)
+                switch boardPage {
+                case .workboard:
+                    DialogueBox(
+                        text: AssemblyScript.board,
+                        title: AssemblyScript.boardTitle,
+                        nextTitle: "Continue",
+                        showsTitle: true,
+                        showsNextButton: true,
+                        onNext: { boardPage = .missingComponents }
+                    )
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+
+                case .missingComponents:
+                    DialogueBox(
+                        text: AssemblyScript.missingComponents,
+                        nextTitle: "Continue",
+                        showsNextButton: true,
+                        onNext: { boardPage = .questIntro }
+                    )
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+
+                case .questIntro:
+                    QuestIntroCard(onStart: onBeginPartHunt)
+                        .transition(.opacity)
+                }
             }
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isBoardIntroPlaying)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: boardPage)
     }
 
     private var stageContent: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
             Spacer()
 
-            InstructionBanner(text: stage.instruction, isReady: stage >= .boardPlaced)
+            DialogueBox(
+                text: stage.instruction,
+                showsAvatar: false,
+                textAlignment: .center
+            )
+            .padding(.horizontal, scale(DesignTokens.Spacing.xl))
 
             actionControl
                 .padding(.bottom, DesignTokens.Spacing.xxxl)
@@ -88,7 +117,6 @@ struct AssemblyOverlay: View {
     @ViewBuilder
     private var actionControl: some View {
         switch stage {
-        // Drawn by `introContent` and `boardContent`, not by the banner-and-button layout.
         case .intro, .boardPlaced:
             EmptyView()
 
@@ -119,7 +147,30 @@ struct AssemblyOverlay: View {
 
 // MARK: - Subviews
 
-/// How much of the hunt is left to do.
+private struct QuestIntroCard: View {
+    let onStart: () -> Void
+
+    @Environment(\.layoutScale) private var scale
+
+    var body: some View {
+        VStack(spacing: scale(DesignTokens.Spacing.md)) {
+            Text("Search Component Quest")
+                .font(Typography.questTitle(scale))
+
+            Text("Find the components around you and tap them!")
+                .font(Typography.caption(scale))
+
+            PillButton(title: "Start", action: onStart)
+                .padding(.top, scale(DesignTokens.Spacing.md))
+        }
+        .multilineTextAlignment(.center)
+        .foregroundStyle(Palette.textPrimary)
+        .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.opacity(0.4))
+    }
+}
+
 private struct PartsFoundCounter: View {
     let collectedCount: Int
 
@@ -131,7 +182,6 @@ private struct PartsFoundCounter: View {
     }
 }
 
-/// Points the way back to a part, but only after a grace period.
 private struct PartTurnHintView: View {
     let hint: TurnHint?
 

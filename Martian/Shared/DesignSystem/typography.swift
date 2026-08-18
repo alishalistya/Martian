@@ -10,6 +10,7 @@ import SwiftUI
 enum Typography {
     static let captionSize: CGFloat = 20
     static let storySize: CGFloat = 28
+    static let questTitleSize: CGFloat = 40
 
     static func caption(_ scale: LayoutScale) -> Font {
         .custom("SudoVar-Regular", size: scale(captionSize))
@@ -17,5 +18,9 @@ enum Typography {
 
     static func story(_ scale: LayoutScale) -> Font {
         .custom("SudoVar-Regular", size: scale(storySize))
+    }
+
+    static func questTitle(_ scale: LayoutScale) -> Font {
+        .custom("SudoVar-Regular", size: scale(questTitleSize)).bold()
     }
 }
