@@ -12,7 +12,6 @@ struct PartCaptureOverlay: View {
     let reading: PartCaptureReading
     let onCancel: () -> Void
 
-    @Environment(PartOutlineLibrary.self) private var outlines: PartOutlineLibrary?
     @Environment(\.layoutScale) private var scale
     @Environment(\.viewportSize) private var viewport
 
@@ -49,25 +48,15 @@ struct PartCaptureOverlay: View {
                 )
                 .rotationEffect(.degrees(-90))
 
-            PartSilhouette(contours: outlines?[kind] ?? [])
-                .stroke(
-                    tint,
-                    style: StrokeStyle(
-                        lineWidth: DesignTokens.Stroke.emphasized,
-                        lineJoin: .round,
-                        dash: reading.isAligned ? [] : [6, 5]
-                    )
-                )
+            // The same dashed art the toolbox slot shows, so the outline the user
+            // is filling is the one they saw waiting for this part.
+            Image(kind.outlineImageName)
+                .resizable()
+                .scaledToFit()
                 .padding(scale(DesignTokens.Spacing.xl))
         }
         .frame(width: frameSize, height: frameSize)
         .accessibilityHidden(true)
-    }
-
-    private var tint: Color {
-        reading.isAligned
-            ? DesignTokens.ColorToken.readyStatus
-            : DesignTokens.ColorToken.primaryText
     }
 
     // One thing to fix at a time, in the order it gets in the way.

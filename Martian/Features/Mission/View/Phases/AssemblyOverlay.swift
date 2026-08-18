@@ -18,6 +18,7 @@ struct AssemblyOverlay: View {
     let onBeginRepair: () -> Void
     let onBeginPartHunt: () -> Void
     let onCancelCapture: () -> Void
+    let onDismissInspection: () -> Void
     let onContinue: () -> Void
 
     private enum BoardPage: Equatable {
@@ -32,6 +33,8 @@ struct AssemblyOverlay: View {
     var body: some View {
         if stage == .capturingPart, let activePart {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
+        } else if stage == .inspectingPart, let activePart {
+            PartInspectOverlay(kind: activePart, onContinue: onDismissInspection)
         } else if stage == .intro {
             introContent
         } else if stage == .boardPlaced {
@@ -121,7 +124,7 @@ struct AssemblyOverlay: View {
                 #endif
             }
 
-        case .capturingPart:
+        case .capturingPart, .inspectingPart:
             EmptyView()
 
         case .partsCollected:
@@ -209,6 +212,7 @@ private struct PartTurnHintView: View {
             onBeginRepair: {},
             onBeginPartHunt: {},
             onCancelCapture: {},
+            onDismissInspection: {},
             onContinue: {}
         )
     }

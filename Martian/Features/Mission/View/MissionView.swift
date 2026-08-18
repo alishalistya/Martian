@@ -91,6 +91,7 @@ struct MissionView: View {
                 onBeginRepair: viewModel.beginRepair,
                 onBeginPartHunt: viewModel.beginPartHunt,
                 onCancelCapture: viewModel.cancelCapture,
+                onDismissInspection: viewModel.dismissPartInspection,
                 onContinue: viewModel.advanceMissionPhase
             )
         case .howItWorks:

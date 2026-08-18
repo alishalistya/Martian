@@ -86,8 +86,11 @@ final class MissionViewModel {
 
     var collectedComponentCount: Int { collectedParts.count }
 
-    // Nothing to hold until the hunt starts, so the bar stays out of the way.
-    var showsToolbox: Bool { assemblyStage >= .searchingForParts }
+    // Nothing to hold until the hunt starts, and the explanation card wants the
+    // whole bottom of the screen, so the bar steps aside for it.
+    var showsToolbox: Bool {
+        assemblyStage >= .searchingForParts && assemblyStage != .inspectingPart
+    }
 
     // nil once the part is on screen — there is nothing left to point at.
     var partTurnHint: TurnHint? {
@@ -284,8 +287,20 @@ final class MissionViewModel {
         }
         collectedParts.append(kind)
 
-        let isLastPart = collectedParts.count == PartKind.allCases.count
-        endCapture(returningTo: isLastPart ? .partsCollected : .searchingForParts)
+        // The part stays named while the robot explains it, so `activePart` is
+        // deliberately kept — only the entity and the capture target go.
+        activePartEntity = nil
+        scene.setCaptureTarget(nil)
+        _ = setAssemblyStage(.inspectingPart, from: .capturingPart)
+    }
+
+    // The explanation card's Continue: back to the hunt, unless that was the last part.
+    func dismissPartInspection() {
+        guard assemblyStage == .inspectingPart else { return }
+
+        activePart = nil
+        let isDone = collectedParts.count == PartKind.allCases.count
+        _ = setAssemblyStage(isDone ? .partsCollected : .searchingForParts, from: .inspectingPart)
     }
 
     // The user backed out of a capture; the part stays where it is.
