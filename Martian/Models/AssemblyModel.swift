@@ -24,6 +24,49 @@ enum AssemblyScript {
     Hmm.. But where are the components?
     I need you to help me gather the Color Sensor Component first.
     """
+
+    static let bayerFilter = """
+    Whoa! A bayer filter.
+    This helps me filter the colors!
+    """
+
+    static let sensorCore = """
+    That's the core of my *color sensor*!
+    Whoaaaa!!! Can I see colors now?
+    """
+
+    static let firstPartPlaced = """
+    Found one!
+    Tap me to see from my view, can I see colors yet?
+    """
+
+    static let checkVision = """
+    Alright, another one!
+    Tap me to see from my view, can I see colors yet?
+    """
+}
+
+// The robot's asides, which interrupt the hunt one card at a time.
+enum AssemblyAside: Equatable {
+    case bayerFilter
+    case sensorCore
+    // The board was empty until this drop, so the robot greets it differently.
+    case checkVision(isFirst: Bool)
+
+    var line: String {
+        switch self {
+        case .bayerFilter: return AssemblyScript.bayerFilter
+        case .sensorCore: return AssemblyScript.sensorCore
+        case .checkVision(let isFirst):
+            return isFirst ? AssemblyScript.firstPartPlaced : AssemblyScript.checkVision
+        }
+    }
+
+    // This one has no button: tapping the pulsing robot is what dismisses it.
+    var awaitsRobotTap: Bool {
+        if case .checkVision = self { return true }
+        return false
+    }
 }
 
 enum AssemblyStage: Int, Comparable {

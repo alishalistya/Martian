@@ -239,7 +239,9 @@ struct DialogueBox: View {
     }
 
     private var card: some View {
-        Text(text)
+        // Through `LocalizedStringKey`, so a script can emphasise a term with
+        // markdown rather than the box needing a second text parameter.
+        Text(.init(text))
             .font(Typography.caption(scale))
             .foregroundStyle(Palette.textPrimary)
             .multilineTextAlignment(textAlignment)

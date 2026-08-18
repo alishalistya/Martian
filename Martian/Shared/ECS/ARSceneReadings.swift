@@ -73,12 +73,21 @@ struct TapPromptReading: Equatable {
     static let unavailable = TapPromptReading()
 }
 
+/// Where the board's assembly anchor projects on screen, while the hint is enabled.
+struct BoardHintReading: Equatable {
+    var isOnScreen: Bool = false
+    var point: CGPoint = .zero
+
+    static let unavailable = BoardHintReading()
+}
+
 @Observable
 final class ARSceneReadings {
     var reticle: ReticleReading = .unavailable
     var partGaze: PartGazeReading = .unavailable
     var partCapture: PartCaptureReading = .unavailable
     var tapPrompt: TapPromptReading = .unavailable
+    var boardHint: BoardHintReading = .unavailable
 
     // The colour under the reticle right now, while How It Works is aiming.
     var colorSample: RGBReading = RGBReading()
