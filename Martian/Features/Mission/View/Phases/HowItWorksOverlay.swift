@@ -63,10 +63,15 @@ struct HowItWorksOverlay: View {
             }
 
             if showsDoneButton {
-                PillButton(title: "Okay, I got it!", action: onContinue)
-                    .padding(.top, scale(DesignTokens.Spacing.xxxl))
-                    .padding(.trailing, scale(DesignTokens.Spacing.xl))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                // Repeat first, then the way on — the explainer can be replayed
+                // against a new colour as many times as the user likes.
+                HStack(spacing: scale(DesignTokens.Spacing.md)) {
+                    PillButton(title: "Try another color", style: .secondary, action: onReset)
+                    PillButton(title: "Attach sensor", action: onContinue)
+                }
+                .padding(.top, scale(DesignTokens.Spacing.xxxl))
+                .padding(.trailing, scale(DesignTokens.Spacing.xl))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
 
             if showsSideRGB {
