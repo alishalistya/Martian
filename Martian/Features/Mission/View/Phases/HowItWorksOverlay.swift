@@ -40,6 +40,15 @@ struct HowItWorksOverlay: View {
         stage == .surfaceLocked || (isShortViewport && showsRGBValue)
     }
 
+    private var showsDoneButton: Bool { stage == .explaining && isLastStep }
+
+    /// On a short viewport the reading card shares the top-trailing corner with
+    /// the done button, so it drops below it rather than under it.
+    private var sideRGBTopInset: CGFloat {
+        guard isShortViewport, stage != .surfaceLocked else { return 0 }
+        return showsDoneButton ? scale(96) : scale(20)
+    }
+
     private var sideRGBAlignment: Alignment {
         if stage == .surfaceLocked { return .leading }
         return isShortViewport ? .topTrailing : .trailing
@@ -53,12 +62,19 @@ struct HowItWorksOverlay: View {
                 stepNavigation
             }
 
+            if showsDoneButton {
+                PillButton(title: "Okay, I got it!", action: onContinue)
+                    .padding(.top, scale(DesignTokens.Spacing.xxxl))
+                    .padding(.trailing, scale(DesignTokens.Spacing.xl))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+
             if showsSideRGB {
                 rgbCard(enlarged: showsRGBValue)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: sideRGBAlignment)
                     .padding(.leading, stage == .surfaceLocked ? scale(40) : 0)
                     .padding(.trailing, stage == .surfaceLocked ? 0 : scale(40))
-                    .padding(.top, isShortViewport && stage != .surfaceLocked ? scale(20) : 0)
+                    .padding(.top, sideRGBTopInset)
             }
 
             bottomPanel

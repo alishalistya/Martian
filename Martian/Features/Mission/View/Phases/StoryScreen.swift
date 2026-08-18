@@ -27,6 +27,10 @@ struct StoryScreen: View {
             // in VoiceOver, which collapses the content layer into one element.
             if isScenePlaying {
                 skipButton
+            } else {
+                // Same reason as the Skip button: a layer of its own, clear of
+                // the safe area and outside the collapsed accessibility element.
+                TapAnywhereHint()
             }
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: line)

@@ -148,6 +148,20 @@ final class MissionViewModel {
     var partCapture: PartCaptureReading { scene.readings.partCapture }
     var isCaptureComplete: Bool { partCapture.isComplete }
 
+    // MARK: - Score
+
+    /// The hunt's theme: from the quest's Start until the last part is in hand.
+    /// Spans the capture and the robot's explanation card, which are the same beat.
+    var isHuntMusicPlaying: Bool {
+        missionPhase == .assembly
+            && assemblyStage >= .searchingForParts
+            && assemblyStage < .partsCollected
+    }
+
+    /// The explainer's theme. The phase opens on aiming and ends on the last
+    /// step's Continue, so the phase itself is exactly the window.
+    var isExplainerMusicPlaying: Bool { missionPhase == .howItWorks }
+
     // MARK: - How It Works
 
     // The colour under the reticle while aiming, frozen once it is locked.
