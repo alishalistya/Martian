@@ -253,21 +253,6 @@ final class MissionViewModel {
         syncTapPrompt()
     }
 
-    #if DEBUG
-    /// Temporary debug jump: drops straight into `phase`, skipping the ones before it.
-    func debugJump(to phase: MissionPhase) {
-        guard phase != missionPhase else { return }
-
-        exitRobotVision()
-        missionPhase = phase
-        scene.setPlacementEnabled(phase.allowsPlacement)
-        syncTapPrompt()
-        syncSensorInspection()
-        scene.setColorAimingEnabled(phase == .howItWorks && howItWorksStage.isAiming)
-        if phase != .howItWorks { colorSensor.clear() }
-    }
-    #endif
-
     // MARK: - Robot vision
 
     // Tapping the robot shows the world through its broken colour sensor.

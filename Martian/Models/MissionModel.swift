@@ -18,12 +18,10 @@ enum MissionPhase: Int, CaseIterable, Comparable {
         MissionPhase(rawValue: rawValue + 1)
     }
 
-    // Only calibration places the robot.
     var allowsPlacement: Bool {
         self == .calibration
     }
 
-    // The contiguous group that shares one AR session.
     var usesAR: Bool {
         switch self {
         case .story, .endStory:
@@ -41,8 +39,6 @@ enum MissionPhase: Int, CaseIterable, Comparable {
 #if DEBUG
 extension MissionPhase {
 
-    /// Set by the `-startPhase <case name>` launch argument, e.g.
-    /// `-startPhase calibration` in the Xcode scheme.
     static var debugOverride: MissionPhase? {
         guard let name = UserDefaults.standard.string(forKey: "startPhase") else { return nil }
         return MissionPhase(debugName: name)

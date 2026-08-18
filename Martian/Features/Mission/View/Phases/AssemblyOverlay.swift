@@ -193,7 +193,7 @@ struct AssemblyOverlay: View {
                 #endif
             }
 
-        // The finished sensor's own "Finish Sensor" button is tracked to where
+        // The finished sensor's own "Let's see how it works!" button is tracked to where
         // it floats, so it belongs to `MissionView` rather than to this layout.
         case .capturingPart, .partsCollected, .inspectingPart:
             EmptyView()

@@ -19,13 +19,10 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    // The four that stop being separate parts once they are all assembled.
     static let filterChips: Set<PartKind> = [
         .filterChipRed, .filterChipGreen, .filterChipBlue, .filterChipClear
     ]
 
-    // The prims to load out of the shared scene. Header pins A and B come in
-    // as one hunted unit, so this is a list rather than a single name.
     var prims: [String] {
         switch self {
         case .ledLights: return [MartianScene.ledLights]
@@ -39,8 +36,6 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    // The dashed outline a toolbox slot shows before the part is found. The four
-    // filter chips share one, since they are the same shape in different colours.
     var outlineImageName: String {
         switch self {
         case .ledLights: return "Overlay - LED"
@@ -52,7 +47,6 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    // The full-colour art the slot turns into once the part is collected.
     var collectedImageName: String {
         switch self {
         case .ledLights: return "2D - LED"
@@ -66,7 +60,6 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    // Also the title on the card the robot shows once the part is in hand.
     var displayName: String {
         switch self {
         case .ledLights: return "LED"
@@ -80,8 +73,6 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// What the robot says about the part it just got back. Edited here alone,
-    /// like `StoryScript` and `GreetingScript`.
     var explanation: String {
         switch self {
         case .photodiode:

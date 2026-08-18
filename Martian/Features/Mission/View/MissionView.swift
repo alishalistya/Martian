@@ -51,10 +51,6 @@ struct MissionView: View {
                 phaseContent
             }
 
-            #if DEBUG
-            debugPhaseSkip
-            #endif
-
             assembleHint
 
             if !viewModel.isRobotVisionActive {
@@ -116,7 +112,7 @@ struct MissionView: View {
     private var finishSensorButton: some View {
         if viewModel.isInspectingSensor, viewModel.assembleHint.isOnScreen {
             GeometryReader { proxy in
-                PillButton(title: "Finish Sensor", action: viewModel.advanceMissionPhase)
+                PillButton(title: "Let's see how it works!", action: viewModel.advanceMissionPhase)
                     .position(finishSensorPoint(in: proxy))
             }
             .transition(.opacity)
@@ -196,25 +192,6 @@ struct MissionView: View {
                 EndStoryScreen(onReturnHome: onFinished)
         }
     }
-
-    #if DEBUG
-    // Temporary: jumps past the earlier phases so How It Works is one tap away.
-    @ViewBuilder
-    private var debugPhaseSkip: some View {
-        if viewModel.missionPhase < .howItWorks, !viewModel.isRobotVisionActive {
-            CapsuleActionButton(
-                title: "Skip to How It Works",
-                systemImage: "forward.end.fill",
-                horizontalInset: DesignTokens.Spacing.md
-            ) {
-                viewModel.debugJump(to: .howItWorks)
-            }
-            .accessibilityHint("Debug control; skips the story, calibration and assembly.")
-            .padding(DesignTokens.Spacing.md)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-    }
-    #endif
 }
 
 #Preview {
