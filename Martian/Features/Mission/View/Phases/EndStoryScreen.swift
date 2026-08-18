@@ -72,6 +72,6 @@ private struct ReturnHomeButton: View {
 }
 
 #Preview {
-    EndStoryScreen(onFinish: {})
+    EndStoryScreen()
         .measureViewport()
 }
