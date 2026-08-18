@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct MissionView: View {
+    // The mission is over and the title screen takes the app back.
+    var onFinish: () -> Void = {}
+
     @State private var viewModel = MissionViewModel()
     @Environment(\.layoutScale) private var scale
 
@@ -191,7 +194,7 @@ struct MissionView: View {
                 onContinue: viewModel.advanceMissionPhase
             )
         case .endStory:
-            EndStoryScreen()
+            EndStoryScreen(onFinish: onFinish)
         }
     }
 

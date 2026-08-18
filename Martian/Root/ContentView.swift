@@ -14,7 +14,8 @@ struct ContentView: View {
     var body: some View {
         Group {
             if hasStarted {
-                MissionView()
+                // A fresh MissionView, so replaying starts from a clean view model.
+                MissionView { hasStarted = false }
             } else {
                 TitleScreen { hasStarted = true }
             }
