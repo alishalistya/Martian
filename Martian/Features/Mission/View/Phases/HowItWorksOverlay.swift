@@ -202,14 +202,6 @@ struct HowItWorksOverlay: View {
                         currentStep: stepNumber,
                         totalSteps: stepCount
                     )
-
-                    if isLastStep {
-                        PillButton(
-                            title: "Continue",
-                            trailingSymbol: "arrow.right",
-                            action: onContinue
-                            )
-                    }
                 }
                 .padding(.horizontal, chevronClearance)
             }
