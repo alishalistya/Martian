@@ -3,14 +3,17 @@
 //  Martian
 //
 //  Mission phase 1: opening narrative. Not an AR phase — this is a full screen
-//  with its own background, shown before the camera is ever started. One line
-//  of story per page; a tap anywhere moves on.
+//  with its own background, shown before the camera is ever started. The scene
+//  plays first, then one line of story per page; a tap anywhere moves on.
 //
 
+import AVFoundation
 import SwiftUI
 
 struct StoryScreen: View {
     let line: String
+    let isScenePlaying: Bool
+    let onSceneFinished: () -> Void
     let onContinue: () -> Void
 
     @Environment(\.layoutScale) private var scale
@@ -19,26 +22,54 @@ struct StoryScreen: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            Text(line)
-                .font(Typography.story(scale))
-                .foregroundStyle(Palette.textPrimary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: scale(700))
-                // Pages dissolve into each other rather than snapping.
-                .id(line)
-                .transition(.opacity)
+            if isScenePlaying {
+                scene
+            } else {
+                page
+            }
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: line)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isScenePlaying)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onContinue)
+        // A tap skips the scene, then pages the story on.
+        .onTapGesture { isScenePlaying ? onSceneFinished() : onContinue() }
         .accessibilityElement()
-        .accessibilityLabel(line)
+        .accessibilityLabel(isScenePlaying ? "Opening scene" : line)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Continues the story.")
+        .accessibilityHint(isScenePlaying ? "Skips the scene." : "Continues the story.")
+    }
+
+    /// Plays once, with its own sound, and hands over when it is done. Fitted
+    /// rather than filled: it is authored footage, not a backdrop to crop.
+    private var scene: some View {
+        VideoBackgroundView(
+            introName: "story_scene",
+            isMuted: false,
+            videoGravity: .resizeAspect,
+            onFinished: onSceneFinished
+        )
+        .ignoresSafeArea()
+        .transition(.opacity)
+    }
+
+    private var page: some View {
+        Text(line)
+            .font(Typography.story(scale))
+            .foregroundStyle(Palette.textPrimary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: scale(700))
+            // Pages dissolve into each other rather than snapping.
+            .id(line)
+            .transition(.opacity)
     }
 }
 
 #Preview {
-    StoryScreen(line: StoryScript.pages.last ?? "", onContinue: {})
-        .measureViewport()
+    StoryScreen(
+        line: StoryScript.pages.last ?? "",
+        isScenePlaying: false,
+        onSceneFinished: {},
+        onContinue: {}
+    )
+    .measureViewport()
 }

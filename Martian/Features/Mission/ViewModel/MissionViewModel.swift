@@ -17,6 +17,9 @@ final class MissionViewModel {
 
     private(set) var missionPhase: MissionPhase
     private(set) var storyPage: Int = 0
+
+    /// Sub-state within `.story`: the opening scene plays before the pages.
+    private(set) var isStoryScenePlaying = true
     private(set) var greetingPage: Int = 0
     private(set) var assemblyStage: AssemblyStage = .intro
     private(set) var howItWorksStage: HowItWorksStage = .aiming
@@ -156,6 +159,12 @@ final class MissionViewModel {
     }
 
     // MARK: - Mission flow
+
+    // The opening scene is over — or the user skipped it — so the pages begin.
+    func endStoryScene() {
+        guard missionPhase == .story, isStoryScenePlaying else { return }
+        isStoryScenePlaying = false
+    }
 
     // The story's last page hands over to calibration.
     func advanceStory() {

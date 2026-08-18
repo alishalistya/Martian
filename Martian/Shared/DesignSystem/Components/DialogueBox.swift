@@ -321,8 +321,6 @@ struct DialogueBox: View {
             let shape = RoundedRectangle(cornerRadius: scale(resetCornerRadius))
             ZStack {
                 shape.fill(.black)
-                shape.fill(.green)
-                shape.fill(resetVeil)
             }
         }
     }

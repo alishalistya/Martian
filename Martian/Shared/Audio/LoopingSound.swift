@@ -54,7 +54,9 @@ final class LoopingSoundPlayer {
         Task {
             try? await Task.sleep(for: .seconds(fadeDuration))
             player.stop()
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            // The session is deliberately left active: the story scene's own
+            // audio starts while this is still fading, and tearing the session
+            // down under it is a race with nothing to gain.
         }
     }
 }

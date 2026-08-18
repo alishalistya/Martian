@@ -55,7 +55,12 @@ struct MissionView: View {
     private var phaseContent: some View {
         switch viewModel.missionPhase {
         case .story:
-            StoryScreen(line: viewModel.currentStoryLine, onContinue: viewModel.advanceStory)
+            StoryScreen(
+                line: viewModel.currentStoryLine,
+                isScenePlaying: viewModel.isStoryScenePlaying,
+                onSceneFinished: viewModel.endStoryScene,
+                onContinue: viewModel.advanceStory
+            )
         case .calibration:
             CalibrationOverlay(
                 phase: viewModel.calibrationPhase,

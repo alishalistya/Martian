@@ -2,7 +2,8 @@
 //  VideoBackgroundView.swift
 //  Martian
 //
-//  A full-bleed video backdrop: one clip once, then another on a loop.
+//  A full-bleed video backdrop: one clip once, then another on a loop — or a
+//  single clip that reports back when it is over.
 //
 
 import AVFoundation
@@ -10,14 +11,21 @@ import SwiftUI
 
 struct VideoBackgroundView: UIViewRepresentable {
     let introName: String
-    let loopName: String
+
+    /// nil plays `introName` once and calls `onFinished`.
+    var loopName: String?
     var fileExtension: String = "mp4"
+
+    /// The backdrops are silent by design; a story scene is not.
+    var isMuted: Bool = true
+    var videoGravity: AVLayerVideoGravity = .resizeAspectFill
+    var onFinished: (() -> Void)?
 
     func makeUIView(context: Context) -> PlayerView {
         let view = PlayerView()
         view.backgroundColor = .black
         view.playerLayer.player = context.coordinator.player
-        view.playerLayer.videoGravity = .resizeAspectFill
+        view.playerLayer.videoGravity = videoGravity
 
         context.coordinator.start()
         return view
@@ -31,7 +39,12 @@ struct VideoBackgroundView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(intro: url(named: introName), loop: url(named: loopName))
+        Coordinator(
+            intro: url(named: introName),
+            loop: loopName.flatMap(url(named:)),
+            isMuted: isMuted,
+            onFinished: onFinished
+        )
     }
 
     private func url(named name: String) -> URL? {
@@ -51,6 +64,7 @@ struct VideoBackgroundView: UIViewRepresentable {
 
         private let intro: URL?
         private let loop: URL?
+        private let onFinished: (() -> Void)?
 
         /// Where the looping part starts, so the timeline can rewind to it.
         private var loopStart: CMTime = .zero
@@ -63,15 +77,16 @@ struct VideoBackgroundView: UIViewRepresentable {
         /// Roughly how long the built timeline runs before it has to rewind.
         private static let timelineLength: TimeInterval = 30 * 60
 
-        init(intro: URL?, loop: URL?) {
+        init(intro: URL?, loop: URL?, isMuted: Bool, onFinished: (() -> Void)?) {
             self.intro = intro
             self.loop = loop
+            self.onFinished = onFinished
 
-            player.isMuted = true
+            player.isMuted = isMuted
             player.actionAtItemEnd = .pause
         }
 
-        // Splices both clips into one item, so playback never swaps items —
+        // Splices every clip into one item, so playback never swaps items —
         // an item swap is what leaves the layer with nothing to draw.
         func start() {
             observe(UIApplication.didBecomeActiveNotification, from: nil) { [weak self] in
@@ -79,11 +94,15 @@ struct VideoBackgroundView: UIViewRepresentable {
             }
 
             Task {
-                guard let timeline = await buildTimeline() else { return }
+                guard let timeline = await buildTimeline() else {
+                    // Nothing to play; don't strand a caller waiting on the end.
+                    onFinished?()
+                    return
+                }
 
                 let item = AVPlayerItem(asset: timeline)
                 observe(AVPlayerItem.didPlayToEndTimeNotification, from: item) { [weak self] in
-                    self?.rewindToLoop()
+                    self?.handleEnd()
                 }
 
                 player.replaceCurrentItem(with: item)
@@ -100,51 +119,75 @@ struct VideoBackgroundView: UIViewRepresentable {
         /// The intro, then the loop repeated enough times to outlast the screen.
         private func buildTimeline() async -> AVAsset? {
             let composition = AVMutableComposition()
-            guard let track = composition.addMutableTrack(
-                withMediaType: .video,
-                preferredTrackID: kCMPersistentTrackID_Invalid
-            ) else { return nil }
+            var cursor = CMTime.zero
 
-            if let intro, let source = await videoTrack(at: intro) {
-                try? track.insertTimeRange(source.range, of: source.track, at: .zero)
-                track.preferredTransform = source.transform
+            if let intro, let clip = await clip(at: intro) {
+                cursor = append(clip, to: composition, at: cursor)
             }
-            loopStart = composition.duration
+            loopStart = cursor
 
-            guard let loop, let source = await videoTrack(at: loop) else {
-                return composition.duration > .zero ? composition : nil
-            }
-            if loopStart == .zero {
-                track.preferredTransform = source.transform
+            guard let loop, let clip = await clip(at: loop) else {
+                return cursor > .zero ? composition : nil
             }
 
-            let seconds = max(source.range.duration.seconds, 0.1)
-            for _ in 0..<Int(Self.timelineLength / seconds) {
-                try? track.insertTimeRange(source.range, of: source.track, at: composition.duration)
+            let seconds = max(clip.range.duration.seconds, 0.1)
+            for _ in 0..<max(Int(Self.timelineLength / seconds), 1) {
+                cursor = append(clip, to: composition, at: cursor)
             }
 
             return composition
         }
 
-        /// Back to the first loop rather than the very beginning — the intro plays once.
-        private func rewindToLoop() {
+        /// A clip that ends and has nowhere to loop back to is simply over.
+        private func handleEnd() {
+            guard loop != nil else {
+                onFinished?()
+                return
+            }
+            // Back to the first loop rather than the very beginning — the intro plays once.
             player.seek(to: loopStart, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
                 MainActor.assumeIsolated { self?.player.play() }
             }
         }
 
-        private func videoTrack(
-            at url: URL
-        ) async -> (track: AVAssetTrack, range: CMTimeRange, transform: CGAffineTransform)? {
+        private func append(_ clip: Clip, to composition: AVMutableComposition, at start: CMTime) -> CMTime {
+            let video = composition.tracks(withMediaType: .video).first
+                ?? composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)
+            try? video?.insertTimeRange(clip.range, of: clip.video, at: start)
+            video?.preferredTransform = clip.transform
+
+            if let sourceAudio = clip.audio {
+                let audio = composition.tracks(withMediaType: .audio).first
+                    ?? composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
+                try? audio?.insertTimeRange(clip.range, of: sourceAudio, at: start)
+            }
+
+            return composition.duration
+        }
+
+        private struct Clip {
+            let range: CMTimeRange
+            let video: AVAssetTrack
+            let audio: AVAssetTrack?
+            let transform: CGAffineTransform
+        }
+
+        private func clip(at url: URL) async -> Clip? {
             let asset = AVURLAsset(url: url)
             sources.append(asset)
 
-            guard let track = try? await asset.loadTracks(withMediaType: .video).first,
+            guard let video = try? await asset.loadTracks(withMediaType: .video).first,
                   let duration = try? await asset.load(.duration),
-                  let transform = try? await track.load(.preferredTransform)
+                  let transform = try? await video.load(.preferredTransform)
             else { return nil }
 
-            return (track, CMTimeRange(start: .zero, duration: duration), transform)
+            let audio = try? await asset.loadTracks(withMediaType: .audio).first
+            return Clip(
+                range: CMTimeRange(start: .zero, duration: duration),
+                video: video,
+                audio: audio,
+                transform: transform
+            )
         }
 
         private func observe(
