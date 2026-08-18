@@ -26,6 +26,10 @@ enum PartConfig {
     static let glowSize: Float = 1.5
     static let glowOpacity: Float = 0.7
 
+    // How far behind the part the haze is parked, so the geometry never sits
+    // inside it. Roughly half the part's depth is enough to clear it.
+    static let glowDepthOffset: Float = 0.08
+
     static let bobAmplitude: Float = 0.015
     static let bobSpeed: Float = 1.6
     static let highlightScale: Float = 1.06
