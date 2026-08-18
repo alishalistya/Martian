@@ -27,6 +27,23 @@ final class MissionSceneController {
     private weak var boardAssemblyAnchor: Entity?
     private weak var assembly: Entity?
 
+    // The sensor core's lift, which waits out the arriving piece before it runs.
+    private var sensorCoreFloat: Task<Void, Never>?
+    private var isSensorCoreFloating = false
+
+    // The finished sensor's inspection: where it stood before it was lifted,
+    // the lift itself, and the gestures that turn it over once it is up.
+    private var assemblyRestingTransform = Transform()
+    private var sensorInspectionLift: Task<Void, Never>?
+    private var isInspectingSensor = false
+    private var sensorPinchRecognizer: UIPinchGestureRecognizer?
+    private var sensorDragRecognizer: UIPanGestureRecognizer?
+    private var sensorScaleAtStart: Float = 1
+
+    // Told the first time the user pinches or drags the sensor they are shown.
+    var onSensorZoom: (() -> Void)?
+    var onSensorRotate: (() -> Void)?
+
     init(entityFactory: EntityFactory) {
         self.entityFactory = entityFactory
     }
@@ -236,6 +253,7 @@ final class MissionSceneController {
         let assembly = await entityFactory.makeSensorAssembly()
         frame.addChild(assembly)
         self.assembly = assembly
+        assemblyRestingTransform = assembly.transform
     }
 
     /// Pulls the user's focus to the board. The camera in an AR session is the
@@ -342,16 +360,148 @@ final class MissionSceneController {
     func floatSensorCore() {
         guard let assembly else { return }
 
-        Task { @MainActor in
+        sensorCoreFloat?.cancel()
+        sensorCoreFloat = Task { @MainActor in
             try? await Task.sleep(for: .seconds(BoardConfig.assemblyRevealDuration))
+            guard !Task.isCancelled else { return }
+
+            isSensorCoreFloating = true
             entityFactory.floatSensorCore(in: assembly)
         }
     }
 
-    // Puts the pair back down where the rest of the sensor is being built.
+    /// Puts the pair back down where the rest of the sensor is being built.
+    /// A card dismissed before the lift has even run cancels it instead: there
+    /// is nothing up yet, and settling anyway would push the pair through the
+    /// board.
     func settleSensorCore() {
-        guard let assembly else { return }
+        sensorCoreFloat?.cancel()
+        sensorCoreFloat = nil
+
+        guard let assembly, isSensorCoreFloating else { return }
+        isSensorCoreFloating = false
         entityFactory.settleSensorCore(in: assembly)
+    }
+
+    // MARK: - Inspection
+
+    /// Floats the finished sensor off the board so it can be turned over, and
+    /// takes it back down again. The gestures are installed only once the lift
+    /// has run: they drive `ZoomableComponent` and `RotatableComponent`, whose
+    /// systems write the transform every frame, which would cancel the lift's
+    /// own animation mid-flight.
+    func setSensorInspectionEnabled(_ enabled: Bool) {
+        guard enabled != isInspectingSensor else { return }
+        isInspectingSensor = enabled
+
+        // While it is up, the hint follows the sensor itself rather than the
+        // spot on the board it lifted off.
+        anchor?.updateComponent(BoardHintComponent.self) {
+            $0.target = enabled ? assembly : boardAssemblyAnchor
+        }
+
+        if enabled {
+            liftSensorForInspection()
+        } else {
+            endSensorInspection()
+        }
+    }
+
+    private func liftSensorForInspection() {
+        guard let assembly, let arView else { return }
+
+        var lifted = assemblyRestingTransform
+        lifted.translation.y += BoardConfig.inspectFloatHeight
+        assembly.move(
+            to: lifted,
+            relativeTo: assembly.parent,
+            duration: BoardConfig.inspectFloatDuration,
+            timingFunction: .easeInOut
+        )
+
+        sensorInspectionLift?.cancel()
+        sensorInspectionLift = Task { @MainActor [weak self, weak assembly, weak arView] in
+            try? await Task.sleep(for: .seconds(BoardConfig.inspectFloatDuration))
+            guard !Task.isCancelled, let self, isInspectingSensor,
+                  let assembly, let arView
+            else { return }
+
+            assembly.components.set(ZoomableComponent(gain: BoardConfig.inspectZoomGain))
+            assembly.components.set(RotatableComponent(rotation: assembly.transform.rotation))
+            installInspectionGestures(on: arView)
+        }
+    }
+
+    // Back down where it was built, upright and at the size it was drawn.
+    private func endSensorInspection() {
+        sensorInspectionLift?.cancel()
+        sensorInspectionLift = nil
+        removeInspectionGestures()
+
+        guard let assembly else { return }
+        assembly.components.remove(ZoomableComponent.self)
+        assembly.components.remove(RotatableComponent.self)
+        assembly.move(
+            to: assemblyRestingTransform,
+            relativeTo: assembly.parent,
+            duration: BoardConfig.inspectFloatDuration,
+            timingFunction: .easeInOut
+        )
+    }
+
+    private func installInspectionGestures(on arView: ARView) {
+        guard sensorPinchRecognizer == nil, sensorDragRecognizer == nil else { return }
+
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(handleSensorPinch(_:)))
+        arView.addGestureRecognizer(pinch)
+        sensorPinchRecognizer = pinch
+
+        let drag = UIPanGestureRecognizer(target: self, action: #selector(handleSensorDrag(_:)))
+        drag.minimumNumberOfTouches = 1
+        drag.maximumNumberOfTouches = 1
+        arView.addGestureRecognizer(drag)
+        sensorDragRecognizer = drag
+    }
+
+    private func removeInspectionGestures() {
+        if let arView {
+            if let pinch = sensorPinchRecognizer { arView.removeGestureRecognizer(pinch) }
+            if let drag = sensorDragRecognizer { arView.removeGestureRecognizer(drag) }
+        }
+        sensorPinchRecognizer = nil
+        sensorDragRecognizer = nil
+    }
+
+    @objc private func handleSensorPinch(_ recognizer: UIPinchGestureRecognizer) {
+        guard let assembly else { return }
+
+        switch recognizer.state {
+        case .began:
+            sensorScaleAtStart = assembly.components[ZoomableComponent.self]?.scale ?? 1
+        case .changed:
+            onSensorZoom?()
+            let gain = assembly.components[ZoomableComponent.self]?.gain ?? BoardConfig.inspectZoomGain
+            let scale = sensorScaleAtStart * pow(Float(recognizer.scale), gain)
+            let range = BoardConfig.inspectZoomRange
+            assembly.components[ZoomableComponent.self]?.scale =
+                min(max(scale, range.lowerBound), range.upperBound)
+        default:
+            break
+        }
+    }
+
+    @objc private func handleSensorDrag(_ recognizer: UIPanGestureRecognizer) {
+        guard let assembly, recognizer.state == .changed else { return }
+        onSensorRotate?()
+
+        let translation = recognizer.translation(in: recognizer.view)
+        let sensitivity = BoardConfig.inspectRotationSensitivity
+        let yaw = simd_quatf(angle: Float(translation.x) * sensitivity, axis: [0, 1, 0])
+        let pitch = simd_quatf(angle: Float(translation.y) * sensitivity, axis: [1, 0, 0])
+
+        let current = assembly.components[RotatableComponent.self]?.rotation ?? assembly.transform.rotation
+        assembly.components[RotatableComponent.self]?.rotation = yaw * pitch * current
+        recognizer.setTranslation(.zero, in: recognizer.view)
     }
 
     private func assembledPart(_ kind: PartKind) -> Entity? {
@@ -403,12 +553,16 @@ final class MissionSceneController {
     func clear() {
         guard let arView else { return }
 
+        setSensorInspectionEnabled(false)
         arView.scene.removeEntities(with: RobotComponent.self, includingAnchor: true)
         arView.scene.removeEntities(with: BoardComponent.self)
         arView.scene.removeEntities(with: PartComponent.self)
         board = nil
         boardAssemblyAnchor = nil
         assembly = nil
+        sensorCoreFloat?.cancel()
+        sensorCoreFloat = nil
+        isSensorCoreFloating = false
         setBoardHintEnabled(false)
         anchor?.updateComponent(BoardHintComponent.self) { $0.target = nil }
         setCaptureTarget(nil)

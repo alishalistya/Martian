@@ -145,6 +145,13 @@ enum SensorAssemblyEntity {
         guard let fit = assembly.descendant(with: BayerFilterComponent.self, matching: { _ in true })
         else { return }
 
+        // First, and before anything is moved: the timeline keeps driving the
+        // transforms it animates, holding its end pose after it plays out, so
+        // the filter can only be moved back once it has stopped. Stopping it
+        // afterwards would cancel the settling moves instead — `move(to:)` is
+        // an animation on the same entities.
+        StepTimelineFactory.stopAllTimelines(in: fit)
+
         for piece in [fit, photodiode(in: assembly)].compactMap({ $0 }) {
             lift(piece, by: -floatOffset(for: piece), duration: BoardConfig.bayerSettleDuration)
         }

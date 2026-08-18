@@ -14,7 +14,8 @@ struct AssemblyOverlay: View {
     let activePart: PartKind?
     let capture: PartCaptureReading
     let collectedCount: Int
-    let isAssemblyComplete: Bool
+    let showsZoomTip: Bool
+    let showsRotateTip: Bool
     let isBoardIntroPlaying: Bool
     let aside: AssemblyAside?
     let onBeginRepair: () -> Void
@@ -119,11 +120,18 @@ struct AssemblyOverlay: View {
 
     private var stageContent: some View {
         VStack {
+            if showsZoomTip || showsRotateTip {
+                GestureTipsBar(showsZoomTip: showsZoomTip, showsRotateTip: showsRotateTip)
+                    .padding(.top, scale(DesignTokens.Spacing.xxxl))
+            }
+
             Spacer()
 
             actionControl
                 .padding(.bottom, DesignTokens.Spacing.xxxl)
         }
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsZoomTip)
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsRotateTip)
         .transition(.opacity)
     }
 
@@ -144,18 +152,10 @@ struct AssemblyOverlay: View {
                 #endif
             }
 
-        case .capturingPart, .inspectingPart:
+        // The finished sensor's own "Finish Sensor" button is tracked to where
+        // it floats, so it belongs to `MissionView` rather than to this layout.
+        case .capturingPart, .partsCollected, .inspectingPart:
             EmptyView()
-
-        case .partsCollected:
-            if isAssemblyComplete {
-                CapsuleActionButton(
-                    title: "Back to the bench",
-                    systemImage: "arrow.right",
-                    style: .primary,
-                    action: onContinue
-                )
-            }
         }
     }
 }
@@ -230,7 +230,8 @@ private struct PartTurnHintView: View {
             activePart: nil,
             capture: .unavailable,
             collectedCount: 0,
-            isAssemblyComplete: false,
+            showsZoomTip: false,
+            showsRotateTip: false,
             isBoardIntroPlaying: false,
             aside: nil,
             onBeginRepair: {},

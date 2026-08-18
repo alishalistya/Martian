@@ -29,7 +29,10 @@ struct MissionView: View {
 
             // The visor replaces the phase's own UI for as long as it is up.
             if viewModel.isRobotVisionActive {
-                RobotVisionOverlay(onBack: viewModel.exitRobotVision)
+                RobotVisionOverlay(
+                    line: viewModel.robotVisionLine,
+                    onBack: viewModel.exitRobotVision
+                )
             } else {
                 phaseContent
             }
@@ -39,6 +42,10 @@ struct MissionView: View {
             #endif
 
             assembleHint
+
+            if !viewModel.isRobotVisionActive {
+                finishSensorButton
+            }
 
             if viewModel.missionPhase.usesAR, viewModel.showsToolbox, !viewModel.isRobotVisionActive {
                 // No horizontal padding: at full width the bar already fills a large iPad.
@@ -65,6 +72,7 @@ struct MissionView: View {
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.isRobotVisionActive)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.currentAside)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.isInspectingSensor)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.tapPrompt.isVisible)
     }
 
@@ -75,7 +83,7 @@ struct MissionView: View {
     @ViewBuilder
     private var assembleHint: some View {
         if viewModel.missionPhase == .assembly, !viewModel.isRobotVisionActive,
-           viewModel.assembleHint.isOnScreen {
+           !viewModel.isInspectingSensor, viewModel.assembleHint.isOnScreen {
             AssembleHereBadge()
                 .position(
                     x: viewModel.assembleHint.point.x,
@@ -83,6 +91,36 @@ struct MissionView: View {
                 )
                 .ignoresSafeArea()
         }
+    }
+
+    /// Ends the assembly, from over the sensor it finishes. The scene tracks
+    /// the same anchor the badge used, so the button follows the sensor as it
+    /// floats — but it is something to tap, so it is laid out *inside* the safe
+    /// area: the point arrives in the window's coordinates, so the layer's own
+    /// origin comes off it and the result is kept clear of the edges.
+    @ViewBuilder
+    private var finishSensorButton: some View {
+        if viewModel.isInspectingSensor, viewModel.assembleHint.isOnScreen {
+            GeometryReader { proxy in
+                PillButton(title: "Finish Sensor", action: viewModel.advanceMissionPhase)
+                    .position(finishSensorPoint(in: proxy))
+            }
+            .transition(.opacity)
+        }
+    }
+
+    private func finishSensorPoint(in proxy: GeometryProxy) -> CGPoint {
+        let frame = proxy.frame(in: .global)
+        let margin = scale(80)
+        let point = CGPoint(
+            x: viewModel.assembleHint.point.x - frame.minX,
+            y: viewModel.assembleHint.point.y - frame.minY - scale(80)
+        )
+
+        return CGPoint(
+            x: min(max(point.x, margin), max(frame.width - margin, margin)),
+            y: min(max(point.y, margin), max(frame.height - margin, margin))
+        )
     }
 
     @ViewBuilder
@@ -112,7 +150,8 @@ struct MissionView: View {
                 activePart: viewModel.activePart,
                 capture: viewModel.partCapture,
                 collectedCount: viewModel.collectedComponentCount,
-                isAssemblyComplete: viewModel.isAssemblyComplete,
+                showsZoomTip: viewModel.showsZoomTip,
+                showsRotateTip: viewModel.showsRotateTip,
                 isBoardIntroPlaying: viewModel.isBoardIntroPlaying,
                 aside: viewModel.currentAside,
                 onBeginRepair: viewModel.beginRepair,
