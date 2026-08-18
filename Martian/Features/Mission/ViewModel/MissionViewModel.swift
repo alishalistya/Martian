@@ -27,6 +27,11 @@ final class MissionViewModel {
     private(set) var isRobotVisionActive: Bool = false
     private(set) var isBoardIntroPlaying: Bool = false
     private(set) var collectedParts: [PartKind] = []
+    private(set) var assembledParts: Set<PartKind> = []
+
+    /// The robot's asides, waiting their turn: the chips becoming the one
+    /// filter, and the filter meeting the photodiode it belongs on.
+    private(set) var pendingAsides: [AssemblyAside] = []
 
     // The part being captured right now, and the entity it lives on.
     private(set) var activePart: PartKind?
@@ -79,15 +84,40 @@ final class MissionViewModel {
     var currentGreetingLine: String { GreetingScript.pages[greetingPage] }
     var isLastGreetingPage: Bool { greetingPage == GreetingScript.pages.count - 1 }
 
-    // The robot pulses only while its greeting is the one asking to be tapped.
+    // The robot pulses while something is asking for a tap on it: its greeting's
+    // last page, and every card asking the user to look through its eyes again.
     private var wantsTapPrompt: Bool {
-        missionPhase == .calibration && isRobotPlaced && isLastGreetingPage && !isRobotVisionActive
+        guard isRobotPlaced, !isRobotVisionActive else { return false }
+
+        if currentAside?.awaitsRobotTap == true { return true }
+        return missionPhase == .calibration && isLastGreetingPage
+    }
+
+    // What the sensor can do with the parts it has — the assembly is the only
+    // phase where that changes; before it, the robot is simply colour-blind.
+    private var robotVisionMode: RobotVisionMode {
+        missionPhase == .assembly ? RobotVisionMode(assembledParts: assembledParts) : .colorBlind
     }
 
     var collectedComponentCount: Int { collectedParts.count }
 
-    // Nothing to hold until the hunt starts, so the bar stays out of the way.
-    var showsToolbox: Bool { assemblyStage >= .searchingForParts }
+    // The card the robot is showing right now, if it is showing one.
+    var currentAside: AssemblyAside? { pendingAsides.first }
+
+    // Nothing to hold until the hunt starts, so the bar stays out of the way —
+    // and it steps aside again while the robot talks over an assembled part.
+    var showsToolbox: Bool { assemblyStage >= .searchingForParts && currentAside == nil }
+
+    // Drag-and-drop onto the board opens up as soon as there is a part in hand,
+    // and stays open until the hunt is running out a capture.
+    var isAssemblyEnabled: Bool {
+        currentAside == nil
+            && (assemblyStage == .searchingForParts || assemblyStage == .partsCollected)
+    }
+    var isAssemblyComplete: Bool { assembledParts.count == PartKind.allCases.count }
+
+    // Where to show the "Assemble Here!" hint, tracked from the board's own anchor.
+    var assembleHint: BoardHintReading { scene.readings.boardHint }
 
     // nil once the part is on screen — there is nothing left to point at.
     var partTurnHint: TurnHint? {
@@ -150,6 +180,8 @@ final class MissionViewModel {
         explainStep = 1
         showsGestureTips = false
         collectedParts = []
+        assembledParts = []
+        pendingAsides = []
         activePart = nil
         activePartEntity = nil
         missionPhase = .calibration
@@ -215,7 +247,7 @@ final class MissionViewModel {
         guard isRobotPlaced, !isRobotVisionActive else { return }
 
         isRobotVisionActive = true
-        scene.setMonoVisionEnabled(true)
+        scene.setRobotVision(robotVisionMode)
         // Order matters: the prompt is gated on the robot, so it goes off first.
         syncTapPrompt()
         scene.setRobotHidden(true)
@@ -225,8 +257,15 @@ final class MissionViewModel {
         guard isRobotVisionActive else { return }
 
         isRobotVisionActive = false
-        scene.setMonoVisionEnabled(false)
+        scene.setRobotVision(nil)
         scene.setRobotHidden(false)
+
+        // The card that sent the user in is answered by coming back out.
+        if currentAside?.awaitsRobotTap == true {
+            dismissAside()
+            return
+        }
+
         syncTapPrompt()
         // Seeing what the robot sees is what the greeting was asking for, so
         // coming back from it is what hands calibration over.
@@ -288,6 +327,77 @@ final class MissionViewModel {
         endCapture(returningTo: isLastPart ? .partsCollected : .searchingForParts)
     }
 
+    // Dragged out of the toolbox and dropped: assembles onto the board if the
+    // drop landed there, and stays put in the toolbox otherwise.
+    @discardableResult
+    func attemptAssemble(_ kind: PartKind, at point: CGPoint) -> Bool {
+        guard isAssemblyEnabled,
+              collectedParts.contains(kind),
+              !assembledParts.contains(kind),
+              scene.isBoard(at: point)
+        else { return false }
+
+        assembledParts.insert(kind)
+        syncBoardHint()
+
+        // The last chip in turns all four into the one filter they really are,
+        // so it drops in as the filter rather than as itself.
+        if PartKind.filterChips.contains(kind), assembledParts.isSuperset(of: PartKind.filterChips) {
+            scene.showBayerFilter()
+            enqueueAside(.bayerFilter)
+        } else {
+            scene.assemblePart(kind)
+        }
+
+        // The filter belongs on the photodiode, so the two together are the
+        // moment worth stopping for — whichever of them lands last. Both asides
+        // can be raised by the one drop, and then they queue up.
+        if isSensorCorePart(kind), isSensorCoreAssembled {
+            enqueueAside(.sensorCore)
+        }
+
+        // Last, so the robot finishes talking about the part before asking to
+        // be looked through: every drop changes what its sensor can see.
+        enqueueAside(.checkVision(isFirst: assembledParts.count == 1))
+        return true
+    }
+
+    // "Continue" on an aside: whatever it put in the air comes back down, and
+    // the next card takes its place — the hunt resumes once there is none.
+    func dismissAside() {
+        guard !pendingAsides.isEmpty else { return }
+
+        if pendingAsides.removeFirst() == .sensorCore {
+            scene.settleSensorCore()
+        }
+        if let next = pendingAsides.first { beginAside(next) }
+        syncTapPrompt()
+    }
+
+    private func enqueueAside(_ aside: AssemblyAside) {
+        pendingAsides.append(aside)
+        if pendingAsides.count == 1 {
+            beginAside(aside)
+            syncTapPrompt()
+        }
+    }
+
+    // The scene side of an aside runs as its card reaches the front, not as it
+    // is queued, so the pair lifts under the card that talks about it.
+    private func beginAside(_ aside: AssemblyAside) {
+        guard aside == .sensorCore else { return }
+        scene.floatSensorCore()
+    }
+
+    // Only these drops can complete the core, so only these can raise the aside.
+    private func isSensorCorePart(_ kind: PartKind) -> Bool {
+        kind == .photodiode || PartKind.filterChips.contains(kind)
+    }
+
+    private var isSensorCoreAssembled: Bool {
+        assembledParts.contains(.photodiode) && assembledParts.isSuperset(of: PartKind.filterChips)
+    }
+
     // The user backed out of a capture; the part stays where it is.
     func cancelCapture() {
         guard assemblyStage == .capturingPart else { return }
@@ -312,7 +422,14 @@ final class MissionViewModel {
 
         assemblyStage = stage
         scene.setPartHuntEnabled(stage.isHuntingParts)
+        syncBoardHint()
         return true
+    }
+
+    // The hint disappears the moment the board has its first part, or once
+    // dragging closes back up (mid-capture, or before the hunt has started).
+    private func syncBoardHint() {
+        scene.setBoardHintEnabled(isAssemblyEnabled && assembledParts.isEmpty)
     }
 
     // MARK: - How It Works flow
@@ -395,6 +512,15 @@ final class MissionViewModel {
     func handleWorldTap(at point: CGPoint) {
         // The visor owns the screen; only its Back button leaves.
         guard !isRobotVisionActive else { return }
+
+        // Likewise the robot's asides: a tap behind one must not start a
+        // capture. A card asking to be tapped is the exception, and only for
+        // the robot itself.
+        if let aside = currentAside {
+            guard aside.awaitsRobotTap, scene.isRobot(at: point) else { return }
+            enterRobotVision()
+            return
+        }
 
         if missionPhase.allowsPlacement, !isRobotPlaced {
             Task { await placeRobot() }

@@ -48,6 +48,17 @@ extension Entity {
         return nil
     }
 
+    /// This entity or the first descendant carrying the component. Unlike
+    /// `Scene.entities(with:)` it walks the children itself, so it still finds
+    /// an entity that has been switched off — a scene query skips those.
+    func descendant<T: Component>(with type: T.Type, matching match: (T) -> Bool) -> Entity? {
+        if let component = components[type], match(component) { return self }
+        for child in children {
+            if let found = child.descendant(with: type, matching: match) { return found }
+        }
+        return nil
+    }
+
     // This entity or the nearest ancestor carrying the component.
     func ancestor<T: Component>(with type: T.Type) -> Entity? {
         var node: Entity? = self

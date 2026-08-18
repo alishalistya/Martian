@@ -43,4 +43,27 @@ enum BoardConfig {
 
     static let focusMoveDuration: TimeInterval = 0.9
     static let returnDuration: TimeInterval = 0.8
+
+    // MARK: - Assembly
+
+    // How wide the assembled sensor stands on the board, longest edge first.
+    static let assemblySize: Float = 0.09
+
+    // How a dropped part arrives: from small, and from a little way above.
+    static let assemblyRevealDuration: TimeInterval = 0.35
+    static let assemblyRevealScale: Float = 0.4
+    static let assemblyDropHeight: Float = 0.03
+
+    // How long the Bayer filter takes to settle back after its timeline pops it up.
+    static let bayerSettleDuration: TimeInterval = 0.6
+
+    // How far the photodiode and its filter lift off the board when they meet,
+    // and how long that takes.
+    static let sensorCoreFloatHeight: Float = 0.05
+    static let sensorCoreFloatDuration: TimeInterval = 0.8
+
+    // How much of the photodiode's die the filter covers, and how far it floats
+    // above it, as a multiple of the die's own height.
+    static let bayerFilterCoverage: Float = 1
+    static let bayerFilterLift: Float = 0
 }

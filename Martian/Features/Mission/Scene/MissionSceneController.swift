@@ -25,6 +25,11 @@ final class MissionSceneController {
     private weak var board: Entity?
     private var boardRestingTransform = Transform()
 
+    // The board's own mount point, found once when it lands, and the sensor
+    // standing on it — built whole, revealed one part at a time.
+    private weak var boardAssemblyAnchor: Entity?
+    private weak var assembly: Entity?
+
     init(entityFactory: EntityFactory) {
         self.entityFactory = entityFactory
     }
@@ -52,6 +57,9 @@ final class MissionSceneController {
         anchor.components.set(
             PartCaptureComponent(arView: arView, readings: readings)
         )
+        anchor.components.set(
+            BoardHintComponent(arView: arView, readings: readings)
+        )
 
         arView.scene.addAnchor(anchor)
         self.anchor = anchor
@@ -74,6 +82,12 @@ final class MissionSceneController {
     func setPartHuntEnabled(_ enabled: Bool) {
         anchor?.updateComponent(PartHuntComponent.self) { $0.isEnabled = enabled }
         if !enabled { readings.partGaze = .unavailable }
+    }
+
+    // The "Assemble Here!" hint, tracked from the board's own assembly anchor.
+    func setBoardHintEnabled(_ enabled: Bool) {
+        anchor?.updateComponent(BoardHintComponent.self) { $0.isEnabled = enabled }
+        if !enabled { readings.boardHint = .unavailable }
     }
 
     /// Runs the reticle for How It Works, where any surface is a valid colour to
@@ -99,14 +113,15 @@ final class MissionSceneController {
         }
     }
 
-    /// Shows the world the way the robot sees it: no colour at all.
-    func setMonoVisionEnabled(_ enabled: Bool) {
+    /// Shows the world the way the robot's sensor reads it right now; `nil` is
+    /// the user's own view back.
+    func setRobotVision(_ mode: RobotVisionMode?) {
         guard let arView else { return }
 
-        if enabled {
-            MonoVisionEffect.install(on: arView)
+        if let mode {
+            RobotVisionEffect.install(on: arView, mode: mode)
         } else {
-            MonoVisionEffect.remove(from: arView)
+            RobotVisionEffect.remove(from: arView)
         }
     }
 
@@ -193,7 +208,37 @@ final class MissionSceneController {
 
         self.board = board
         boardRestingTransform = resting
+        // The board's asset names the spot; without it, its own origin will do.
+        let assemblyAnchor = board.descendant(named: MartianScene.boardAssemblyAnchor) ?? board
+        boardAssemblyAnchor = assemblyAnchor
+        anchor.updateComponent(BoardHintComponent.self) { $0.target = assemblyAnchor }
+
+        await addAssembly(to: assemblyAnchor, on: board)
         try? await Task.sleep(for: .seconds(BoardConfig.revealDuration))
+    }
+
+    /// Stands the sensor on the board's mount point, every part of it hidden
+    /// until it is dropped in. It hangs off a wrapper rather than the anchor
+    /// directly because the anchor inherits the board's normalising scale and
+    /// the table asset's authored Z-up correction: cancelling both leaves the
+    /// sensor upright and in metres, while still riding along with the board.
+    /// Both are measured against the board's own root, which is upright and
+    /// unscaled — measuring against the world would read whatever pose the
+    /// board's arrival or its focus animation happens to be passing through.
+    private func addAssembly(to assemblyAnchor: Entity, on board: Entity) async {
+        let frame = Entity()
+        frame.name = "SensorAssemblyFrame"
+        assemblyAnchor.addChild(frame)
+
+        frame.transform = Transform(
+            scale: SIMD3<Float>(repeating: 1) / assemblyAnchor.scale(relativeTo: board),
+            rotation: assemblyAnchor.orientation(relativeTo: board).inverse,
+            translation: .zero
+        )
+
+        let assembly = await entityFactory.makeSensorAssembly()
+        frame.addChild(assembly)
+        self.assembly = assembly
     }
 
     /// Pulls the user's focus to the board. The camera in an AR session is the
@@ -274,6 +319,70 @@ final class MissionSceneController {
         part.removeFromParent()
     }
 
+    /// Shows the part that was dropped on the board. Nothing is positioned
+    /// here: the whole sensor was built with every part in its authored place,
+    /// so assembling one is only a matter of switching it on and letting it
+    /// drop the last of the way in.
+    func assemblePart(_ kind: PartKind) {
+        guard let part = assembledPart(kind) else { return }
+        revealPiece(part)
+    }
+
+    /// Swaps the four filter chips for the one Bayer filter they make together,
+    /// which is what the finished sensor carries, on top of the photodiode.
+    func showBayerFilter() {
+        guard let assembly,
+              let filter = assembly.descendant(with: BayerFilterComponent.self, matching: { _ in true })
+        else { return }
+
+        for kind in PartKind.filterChips {
+            assembledPart(kind)?.isEnabled = false
+        }
+        filter.isEnabled = true
+    }
+
+    /// Lifts the photodiode and its filter into the air, once both are on the
+    /// board, so the robot can talk about them. Waits out the arriving piece's
+    /// own drop first, or the two animations would fight over it.
+    func floatSensorCore() {
+        guard let assembly else { return }
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(BoardConfig.assemblyRevealDuration))
+            entityFactory.floatSensorCore(in: assembly)
+        }
+    }
+
+    // Puts the pair back down where the rest of the sensor is being built.
+    func settleSensorCore() {
+        guard let assembly else { return }
+        entityFactory.settleSensorCore(in: assembly)
+    }
+
+    private func assembledPart(_ kind: PartKind) -> Entity? {
+        assembly?.descendant(with: AssembledPartComponent.self, matching: { $0.kind == kind })
+    }
+
+    // Drops a piece of the sensor in from a little above, small to full size.
+    private func revealPiece(_ piece: Entity) {
+        // The pieces sit inside the sensor's own normalising scale, so the drop
+        // is divided back out of it to stay the height in metres it is written as.
+        let contentScale = max(piece.parent?.scale.y ?? 1, .ulpOfOne)
+        let resting = piece.transform
+        var arriving = resting
+        arriving.scale *= BoardConfig.assemblyRevealScale
+        arriving.translation.y += BoardConfig.assemblyDropHeight / contentScale
+
+        piece.transform = arriving
+        piece.isEnabled = true
+        piece.move(
+            to: resting,
+            relativeTo: piece.parent,
+            duration: BoardConfig.assemblyRevealDuration,
+            timingFunction: .easeOut
+        )
+    }
+
     /// Where a scattered part lands: fanned around the shoulder of whoever is
     /// holding the phone right now, each one at its own distance and height.
     private func partSpawnTransform(index: Int, of count: Int) -> Transform {
@@ -303,8 +412,12 @@ final class MissionSceneController {
         arView.scene.removeEntities(with: BoardComponent.self)
         arView.scene.removeEntities(with: PartComponent.self)
         board = nil
+        boardAssemblyAnchor = nil
+        assembly = nil
+        setBoardHintEnabled(false)
+        anchor?.updateComponent(BoardHintComponent.self) { $0.target = nil }
         setCaptureTarget(nil)
-        setMonoVisionEnabled(false)
+        setRobotVision(nil)
         outlines.removeAll()
 
         readings.reticle = .unavailable
@@ -323,6 +436,12 @@ final class MissionSceneController {
     func isRobot(at point: CGPoint) -> Bool {
         guard let tapped = arView?.entity(at: point) else { return false }
         return tapped.ancestor(with: RobotComponent.self) != nil
+    }
+
+    // True when the point landed on the board — where a dragged part assembles.
+    func isBoard(at point: CGPoint) -> Bool {
+        guard let tapped = arView?.entity(at: point) else { return false }
+        return tapped.ancestor(with: BoardComponent.self) != nil
     }
 
     // MARK: - Orientation

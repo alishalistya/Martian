@@ -14,10 +14,13 @@ struct AssemblyOverlay: View {
     let activePart: PartKind?
     let capture: PartCaptureReading
     let collectedCount: Int
+    let isAssemblyComplete: Bool
     let isBoardIntroPlaying: Bool
+    let aside: AssemblyAside?
     let onBeginRepair: () -> Void
     let onBeginPartHunt: () -> Void
     let onCancelCapture: () -> Void
+    let onDismissAside: () -> Void
     let onContinue: () -> Void
 
     private enum BoardPage: Equatable {
@@ -32,6 +35,8 @@ struct AssemblyOverlay: View {
     var body: some View {
         if stage == .capturingPart, let activePart {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
+        } else if let aside {
+            asideContent(aside)
         } else if stage == .intro {
             introContent
         } else if stage == .boardPlaced {
@@ -47,6 +52,21 @@ struct AssemblyOverlay: View {
             nextTitle: "Let's fix it!",
             showsNextButton: true,
             onNext: onBeginRepair
+        )
+        .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
+        .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .transition(.opacity)
+    }
+
+    // The robot stops the hunt to talk about what just landed on the board.
+    // A card that asks to be tapped shows no button — the robot itself is it.
+    private func asideContent(_ aside: AssemblyAside) -> some View {
+        DialogueBox(
+            text: aside.line,
+            nextTitle: "Continue",
+            showsNextButton: !aside.awaitsRobotTap,
+            onNext: onDismissAside
         )
         .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
         .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
@@ -125,12 +145,14 @@ struct AssemblyOverlay: View {
             EmptyView()
 
         case .partsCollected:
-            CapsuleActionButton(
-                title: "Back to the bench",
-                systemImage: "arrow.right",
-                style: .primary,
-                action: onContinue
-            )
+            if isAssemblyComplete {
+                CapsuleActionButton(
+                    title: "Back to the bench",
+                    systemImage: "arrow.right",
+                    style: .primary,
+                    action: onContinue
+                )
+            }
         }
     }
 }
@@ -205,10 +227,13 @@ private struct PartTurnHintView: View {
             activePart: nil,
             capture: .unavailable,
             collectedCount: 0,
+            isAssemblyComplete: false,
             isBoardIntroPlaying: false,
+            aside: nil,
             onBeginRepair: {},
             onBeginPartHunt: {},
             onCancelCapture: {},
+            onDismissAside: {},
             onContinue: {}
         )
     }

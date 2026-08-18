@@ -13,6 +13,9 @@ protocol EntityFactory {
     func makeReticle() -> Entity
     func makeBoard() async -> Entity
     func makePart(_ kind: PartKind) async -> Entity
+    func makeSensorAssembly() async -> Entity
 
     func startIdleAnimation(on robot: Entity)
+    func floatSensorCore(in assembly: Entity)
+    func settleSensorCore(in assembly: Entity)
 }

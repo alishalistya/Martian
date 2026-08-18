@@ -25,7 +25,19 @@ struct MartianEntityFactory: EntityFactory {
         await PartEntity.make(kind)
     }
 
+    func makeSensorAssembly() async -> Entity {
+        await SensorAssemblyEntity.make()
+    }
+
     func startIdleAnimation(on robot: Entity) {
         RobotEntity.loopIdleAnimation(on: robot)
+    }
+
+    func floatSensorCore(in assembly: Entity) {
+        SensorAssemblyEntity.floatSensorCore(in: assembly)
+    }
+
+    func settleSensorCore(in assembly: Entity) {
+        SensorAssemblyEntity.settleSensorCore(in: assembly)
     }
 }

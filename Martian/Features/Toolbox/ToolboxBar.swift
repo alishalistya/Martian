@@ -8,16 +8,25 @@
 import SwiftUI
 
 /// The always-on inventory: one slot per part, its outline filling in with colour
-/// as the part is collected.
+/// as the part is collected, and dragged out again to assemble it on the board.
 struct ToolboxBar: View {
     let collectedParts: [PartKind]
+    var assembledParts: Set<PartKind> = []
+    var isAssemblyEnabled: Bool = false
+    var onDrop: (PartKind, CGPoint) -> Bool = { _, _ in false }
 
     @Environment(\.layoutScale) private var scale
 
     var body: some View {
         HStack(spacing: scale(16)) {
             ForEach(PartKind.allCases) { part in
-                ToolboxSlot(part: part, isCollected: collectedParts.contains(part))
+                ToolboxSlot(
+                    part: part,
+                    isCollected: collectedParts.contains(part),
+                    isAssembled: assembledParts.contains(part),
+                    isDraggable: isAssemblyEnabled,
+                    onDrop: onDrop
+                )
             }
         }
         .padding(scale(16))
@@ -57,10 +66,13 @@ struct ToolboxBar: View {
 }
 
 /// One toolbox space: the part's dashed outline until it is found, its full-colour
-/// art after.
+/// art after — and back to the outline once it is assembled on the board.
 private struct ToolboxSlot: View {
     let part: PartKind
     let isCollected: Bool
+    let isAssembled: Bool
+    let isDraggable: Bool
+    let onDrop: (PartKind, CGPoint) -> Bool
 
     // The space itself, and how far the artwork sits in from its edge.
     private let side: CGFloat = 96
@@ -71,6 +83,11 @@ private struct ToolboxSlot: View {
     private let collectedArtworkScale: CGFloat = 0.7
 
     @Environment(\.layoutScale) private var scale
+    @GestureState private var dragTranslation: CGSize = .zero
+    @State private var isDragging = false
+
+    // A part that has already landed on the board leaves its space behind.
+    private var isFilled: Bool { isCollected && !isAssembled }
 
     var body: some View {
         RoundedRectangle(cornerRadius: scale(25), style: .continuous)
@@ -86,24 +103,48 @@ private struct ToolboxSlot: View {
             )
             .overlay(content)
             .frame(width: scale(side), height: scale(side))
+            // Lifts the whole slot, so a part dragged out of it is drawn over
+            // its neighbours rather than behind the ones to its right.
+            .zIndex(isDragging ? 1 : 0)
     }
 
     // Both are drawn and cross-faded, so finding a part reads as it filling in.
     private var content: some View {
         ZStack {
-            artwork(part.outlineImageName).opacity(isCollected ? 0 : 1)
+            artwork(part.outlineImageName).opacity(isFilled ? 0 : 1)
             artwork(part.collectedImageName)
                 .scaleEffect(collectedArtworkScale)
-                .opacity(isCollected ? 1 : 0)
+                .opacity(isFilled ? 1 : 0)
+                .offset(dragTranslation)
+                .scaleEffect(isDragging ? 1.15 : 1)
+                .animation(.spring(duration: DesignTokens.Motion.quick), value: isDragging)
+                // Follows the finger exactly, and springs home if it is dropped
+                // anywhere but the board.
+                .animation(isDragging ? nil : .spring(duration: DesignTokens.Motion.standard),
+                           value: dragTranslation)
         }
         .padding(scale(artworkInset))
-        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isCollected)
+        .contentShape(Rectangle())
+        .gesture(isDraggable && isFilled ? dragGesture(for: part) : nil)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isFilled)
     }
 
     private func artwork(_ name: String) -> some View {
         Image(name)
             .resizable()
             .scaledToFit()
+    }
+
+    private func dragGesture(for part: PartKind) -> some Gesture {
+        DragGesture(minimumDistance: 2, coordinateSpace: .global)
+            .updating($dragTranslation) { value, translation, _ in
+                translation = value.translation
+            }
+            .onChanged { _ in isDragging = true }
+            .onEnded { value in
+                isDragging = false
+                _ = onDrop(part, value.location)
+            }
     }
 
     // Recessed: shaded under the top lip, lit along the bottom.
@@ -123,7 +164,7 @@ private struct ToolboxSlot: View {
         Color.black.ignoresSafeArea()
         VStack {
             Spacer()
-            ToolboxBar(collectedParts: [.ledLights, .photodiode])
+            ToolboxBar(collectedParts: [.ledLights, .photodiode], isAssemblyEnabled: true)
         }
     }
     .measureViewport()
