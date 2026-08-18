@@ -27,6 +27,18 @@ struct MissionView: View {
                     .transition(.opacity)
             }
 
+            // Score: zero-sized views whose only job is to own a looping track for
+            // exactly as long as its beat lasts.
+            if viewModel.isHuntMusicPlaying {
+                Color.clear.frame(width: 0, height: 0)
+                    .loopingSound("component_searching", volume: 0.1)
+            }
+
+            if viewModel.isExplainerMusicPlaying {
+                Color.clear.frame(width: 0, height: 0)
+                    .loopingSound("how_it_works", volume: 0.2)
+            }
+
             // The visor replaces the phase's own UI for as long as it is up.
             if viewModel.isRobotVisionActive {
                 RobotVisionOverlay(
