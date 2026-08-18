@@ -19,6 +19,11 @@ enum PartKind: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    // The four that stop being separate parts once they are all assembled.
+    static let filterChips: Set<PartKind> = [
+        .filterChipRed, .filterChipGreen, .filterChipBlue, .filterChipClear
+    ]
+
     // The prims to load out of the shared scene. Header pins A and B come in
     // as one hunted unit, so this is a list rather than a single name.
     var prims: [String] {

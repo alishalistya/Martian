@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MissionView: View {
     @State private var viewModel = MissionViewModel()
+    @Environment(\.layoutScale) private var scale
 
     var body: some View {
         ZStack {
@@ -37,9 +38,16 @@ struct MissionView: View {
             debugPhaseSkip
             #endif
 
+            assembleHint
+
             if viewModel.missionPhase.usesAR, viewModel.showsToolbox, !viewModel.isRobotVisionActive {
                 // No horizontal padding: at full width the bar already fills a large iPad.
-                ToolboxBar(collectedParts: viewModel.collectedParts)
+                ToolboxBar(
+                    collectedParts: viewModel.collectedParts,
+                    assembledParts: viewModel.assembledParts,
+                    isAssemblyEnabled: viewModel.isAssemblyEnabled,
+                    onDrop: viewModel.attemptAssemble
+                )
                     .padding(.bottom)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
@@ -57,7 +65,25 @@ struct MissionView: View {
         .animation(.spring(duration: DesignTokens.Motion.standard), value: viewModel.howItWorksStage)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.isPlacementAllowed)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.isRobotVisionActive)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: viewModel.currentAside)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: viewModel.tapPrompt.isVisible)
+    }
+
+    /// Points at where the sensor is assembled, until the first part lands.
+    /// Full-bleed: the scene projects the anchor into `ARView.bounds`, which is
+    /// the whole window, so anything laid out inside the safe area would sit
+    /// off by its insets. Artwork only, so bleeding under them is allowed.
+    @ViewBuilder
+    private var assembleHint: some View {
+        if viewModel.missionPhase == .assembly, !viewModel.isRobotVisionActive,
+           viewModel.assembleHint.isOnScreen {
+            AssembleHereBadge()
+                .position(
+                    x: viewModel.assembleHint.point.x,
+                    y: viewModel.assembleHint.point.y - scale(60)
+                )
+                .ignoresSafeArea()
+        }
     }
 
     @ViewBuilder
@@ -87,11 +113,14 @@ struct MissionView: View {
                 activePart: viewModel.activePart,
                 capture: viewModel.partCapture,
                 collectedCount: viewModel.collectedComponentCount,
+                isAssemblyComplete: viewModel.isAssemblyComplete,
                 isBoardIntroPlaying: viewModel.isBoardIntroPlaying,
+                aside: viewModel.currentAside,
                 onBeginRepair: viewModel.beginRepair,
                 onBeginPartHunt: viewModel.beginPartHunt,
                 onCancelCapture: viewModel.cancelCapture,
                 onDismissInspection: viewModel.dismissPartInspection,
+                onDismissAside: viewModel.dismissAside,
                 onContinue: viewModel.advanceMissionPhase
             )
         case .howItWorks:

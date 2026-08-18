@@ -15,9 +15,10 @@ enum PartEntity {
     /// one unit — so every loaded prim goes into a shared content container.
     static func make(_ kind: PartKind) async -> Entity {
         let content = Entity()
+        let loaded = await MartianScene.loadPrims(kind.prims)
         for prim in kind.prims {
-            guard let loaded = await MartianScene.loadPrim(prim) else { continue }
-            content.addChild(loaded)
+            guard let entity = loaded[prim] else { continue }
+            content.addChild(entity)
         }
 
         guard !content.children.isEmpty else {
