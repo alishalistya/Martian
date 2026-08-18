@@ -15,7 +15,6 @@ struct StoryScreen: View {
     let isScenePlaying: Bool
     let onSceneFinished: () -> Void
     let onContinue: () -> Void
-    let onSkip: () -> Void
 
     @Environment(\.layoutScale) private var scale
 
@@ -24,9 +23,11 @@ struct StoryScreen: View {
             storyContent
 
             // A layer of its own, so the artwork can bleed under the safe area
-            // while the control stays clear of it — and so the tap-anywhere
-            // below does not swallow it, in sight or in VoiceOver.
-            skipButton
+            // while the control stays clear of it — and so it stays reachable
+            // in VoiceOver, which collapses the content layer into one element.
+            if isScenePlaying {
+                skipButton
+            }
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: line)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isScenePlaying)
@@ -43,17 +44,17 @@ struct StoryScreen: View {
             }
         }
         .contentShape(Rectangle())
-        // A tap skips the scene, then pages the story on.
-        .onTapGesture { isScenePlaying ? onSceneFinished() : onContinue() }
+        // The scene is watched, not tapped through — only Skip leaves it early.
+        .onTapGesture { if !isScenePlaying { onContinue() } }
         .accessibilityElement()
         .accessibilityLabel(isScenePlaying ? "Opening scene" : line)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(isScenePlaying ? "Skips the scene." : "Continues the story.")
+        .accessibilityAddTraits(isScenePlaying ? [] : .isButton)
+        .accessibilityHint(isScenePlaying ? "" : "Continues the story.")
     }
 
-    /// Leaves the opening entirely — the tap-anywhere only pages it forward.
+    /// The only way out of the scene before it ends; it lands on the story page.
     private var skipButton: some View {
-        PillButton(title: "Skip", style: .secondary, trailingSymbol: "forward.fill", action: onSkip)
+        PillButton(title: "Skip", style: .secondary, trailingSymbol: "forward.fill", action: onSceneFinished)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .padding(scale(DesignTokens.Spacing.xl))
             .accessibilityHint("Skips the opening story.")
@@ -89,8 +90,7 @@ struct StoryScreen: View {
         line: StoryScript.pages.last ?? "",
         isScenePlaying: false,
         onSceneFinished: {},
-        onContinue: {},
-        onSkip: {}
+        onContinue: {}
     )
     .measureViewport()
 }

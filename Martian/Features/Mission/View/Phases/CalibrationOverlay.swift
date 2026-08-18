@@ -21,9 +21,7 @@ struct CalibrationOverlay: View {
 
     var body: some View {
         if !isCoachingActive {
-            VStack {
-                Spacer()
-
+            Group {
                 switch phase {
                 case .placed:
                     DialogueBox(
@@ -44,6 +42,7 @@ struct CalibrationOverlay: View {
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .transition(.opacity)
         }
     }

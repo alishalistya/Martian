@@ -166,14 +166,6 @@ final class MissionViewModel {
         isStoryScenePlaying = false
     }
 
-    // Leaves the whole opening — scene and pages alike — for calibration.
-    func skipStory() {
-        guard missionPhase == .story else { return }
-
-        isStoryScenePlaying = false
-        advanceMissionPhase()
-    }
-
     // The story's last page hands over to calibration.
     func advanceStory() {
         guard storyPage + 1 < StoryScript.pages.count else {
