@@ -101,7 +101,7 @@ private struct DialogueFrame: View {
 
                 TrailingBracket(cornerRadius: scale(33), leadingInset: scale(40))
                     .stroke(accent, style: StrokeStyle(lineWidth: scale.stroke(lineWidth), lineCap: .round))
-                    .frame(width: bracketWidth, height: h * 0.30)
+                    .frame(width: bracketWidth, height: h * 0.40)
                     .offset(x: w - bracketWidth + scale(bracketInset), y: -scale(bracketInset))
             }
         }
@@ -196,7 +196,7 @@ struct DialogueBox: View {
 
     var accent: Color = Palette.accentDefault
     var cardColor: Color = Palette.backgroundOverlay
-    var avatarSize: CGFloat = 200
+    var avatarSize: CGFloat = 120
     var cornerRadius: CGFloat = 23
 
     var onNext: (() -> Void)? = nil
@@ -211,8 +211,8 @@ struct DialogueBox: View {
     @Environment(\.layoutScale) private var scale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    private let titleOverhang: CGFloat = 26
-    private let buttonOverhang: CGFloat = 30
+    private let titleOverhang: CGFloat = 18
+    private let buttonOverhang: CGFloat = 24
 
     /// What overhangs the card's bottom edge; a reset drawn inside it does not.
     private var showsActions: Bool { showsNextButton || showsOverhangingReset }
@@ -253,8 +253,7 @@ struct DialogueBox: View {
             .multilineTextAlignment(textAlignment)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: frameAlignment)
-            .padding(.horizontal, scale(40))
-            .padding(.vertical, scale(showsTitle || showsActions || showsInsetReset ? 50 : 40))
+            .padding(scale(30))
             .background(cardColor, in: RoundedRectangle(cornerRadius: scale(cornerRadius)))
             .overlay(DialogueFrame(accent: accent, cornerRadius: cornerRadius))
             .overlay(alignment: .topTrailing) {
@@ -312,8 +311,8 @@ struct DialogueBox: View {
             Image(systemName: resetSymbol)
                 .font(Typography.caption(scale).bold())
                 .foregroundStyle(Palette.textPrimary)
-                .frame(width: scale(30), height: scale(30))
-                .padding(scale(5))
+                .frame(width: scale(20), height: scale(20))
+//                .padding(scale(2))
         }
         .buttonStyle(.glass)
         .tint(resetTint)
@@ -323,7 +322,7 @@ struct DialogueBox: View {
             let shape = RoundedRectangle(cornerRadius: scale(resetCornerRadius))
             ZStack {
                 shape.fill(.black)
-                shape.fill(resetTint.opacity(0.4))
+                shape.fill(.green)
                 shape.fill(resetVeil)
             }
         }

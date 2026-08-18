@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum Typography {
-    static let captionSize: CGFloat = 35
+    static let captionSize: CGFloat = 20
     static let storySize: CGFloat = 28
 
     static func caption(_ scale: LayoutScale) -> Font {

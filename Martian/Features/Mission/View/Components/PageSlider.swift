@@ -12,9 +12,9 @@ struct PageSlider: View {
     let current: Int
     var activeColor: Color = Color(red: 0.42, green: 0.86, blue: 0.55)
     var inactiveColor: Color = Color.white.opacity(0.25)
-    var dotSize: CGFloat = 6
-    var activeDotSize: CGFloat = 8
-    var spacing: CGFloat = 8
+    var dotSize: CGFloat = 3
+    var activeDotSize: CGFloat = 4
+    var spacing: CGFloat = 4
 
     @Environment(\.layoutScale) private var scale
 

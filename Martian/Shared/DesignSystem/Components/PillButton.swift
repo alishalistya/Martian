@@ -47,8 +47,8 @@ struct PillButton: View {
             }
             .font(Typography.caption(scale).bold())
             .foregroundStyle(style.foreground)
-            .padding(.horizontal, scale(30))
-            .padding(.vertical, scale(17))
+            .padding(.horizontal, scale(24))
+            .padding(.vertical, scale(14))
             .background(style.fill, in: shape)
             .glassEffect(.clear.interactive(), in: shape)
         }

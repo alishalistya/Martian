@@ -27,8 +27,8 @@ struct RGBValueOverlay: View {
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, scale(28))
-                .padding(.vertical, scale(12))
-                .overlay(Capsule().stroke(accent, lineWidth: scale.stroke(1.5)))
+                .padding(.vertical, scale(6))
+                .overlay(Capsule().stroke(accent, lineWidth: scale.stroke(1)))
 
             VStack(spacing: scale(4)) {
                 channelRow("R", value: reading.r, tint: .red)
@@ -39,14 +39,14 @@ struct RGBValueOverlay: View {
 
             RoundedRectangle(cornerRadius: scale(6))
                 .fill(swatch)
-                .frame(height: scale(96))
+                .frame(height: scale(48))
                 .padding(.horizontal, scale(24))
         }
-        .padding(.horizontal, scale(24))
-        .padding(.vertical, scale(22))
-        .frame(maxWidth: scale(340))
+        .padding(.horizontal, scale(20))
+        .padding(.vertical, scale(20))
+        .frame(maxWidth: scale(200))
         .background(RoundedRectangle(cornerRadius: scale(24)).fill(cardColor))
-        .overlay(RoundedRectangle(cornerRadius: scale(24)).stroke(accent, lineWidth: scale.stroke(1.5)))
+        .overlay(RoundedRectangle(cornerRadius: scale(24)).stroke(accent, lineWidth: scale.stroke(2)))
     }
 
     private func channelRow(_ label: String, value: Int, tint: Color) -> some View {
@@ -57,7 +57,7 @@ struct RGBValueOverlay: View {
             Text("\(percent(of: value))%")
                 .foregroundStyle(.white)
                 .monospacedDigit()
-                .frame(width: scale(120), alignment: .leading)
+                .frame(width: scale(100), alignment: .leading)
         }
         .font(Typography.caption(scale))
         .lineLimit(1)
