@@ -288,6 +288,7 @@ final class MissionSceneController {
 
         var translation = camera.translation + forward * BoardConfig.focusDistance
         translation.y = camera.translation.y - BoardConfig.focusHeightDrop
+        translation = clearedOfRobot(translation)
 
         // Rotating the flat pose's own normal towards the camera keeps the tilt
         // direction correct whichever way the user is facing.
@@ -300,6 +301,41 @@ final class MissionSceneController {
             rotation: simd_quatf(angle: yaw, axis: up) * simd_quatf(from: up, to: normal) * flat,
             translation: translation
         )
+    }
+
+    /// Keeps the presented board out of the robot. Arm's length in front of the
+    /// camera is often exactly where the robot is standing — it is what the user
+    /// was looking at when the board arrived — so the board slides sideways, the
+    /// short way, until the two are clear of each other. Height and the distance
+    /// it hangs at are left as authored; only the sideways offset moves.
+    private func clearedOfRobot(_ translation: SIMD3<Float>) -> SIMD3<Float> {
+        guard let robot = arView?.scene.entities(with: RobotComponent.self).first else {
+            return translation
+        }
+
+        // Both are taken as spheres: the board is tipped near upright and turns
+        // as it presents, so a bound that ignores its orientation is the one
+        // that holds for every leg.
+        let bounds = robot.visualBounds(relativeTo: nil)
+        let clearance = simd_length(bounds.extents) / 2
+            + BoardConfig.width * BoardConfig.focusScale / 2
+            + BoardConfig.focusClearance
+
+        let offset = translation - bounds.center
+        guard simd_length(offset) < clearance else { return translation }
+
+        // Out along the ground, away from the robot; if the board is dead over
+        // it, back towards the side it came from.
+        let side = WorldGeometry.horizontalDirection(from: bounds.center, to: translation)
+            ?? WorldGeometry.horizontalDirection(from: bounds.center, to: boardRestingTransform.translation)
+            ?? SIMD3<Float>(1, 0, 0)
+
+        // How far along that axis the pair sit a clearance apart.
+        let along = simd_dot(offset, side)
+        let across = simd_length_squared(offset) - along * along
+        let reach = (clearance * clearance - across).squareRoot()
+
+        return translation + side * (reach - along)
     }
 
     // MARK: - Parts
@@ -381,6 +417,12 @@ final class MissionSceneController {
         guard let assembly, isSensorCoreFloating else { return }
         isSensorCoreFloating = false
         entityFactory.settleSensorCore(in: assembly)
+    }
+
+    /// Takes the assembled sensor off the board. How It Works stands its own
+    /// sensor on the locked surface, and two of them in the room read as a bug.
+    func setAssemblyHidden(_ hidden: Bool) {
+        assembly?.isEnabled = !hidden
     }
 
     // MARK: - Inspection
