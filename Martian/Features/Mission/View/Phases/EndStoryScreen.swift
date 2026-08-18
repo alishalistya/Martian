@@ -28,7 +28,7 @@ struct EndStoryScreen: View {
             .accessibilityHint("Returns to the title screen.")
 
             // Its own layer, clear of the safe area the video bleeds under.
-            TapAnywhereHint(text: "Tap anywhere to play again")
+            TapAnywhereHint(text: "Tap anywhere to exit")
         }
         .loopingSound("ending_bgm", fileExtension: "mp3")
     }
