@@ -67,15 +67,15 @@ struct StepBubble: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, scale(40))
+                    .padding(.top, scale(30))
 
                 PageSlider(total: totalSteps, current: currentStep, activeColor: accent)
                     .padding(.horizontal, scale(16))
                     .padding(.vertical, scale(7))
                     .background(Capsule().fill(.white.opacity(0.14)))
             }
-            .padding(.horizontal, scale(40))
-            .padding(.bottom, scale(12))
+            .padding(.horizontal, scale(30))
+            .padding(.bottom, scale(10))
             .background(
                 RoundedRectangle(cornerRadius: scale(25))
                     .fill(cardColor)

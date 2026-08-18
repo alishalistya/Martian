@@ -29,6 +29,9 @@ struct HowItWorksOverlay: View {
 
     private let accent = Palette.accentDefault
 
+    /// How much bigger the reading card gets on the last step.
+    private static let finalStepRGBScale: CGFloat = 1.5
+
     private var showsRGBValue: Bool { stage == .explaining && isLastStep }
 
     private var isShortViewport: Bool { verticalSizeClass == .compact }
@@ -51,7 +54,7 @@ struct HowItWorksOverlay: View {
             }
 
             if showsSideRGB {
-                RGBValueOverlay(reading: reading, accent: accent)
+                rgbCard(enlarged: showsRGBValue)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: sideRGBAlignment)
                     .padding(.leading, stage == .surfaceLocked ? scale(40) : 0)
                     .padding(.trailing, stage == .surfaceLocked ? 0 : scale(40))
@@ -74,6 +77,17 @@ struct HowItWorksOverlay: View {
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsRGBValue)
     }
 
+    /// The reading card, drawn larger on the last step — the values are what
+    /// that step is about. Scaling the layout factor grows the type and the
+    /// metrics together, unlike a `scaleEffect` over the finished card.
+    private func rgbCard(enlarged: Bool) -> some View {
+        RGBValueOverlay(reading: reading, accent: accent)
+            .environment(
+                \.layoutScale,
+                enlarged ? LayoutScale(factor: scale.factor * Self.finalStepRGBScale) : scale
+            )
+    }
+
     // MARK: - Aiming
 
     @ViewBuilder
@@ -88,7 +102,7 @@ struct HowItWorksOverlay: View {
             }
             Spacer()
         }
-        .padding(.top, scale(DesignTokens.Spacing.lg))
+        .padding(.top, scale(DesignTokens.Spacing.xxxl))
         .padding(.horizontal, scale(DesignTokens.Spacing.xl))
     }
 
@@ -102,7 +116,6 @@ struct HowItWorksOverlay: View {
         .foregroundStyle(Palette.textPrimary)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
         .padding(.horizontal, scale(28))
         .padding(.vertical, scale(DesignTokens.Spacing.lg))
         .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: scale(24)))
@@ -190,7 +203,7 @@ struct HowItWorksOverlay: View {
             Spacer()
 
             if showsRGBValue, !isShortViewport {
-                RGBValueOverlay(reading: reading, accent: accent)
+                rgbCard(enlarged: true)
                 Spacer()
             }
 
