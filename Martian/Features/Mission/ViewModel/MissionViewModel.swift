@@ -113,6 +113,7 @@ final class MissionViewModel {
 
     var showsToolbox: Bool {
         assemblyStage >= .searchingForParts
+            && assemblyStage != .capturingPart
             && assemblyStage != .inspectingPart
             && currentAside == nil && !isAssemblyComplete
     }

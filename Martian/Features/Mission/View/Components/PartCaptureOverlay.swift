@@ -29,10 +29,12 @@ struct PartCaptureOverlay: View {
 
             Spacer()
 
-            InstructionBanner(text: guidance, isReady: reading.isAligned)
-
-            CapsuleActionButton(title: "Not this one", systemImage: "xmark", action: onCancel)
-                .padding(.bottom, DesignTokens.Spacing.xxxl)
+            PillButton(
+                title: "Not this one",
+                style: .secondary,
+                action: onCancel
+            )
+            .padding(.bottom, DesignTokens.Spacing.xxxl)
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: reading.isAligned)
         .transition(.opacity)
@@ -60,17 +62,6 @@ struct PartCaptureOverlay: View {
         .accessibilityHidden(true)
     }
 
-    // One thing to fix at a time, in the order it gets in the way.
-    private var guidance: String {
-        guard reading.isOnScreen else { return "Point the camera at the \(kind.displayName.lowercased())." }
-        guard reading.isCloseEnough else { return "Step closer to the \(kind.displayName.lowercased())." }
-
-        if reading.fillRatio > PartConfig.captureFillRange.upperBound { return "Back up a little." }
-        if reading.fillRatio < PartConfig.captureFillRange.lowerBound { return "Closer — fill the outline." }
-        if reading.centerOffset > PartConfig.captureCenterTolerance(in: viewport) { return "Line it up with the outline." }
-
-        return "Hold steady…"
-    }
 }
 
 #Preview {

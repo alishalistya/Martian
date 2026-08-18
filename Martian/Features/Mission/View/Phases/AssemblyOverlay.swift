@@ -35,6 +35,12 @@ struct AssemblyOverlay: View {
     @State private var boardPage: BoardPage = .workboard
 
     var body: some View {
+        phaseContent
+            .overlay(alignment: .top) { hintLayer }
+    }
+
+    @ViewBuilder
+    private var phaseContent: some View {
         if stage == .capturingPart, let activePart {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
         } else if stage == .inspectingPart, let activePart {
@@ -130,9 +136,44 @@ struct AssemblyOverlay: View {
             actionControl
                 .padding(.bottom, DesignTokens.Spacing.xxxl)
         }
+        // Full width, or the top hint layer is proposed the counter's width and wraps.
+        .frame(maxWidth: .infinity)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsZoomTip)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsRotateTip)
         .transition(.opacity)
+    }
+
+    /// Rides above the phase content so it survives the tap that starts a capture:
+    /// the instruction is only finished once that first part is actually matched.
+    @ViewBuilder
+    private var hintLayer: some View {
+        if collectedCount == 0, stage == .searchingForParts || stage == .capturingPart {
+            huntHint
+                .padding(.top, scale(DesignTokens.Spacing.xxxl))
+                .transition(.opacity)
+        }
+    }
+
+    // What to do with a part once it is spotted. The action carries the weight,
+    // since the rest is the question it answers.
+    private var huntHint: some View {
+        (
+            Text("Spot a component? ")
+            + Text("Tap and walk closer").fontWeight(.bold)
+            + Text(" to match!")
+        )
+        .font(Typography.caption(scale))
+        .foregroundStyle(Palette.textPrimary)
+        .multilineTextAlignment(.center)
+        // Sized to the copy itself, so it stays on one line.
+        .fixedSize()
+        .padding(.horizontal, scale(28))
+        .padding(.vertical, scale(DesignTokens.Spacing.lg))
+        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: scale(24)))
+        .overlay(
+            RoundedRectangle(cornerRadius: scale(24))
+                .stroke(Palette.accentDefault, lineWidth: scale.stroke(1))
+        )
     }
 
     @ViewBuilder
