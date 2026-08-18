@@ -48,7 +48,7 @@ struct AssemblyOverlay: View {
             showsNextButton: true,
             onNext: onBeginRepair
         )
-        .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+        .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
         .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .transition(.opacity)
@@ -67,7 +67,7 @@ struct AssemblyOverlay: View {
                         showsNextButton: true,
                         onNext: { boardPage = .missingComponents }
                     )
-                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .transition(.opacity)
@@ -79,7 +79,7 @@ struct AssemblyOverlay: View {
                         showsNextButton: true,
                         onNext: { boardPage = .questIntro }
                     )
-                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .transition(.opacity)
@@ -103,7 +103,7 @@ struct AssemblyOverlay: View {
                 showsAvatar: false,
                 textAlignment: .center
             )
-            .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+            .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
 
             actionControl
                 .padding(.bottom, DesignTokens.Spacing.xxxl)

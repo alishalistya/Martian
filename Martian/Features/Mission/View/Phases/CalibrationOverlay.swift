@@ -31,7 +31,7 @@ struct CalibrationOverlay: View {
                         showsNextButton: showsGreetingNext,
                         onNext: onGreetingNext
                     )
-                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
 
                 default:
@@ -40,7 +40,7 @@ struct CalibrationOverlay: View {
                         showsAvatar: false,
                         textAlignment: .center
                     )
-                    .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+                    .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
                     .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
                 }
             }
