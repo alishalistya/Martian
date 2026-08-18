@@ -66,4 +66,18 @@ enum BoardConfig {
     // above it, as a multiple of the die's own height.
     static let bayerFilterCoverage: Float = 1
     static let bayerFilterLift: Float = 0
+
+    // MARK: - Inspection
+
+    // How far the finished sensor floats off the board to be turned over, and
+    // how long that lift takes.
+    static let inspectFloatHeight: Float = 0.12
+    static let inspectFloatDuration: TimeInterval = 0.8
+
+    // Pinch sensitivity while it is up, and how far it can be zoomed.
+    static let inspectZoomGain: Float = 2.2
+    static let inspectZoomRange: ClosedRange<Float> = 0.5...6
+
+    // Drag-to-rotate sensitivity, in radians per point of translation.
+    static let inspectRotationSensitivity: Float = .pi / 180 * 0.4
 }

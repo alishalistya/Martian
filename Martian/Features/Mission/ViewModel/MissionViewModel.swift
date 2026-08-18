@@ -62,6 +62,8 @@ final class MissionViewModel {
         session.onInterruptionEnded = { [weak self] in self?.resetCalibration() }
         colorSensor.onZoomGesture = { [weak self] in self?.hasZoomed = true }
         colorSensor.onRotateGesture = { [weak self] in self?.hasRotated = true }
+        scene.onSensorZoom = { [weak self] in self?.hasZoomed = true }
+        scene.onSensorRotate = { [weak self] in self?.hasRotated = true }
     }
 
     // MARK: - Overlay state
@@ -99,14 +101,22 @@ final class MissionViewModel {
         missionPhase == .assembly ? RobotVisionMode(assembledParts: assembledParts) : .colorBlind
     }
 
+    // What the robot says about that, on the same terms: only during assembly.
+    var robotVisionLine: String? {
+        missionPhase == .assembly ? RobotVisionScript.line(for: assembledParts) : nil
+    }
+
     var collectedComponentCount: Int { collectedParts.count }
 
     // The card the robot is showing right now, if it is showing one.
     var currentAside: AssemblyAside? { pendingAsides.first }
 
     // Nothing to hold until the hunt starts, so the bar stays out of the way —
-    // and it steps aside again while the robot talks over an assembled part.
-    var showsToolbox: Bool { assemblyStage >= .searchingForParts && currentAside == nil }
+    // it steps aside while the robot talks over an assembled part, and goes for
+    // good once every part is on the board and there is nothing left to carry.
+    var showsToolbox: Bool {
+        assemblyStage >= .searchingForParts && currentAside == nil && !isAssemblyComplete
+    }
 
     // Drag-and-drop onto the board opens up as soon as there is a part in hand,
     // and stays open until the hunt is running out a capture.
@@ -115,6 +125,12 @@ final class MissionViewModel {
             && (assemblyStage == .searchingForParts || assemblyStage == .partsCollected)
     }
     var isAssemblyComplete: Bool { assembledParts.count == PartKind.allCases.count }
+
+    // The sensor is whole: it floats up off the board to be turned over, and
+    // the phase ends on its own button rather than on the last part landing.
+    var isInspectingSensor: Bool {
+        missionPhase == .assembly && isAssemblyComplete && currentAside == nil
+    }
 
     // Where to show the "Assemble Here!" hint, tracked from the board's own anchor.
     var assembleHint: BoardHintReading { scene.readings.boardHint }
@@ -235,6 +251,7 @@ final class MissionViewModel {
         missionPhase = phase
         scene.setPlacementEnabled(phase.allowsPlacement)
         syncTapPrompt()
+        syncSensorInspection()
         scene.setColorAimingEnabled(phase == .howItWorks && howItWorksStage.isAiming)
         if phase != .howItWorks { colorSensor.clear() }
     }
@@ -277,6 +294,10 @@ final class MissionViewModel {
         missionPhase = next
         scene.setPlacementEnabled(missionPhase.allowsPlacement)
         syncTapPrompt()
+
+        // Leaving assembly puts the sensor back down, and its tips away with it.
+        showsGestureTips = false
+        syncSensorInspection()
 
         // The explainer aims with the same reticle; nothing else may.
         scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
@@ -359,6 +380,7 @@ final class MissionViewModel {
         // Last, so the robot finishes talking about the part before asking to
         // be looked through: every drop changes what its sensor can see.
         enqueueAside(.checkVision(isFirst: assembledParts.count == 1))
+        syncSensorInspection()
         return true
     }
 
@@ -372,6 +394,8 @@ final class MissionViewModel {
         }
         if let next = pendingAsides.first { beginAside(next) }
         syncTapPrompt()
+        // The last card off is what lets the finished sensor come up.
+        syncSensorInspection()
     }
 
     private func enqueueAside(_ aside: AssemblyAside) {
@@ -428,8 +452,21 @@ final class MissionViewModel {
 
     // The hint disappears the moment the board has its first part, or once
     // dragging closes back up (mid-capture, or before the hunt has started).
+    // It comes back for the finished sensor, which the Finish button tracks.
     private func syncBoardHint() {
-        scene.setBoardHintEnabled(isAssemblyEnabled && assembledParts.isEmpty)
+        scene.setBoardHintEnabled((isAssemblyEnabled && assembledParts.isEmpty) || isInspectingSensor)
+    }
+
+    // The single point where the finished sensor's lift and gestures are
+    // switched, and where its tips are asked for the first time.
+    private func syncSensorInspection() {
+        scene.setSensorInspectionEnabled(isInspectingSensor)
+        syncBoardHint()
+
+        guard isInspectingSensor, !showsGestureTips else { return }
+        hasZoomed = false
+        hasRotated = false
+        showsGestureTips = true
     }
 
     // MARK: - How It Works flow

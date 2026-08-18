@@ -43,11 +43,17 @@ nonisolated struct RobotVisionMode: Equatable {
     /// The robot's own eyes at the start of the mission — colour-blind, nothing else.
     static let colorBlind = RobotVisionMode()
 
-    /// A dead detector outranks no light, which outranks no data path. The
-    /// clear chip is the unfiltered path and carries no colour of its own, so
-    /// it is the one chip that changes nothing here.
+    /// No housing outranks a dead detector, which outranks no light, which
+    /// outranks no data path. The base is first because nothing is connected to
+    /// anything without it — every other part could be on the board and the
+    /// sensor would still read nothing, so the picture must never come out
+    /// clear while it is missing. The clear chip is the unfiltered path and
+    /// carries no colour of its own, so it is the one chip that changes
+    /// nothing here.
     @MainActor init(assembledParts: Set<PartKind>) {
-        if !assembledParts.contains(.photodiode) {
+        if !assembledParts.contains(.rangkaColor) {
+            defect = .frozen
+        } else if !assembledParts.contains(.photodiode) {
             defect = .frozen
         } else if !assembledParts.contains(.ledLights) {
             defect = .noise

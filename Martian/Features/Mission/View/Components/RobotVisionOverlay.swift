@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct RobotVisionOverlay: View {
+    let line: String?
     let onBack: () -> Void
 
     @Environment(\.layoutScale) private var scale
@@ -29,8 +30,23 @@ struct RobotVisionOverlay: View {
                 .accessibilityHint("Returns to your own view of the room.")
                 .padding(.leading, scale(16))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+
+            remark
         }
         .transition(.opacity)
+    }
+
+    // The robot talking about what it can make out, in the same card it uses
+    // everywhere else — portrait included.
+    @ViewBuilder
+    private var remark: some View {
+        if let line {
+            DialogueBox(text: line)
+                .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
+                .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .transition(.opacity)
+        }
     }
 
     private var visor: some View {
@@ -129,7 +145,7 @@ struct RobotVisionOverlay: View {
 #Preview {
     ZStack {
         Color(white: 0.35).ignoresSafeArea()
-        RobotVisionOverlay(onBack: {})
+        RobotVisionOverlay(line: RobotVisionScript.baseWired, onBack: {})
     }
     .measureViewport()
 }
