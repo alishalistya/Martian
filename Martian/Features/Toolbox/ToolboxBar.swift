@@ -23,18 +23,18 @@ struct ToolboxBar: View {
     }
 
     var body: some View {
-        HStack(spacing: scale(26)) {
+        HStack(spacing: scale(16)) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, part in
                 ToolboxSlot(part: part)
             }
         }
-        .padding(scale(29))
+        .padding(scale(16))
         .background(
             RoundedRectangle(cornerRadius: scale(26), style: .continuous)
                 .fill(Palette.backgroundRaised)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: scale(25), style: .continuous)
+            RoundedRectangle(cornerRadius: scale(26), style: .continuous)
                 .strokeBorder(Self.edgeHighlight, lineWidth: scale.stroke(1))
                 .padding(scale(1))
         )
@@ -84,7 +84,7 @@ private struct ToolboxSlot: View {
                     .strokeBorder(Palette.accentDefault, lineWidth: scale.stroke(1))
             )
             .overlay(content)
-            .frame(width: scale(114), height: scale(114))
+            .frame(width: scale(96), height: scale(96))
     }
 
     @ViewBuilder
