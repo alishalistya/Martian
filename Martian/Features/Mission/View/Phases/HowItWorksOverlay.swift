@@ -61,15 +61,6 @@ struct HowItWorksOverlay: View {
                     .padding(.top, isShortViewport && stage != .surfaceLocked ? scale(20) : 0)
             }
 
-            if stage == .surfaceLocked {
-                PillButton(
-                    title: "Take a closer look",
-                    action: onEnterExplain
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                .padding(.trailing, scale(40))
-            }
-
             bottomPanel
         }
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsZoomTip)
@@ -214,8 +205,10 @@ struct HowItWorksOverlay: View {
             case .surfaceLocked:
                 DialogueBox(
                     text: "This is what my color sensor really looks like in real life!\nIt's tiny, but it can see all kinds of colors.\nAmazing, right?",
+                    nextTitle: "Take a closer look",
+                    showsNextButton: true,
                     accent: accent,
-                    resetPlacement: .insideCard,
+                    onNext: onEnterExplain,
                     onReset: onReset
                 )
 

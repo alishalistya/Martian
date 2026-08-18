@@ -177,15 +177,11 @@ private let resetVeil = Color(hex: 0xE2FFDF, opacity: 0.04)
 
 struct DialogueBox: View {
 
-    enum ResetPlacement {
-        case belowCard
-        case insideCard
-    }
-
     let text: String
 
     var title: String = ""
     var nextTitle: String = "Next"
+    var nextSymbol: String? = nil
     var avatar: Image = Image("avatar")
 
     var showsAvatar: Bool = true
@@ -204,7 +200,6 @@ struct DialogueBox: View {
     var resetSymbol: String = "arrow.clockwise"
     var resetTint: Color = Palette.accentDefault
     var resetCornerRadius: CGFloat = 24
-    var resetPlacement: ResetPlacement = .belowCard
     var onReset: (() -> Void)? = nil
 
     @Environment(\.layoutScale) private var scale
@@ -213,10 +208,10 @@ struct DialogueBox: View {
     private let titleOverhang: CGFloat = 18
     private let buttonOverhang: CGFloat = 24
 
-    /// The only thing left overhanging the card's bottom edge; a reset drawn inside it does not.
-    private var showsOverhangingReset: Bool { onReset != nil && resetPlacement == .belowCard }
+    /// What overhangs the card's bottom edge.
+    private var showsActions: Bool { showsNextButton || showsReset }
 
-    private var showsInsetReset: Bool { onReset != nil && resetPlacement == .insideCard }
+    private var showsReset: Bool { onReset != nil }
 
     private var frameAlignment: Alignment {
         switch textAlignment {
@@ -231,20 +226,7 @@ struct DialogueBox: View {
         horizontalSizeClass == .compact ? avatarSize * 0.7 : avatarSize
     }
 
-    /// The next button floats at the trailing edge of whatever space the box is given,
-    /// vertically centred — so the box claims that space when it has one to place.
-    @ViewBuilder
     var body: some View {
-        if showsNextButton {
-            cardRow
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .overlay(alignment: .trailing) { nextButton }
-        } else {
-            cardRow
-        }
-    }
-
-    private var cardRow: some View {
         HStack(alignment: .center, spacing: scale(16)) {
             if showsAvatar {
                 DialogueAvatar(image: avatar, accent: accent, size: resolvedAvatarSize)
@@ -253,7 +235,7 @@ struct DialogueBox: View {
             card
         }
         .padding(.top, showsTitle ? scale(titleOverhang) : 0)
-        .padding(.bottom, showsOverhangingReset ? scale(buttonOverhang) : 0)
+        .padding(.bottom, showsActions ? scale(buttonOverhang) : 0)
     }
 
     private var card: some View {
@@ -274,13 +256,8 @@ struct DialogueBox: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if showsOverhangingReset {
-                    resetButton.offset(y: scale(buttonOverhang))
-                }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                if showsInsetReset {
-                    resetButton.padding(scale(16))
+                if showsActions {
+                    actionButtons.offset(y: scale(buttonOverhang))
                 }
             }
     }
@@ -300,9 +277,20 @@ struct DialogueBox: View {
             )
     }
 
+    private var actionButtons: some View {
+        HStack(spacing: scale(12)) {
+            if showsNextButton {
+                nextButton
+            }
+
+            if showsReset {
+                resetButton
+            }
+        }
+    }
+
     private var nextButton: some View {
-        PillButton(title: nextTitle) { onNext?() }
-            .fixedSize()
+        PillButton(title: nextTitle, trailingSymbol: nextSymbol) { onNext?() }
     }
 
     private var resetButton: some View {
@@ -339,17 +327,14 @@ nostrud exercitation. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
 
             DialogueBox(text: previewText, title: "Photodiode Array", showsTitle: true)
 
-            // the next-button variants claim their whole space, so pen them in
             DialogueBox(
                 text: previewText,
                 title: "Photodiode Array",
                 showsTitle: true,
                 showsNextButton: true
             )
-            .frame(height: 300)
 
             DialogueBox(text: previewText, showsNextButton: true)
-                .frame(height: 300)
 
             DialogueBox(
                 text: previewText,
@@ -357,7 +342,6 @@ nostrud exercitation. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                 showsNextButton: true,
                 onReset: {}
             )
-            .frame(height: 300)
 
             DialogueBox(text: previewText, showsAvatar: false)
         }

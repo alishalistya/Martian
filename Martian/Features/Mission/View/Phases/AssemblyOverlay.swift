@@ -42,19 +42,16 @@ struct AssemblyOverlay: View {
     }
 
     private var introContent: some View {
-        DialogueBox(text: AssemblyScript.intro)
-            .padding(.horizontal, scale(DesignTokens.Spacing.xl))
-            .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .overlay(alignment: .trailing) {
-                PillButton(
-                    title: "Let's fix it!",
-                    trailingSymbol: "chevron.right",
-                    action: onBeginRepair
-                )
-                .padding(.trailing, scale(DesignTokens.Spacing.xl))
-            }
-            .transition(.opacity)
+        DialogueBox(
+            text: AssemblyScript.intro,
+            nextTitle: "Let's fix it!",
+            showsNextButton: true,
+            onNext: onBeginRepair
+        )
+        .padding(.horizontal, scale(DesignTokens.Spacing.xl))
+        .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .transition(.opacity)
     }
 
     private var boardContent: some View {
