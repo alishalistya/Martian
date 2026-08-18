@@ -15,10 +15,24 @@ struct StoryScreen: View {
     let isScenePlaying: Bool
     let onSceneFinished: () -> Void
     let onContinue: () -> Void
+    let onSkip: () -> Void
 
     @Environment(\.layoutScale) private var scale
 
     var body: some View {
+        ZStack {
+            storyContent
+
+            // A layer of its own, so the artwork can bleed under the safe area
+            // while the control stays clear of it — and so the tap-anywhere
+            // below does not swallow it, in sight or in VoiceOver.
+            skipButton
+        }
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: line)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isScenePlaying)
+    }
+
+    private var storyContent: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
@@ -28,8 +42,6 @@ struct StoryScreen: View {
                 page
             }
         }
-        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: line)
-        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isScenePlaying)
         .contentShape(Rectangle())
         // A tap skips the scene, then pages the story on.
         .onTapGesture { isScenePlaying ? onSceneFinished() : onContinue() }
@@ -37,6 +49,14 @@ struct StoryScreen: View {
         .accessibilityLabel(isScenePlaying ? "Opening scene" : line)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(isScenePlaying ? "Skips the scene." : "Continues the story.")
+    }
+
+    /// Leaves the opening entirely — the tap-anywhere only pages it forward.
+    private var skipButton: some View {
+        PillButton(title: "Skip", style: .secondary, trailingSymbol: "forward.fill", action: onSkip)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .padding(scale(DesignTokens.Spacing.xl))
+            .accessibilityHint("Skips the opening story.")
     }
 
     /// Plays once, with its own sound, and hands over when it is done. Fitted
@@ -69,7 +89,8 @@ struct StoryScreen: View {
         line: StoryScript.pages.last ?? "",
         isScenePlaying: false,
         onSceneFinished: {},
-        onContinue: {}
+        onContinue: {},
+        onSkip: {}
     )
     .measureViewport()
 }

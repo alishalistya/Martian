@@ -59,7 +59,8 @@ struct MissionView: View {
                 line: viewModel.currentStoryLine,
                 isScenePlaying: viewModel.isStoryScenePlaying,
                 onSceneFinished: viewModel.endStoryScene,
-                onContinue: viewModel.advanceStory
+                onContinue: viewModel.advanceStory,
+                onSkip: viewModel.skipStory
             )
         case .calibration:
             CalibrationOverlay(
