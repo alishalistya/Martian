@@ -131,9 +131,6 @@ final class MissionViewModel {
         return gaze.yawDelta > 0 ? .left : .right
     }
 
-    // The traced part outlines the overlays draw.
-    var partOutlines: PartOutlineLibrary { scene.outlines }
-
     // Where the marker asking for a tap sits on screen.
     var tapPrompt: TapPromptReading { scene.readings.tapPrompt }
 

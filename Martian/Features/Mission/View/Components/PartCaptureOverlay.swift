@@ -17,6 +17,10 @@ struct PartCaptureOverlay: View {
 
     private var frameSize: CGFloat { PartConfig.captureFrameSize(in: viewport) }
 
+    // How far the outline art sits in from the match frame. Shrink it to draw the
+    // outline larger; the frame the capture is judged against does not move.
+    private let outlineInset: CGFloat = 0
+
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
             Spacer()
@@ -38,9 +42,6 @@ struct PartCaptureOverlay: View {
     private var captureFrame: some View {
         ZStack {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.medium)
-                .stroke(DesignTokens.ColorToken.hudStroke, lineWidth: DesignTokens.Stroke.hairline)
-
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.medium)
                 .trim(from: 0, to: CGFloat(reading.progress))
                 .stroke(
                     DesignTokens.ColorToken.readyStatus,
@@ -53,7 +54,7 @@ struct PartCaptureOverlay: View {
             Image(kind.outlineImageName)
                 .resizable()
                 .scaledToFit()
-                .padding(scale(DesignTokens.Spacing.xl))
+                .padding(scale(outlineInset))
         }
         .frame(width: frameSize, height: frameSize)
         .accessibilityHidden(true)

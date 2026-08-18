@@ -15,9 +15,12 @@ struct PartInspectOverlay: View {
     @Environment(\.layoutScale) private var scale
     @Environment(\.viewportSize) private var viewport
 
-    // Lands where the capture outline was, so the silhouette reads as having
-    // turned into the real thing.
-    private var artworkSize: CGFloat { PartConfig.captureFrameSize(in: viewport) }
+    // Sized off the capture frame, so the part lands where its outline just was
+    // and reads as having turned into the real thing. Tune the multiplier alone —
+    // the frame itself is what capture is judged against.
+    private let artworkScale: CGFloat = 0.7
+
+    private var artworkSize: CGFloat { PartConfig.captureFrameSize(in: viewport) * artworkScale }
 
     var body: some View {
         VStack(spacing: 0) {
