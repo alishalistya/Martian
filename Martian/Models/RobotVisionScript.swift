@@ -43,14 +43,8 @@ enum RobotVisionScript {
     but the picture still isn't right. What else am I missing?
     """
 
-    static let complete = "Yeayy! Finally, I can see the colors again."
+    static let complete = "Yay, you did it! Now I can see colors again! Great Work!."
 
-    /// The line for what is on the board. The base asks first: nothing is
-    /// connected to anything without it, so as long as it is missing the robot
-    /// asks for it rather than for anything else. With it down, the chips
-    /// outrank the rest — the moment colour is coming through, that is what
-    /// there is to say — and below them the pins and the photodiode pick the
-    /// line. Every combination lands somewhere; `nil` is an empty board.
     static func line(for assembledParts: Set<PartKind>) -> String? {
         guard assembledParts.count < PartKind.allCases.count else { return complete }
 

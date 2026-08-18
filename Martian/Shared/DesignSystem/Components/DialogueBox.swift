@@ -221,7 +221,6 @@ struct DialogueBox: View {
         }
     }
 
-    /// A narrow window can't spare the full portrait, so the avatar gives way first.
     private var resolvedAvatarSize: CGFloat {
         horizontalSizeClass == .compact ? avatarSize * 0.7 : avatarSize
     }
@@ -239,8 +238,6 @@ struct DialogueBox: View {
     }
 
     private var card: some View {
-        // Through `LocalizedStringKey`, so a script can emphasise a term with
-        // markdown rather than the box needing a second text parameter.
         Text(.init(text))
             .font(Typography.caption(scale))
             .foregroundStyle(Palette.textPrimary)
