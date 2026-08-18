@@ -22,6 +22,10 @@ enum MartianScene {
     static let headerPin2 = "HeaderPin2"
     static let rangkaColor = "RangkaColor"
     static let photodiode = "Photodiode"
+    static let filterChipRed = "FilterChip_Red"
+    static let filterChipGreen = "FilterChip_Green"
+    static let filterChipBlue = "FilterChip_Blue"
+    static let filterChipClear = "FilterChip_Clear"
 
     /// Loads one named prim out of the shared scene, detached from it.
     static func loadPrim(_ prim: String) async -> Entity? {

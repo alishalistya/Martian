@@ -10,7 +10,6 @@ import UIKit
 
 enum BoardEntity {
 
-    /// The workspace table prim, sized to `BoardConfig.width`, or a placeholder slab.
     static func make() async -> Entity {
         guard let table = await MartianScene.loadPrim(MartianScene.board) else {
             return makePlaceholder()
@@ -32,7 +31,6 @@ enum BoardEntity {
         return wrap(slab)
     }
 
-    /// Wraps the content in a root at identity, normalising the child instead.
     private static func wrap(_ content: Entity) -> Entity {
         let root = Entity()
         root.name = "RepairBoard"
@@ -41,7 +39,6 @@ enum BoardEntity {
         content.scaleToWidth(BoardConfig.width, in: root)
         content.seatOnGround(in: root)
 
-        // Required for ARView.entity(at:) to return it when the user taps.
         root.generateCollisionShapes(recursive: true)
         root.components.set(BoardComponent())
 

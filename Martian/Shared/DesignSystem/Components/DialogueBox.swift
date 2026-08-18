@@ -201,7 +201,6 @@ struct DialogueBox: View {
 
     var onNext: (() -> Void)? = nil
 
-    /// Optional icon button rendered next to the next button.
     var resetSymbol: String = "arrow.clockwise"
     var resetTint: Color = Palette.accentDefault
     var resetCornerRadius: CGFloat = 24

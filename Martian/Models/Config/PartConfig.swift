@@ -13,7 +13,7 @@ enum PartConfig {
     static let spawnDistance: Float = 1.4
     static let spawnHeightDrop: Float = 0.25
 
-    // How wide the five are fanned out, and how much they vary from each other.
+    // How wide the parts are fanned out, and how much they vary from each other.
     static let spawnYawSpread: Float = 150 * .pi / 180
     static let spawnDistanceVariation: Float = 0.5
     static let spawnHeightVariation: Float = 0.25

@@ -7,7 +7,6 @@
 
 import Foundation
 
-// Sub-state within `MissionPhase.calibration`, derived from the scene.
 enum CalibrationPhase: Equatable {
     case initializing
     case searchingForSurface
@@ -28,7 +27,6 @@ enum CalibrationPhase: Equatable {
     }
 }
 
-// What the robot says once it has landed, one card per page.
 enum GreetingScript {
     static let pages: [String] = [
         """
@@ -43,6 +41,5 @@ enum GreetingScript {
 }
 
 nonisolated enum CalibrationConfig {
-    // Smallest plane ARKit may report and still count as a usable surface.
     static let minimumPlaneExtent: Float = 0.25
 }

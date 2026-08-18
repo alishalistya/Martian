@@ -10,12 +10,20 @@ import UIKit
 
 enum PartEntity {
 
-    /// The part's prim, sized to `PartConfig.displaySize`, or a placeholder block.
+    /// The part's prim(s), sized to `PartConfig.displaySize`, or a placeholder block.
+    /// A kind can name more than one prim — header pins A and B are hunted as
+    /// one unit — so every loaded prim goes into a shared content container.
     static func make(_ kind: PartKind) async -> Entity {
-        guard let prim = await MartianScene.loadPrim(kind.prim) else {
+        let content = Entity()
+        for prim in kind.prims {
+            guard let loaded = await MartianScene.loadPrim(prim) else { continue }
+            content.addChild(loaded)
+        }
+
+        guard !content.children.isEmpty else {
             return makePlaceholder(kind)
         }
-        return wrap(prim, kind: kind)
+        return wrap(content, kind: kind)
     }
 
     static func makePlaceholder(_ kind: PartKind) -> Entity {
