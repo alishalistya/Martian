@@ -91,6 +91,14 @@ final class MissionSceneController {
         }
     }
 
+    /// Takes the robot out of its own point of view — looking through its eyes
+    /// means not looking at it. Disabled, so it is neither drawn nor tappable.
+    func setRobotHidden(_ hidden: Bool) {
+        for robot in arView?.scene.entities(with: RobotComponent.self) ?? [] {
+            robot.isEnabled = !hidden
+        }
+    }
+
     /// Shows the world the way the robot sees it: no colour at all.
     func setMonoVisionEnabled(_ enabled: Bool) {
         guard let arView else { return }

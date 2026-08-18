@@ -216,7 +216,9 @@ final class MissionViewModel {
 
         isRobotVisionActive = true
         scene.setMonoVisionEnabled(true)
+        // Order matters: the prompt is gated on the robot, so it goes off first.
         syncTapPrompt()
+        scene.setRobotHidden(true)
     }
 
     func exitRobotVision() {
@@ -224,6 +226,7 @@ final class MissionViewModel {
 
         isRobotVisionActive = false
         scene.setMonoVisionEnabled(false)
+        scene.setRobotHidden(false)
         syncTapPrompt()
         // Seeing what the robot sees is what the greeting was asking for, so
         // coming back from it is what hands calibration over.
