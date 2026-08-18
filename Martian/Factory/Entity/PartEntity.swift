@@ -42,14 +42,20 @@ enum PartEntity {
     private static func wrap(_ content: Entity, kind: PartKind) -> Entity {
         let root = Entity()
         root.name = "Part-\(kind.rawValue)"
+        content.name = PartComponent.Part.content.rawValue
         root.addChild(content)
 
         content.scaleToLongestExtent(PartConfig.displaySize, in: root)
         content.centerPivot(in: root)
 
-        // Required for ARView.entity(at:) to return it when the user taps.
+        // Required for ARView.entity(at:) to return it when the user taps. Run
+        // before the glow is added, so the haze is not part of the tap target.
         root.generateCollisionShapes(recursive: true)
         root.components.set(PartComponent(kind: kind))
+
+        if let glow = PartGlowEntity.make(size: PartConfig.displaySize * PartConfig.glowSize) {
+            root.addChild(glow)
+        }
 
         return root
     }

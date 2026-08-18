@@ -21,6 +21,7 @@ struct AssemblyOverlay: View {
     let onBeginRepair: () -> Void
     let onBeginPartHunt: () -> Void
     let onCancelCapture: () -> Void
+    let onDismissInspection: () -> Void
     let onDismissAside: () -> Void
     let onContinue: () -> Void
 
@@ -36,6 +37,8 @@ struct AssemblyOverlay: View {
     var body: some View {
         if stage == .capturingPart, let activePart {
             PartCaptureOverlay(kind: activePart, reading: capture, onCancel: onCancelCapture)
+        } else if stage == .inspectingPart, let activePart {
+            PartInspectOverlay(kind: activePart, onContinue: onDismissInspection)
         } else if let aside {
             asideContent(aside)
         } else if stage == .intro {
@@ -151,7 +154,7 @@ struct AssemblyOverlay: View {
 
         // The finished sensor's own "Finish Sensor" button is tracked to where
         // it floats, so it belongs to `MissionView` rather than to this layout.
-        case .capturingPart, .partsCollected:
+        case .capturingPart, .partsCollected, .inspectingPart:
             EmptyView()
         }
     }
@@ -234,6 +237,7 @@ private struct PartTurnHintView: View {
             onBeginRepair: {},
             onBeginPartHunt: {},
             onCancelCapture: {},
+            onDismissInspection: {},
             onDismissAside: {},
             onContinue: {}
         )

@@ -74,6 +74,7 @@ enum AssemblyStage: Int, Comparable {
     case boardPlaced
     case searchingForParts
     case capturingPart
+    case inspectingPart
     case partsCollected
 
     var isHuntingParts: Bool { self == .searchingForParts }

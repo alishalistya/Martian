@@ -12,11 +12,14 @@ struct PartCaptureOverlay: View {
     let reading: PartCaptureReading
     let onCancel: () -> Void
 
-    @Environment(PartOutlineLibrary.self) private var outlines: PartOutlineLibrary?
     @Environment(\.layoutScale) private var scale
     @Environment(\.viewportSize) private var viewport
 
     private var frameSize: CGFloat { PartConfig.captureFrameSize(in: viewport) }
+
+    // How far the outline art sits in from the match frame. Shrink it to draw the
+    // outline larger; the frame the capture is judged against does not move.
+    private let outlineInset: CGFloat = 0
 
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
@@ -39,9 +42,6 @@ struct PartCaptureOverlay: View {
     private var captureFrame: some View {
         ZStack {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.medium)
-                .stroke(DesignTokens.ColorToken.hudStroke, lineWidth: DesignTokens.Stroke.hairline)
-
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.medium)
                 .trim(from: 0, to: CGFloat(reading.progress))
                 .stroke(
                     DesignTokens.ColorToken.readyStatus,
@@ -49,25 +49,15 @@ struct PartCaptureOverlay: View {
                 )
                 .rotationEffect(.degrees(-90))
 
-            PartSilhouette(contours: outlines?[kind] ?? [])
-                .stroke(
-                    tint,
-                    style: StrokeStyle(
-                        lineWidth: DesignTokens.Stroke.emphasized,
-                        lineJoin: .round,
-                        dash: reading.isAligned ? [] : [6, 5]
-                    )
-                )
-                .padding(scale(DesignTokens.Spacing.xl))
+            // The same dashed art the toolbox slot shows, so the outline the user
+            // is filling is the one they saw waiting for this part.
+            Image(kind.outlineImageName)
+                .resizable()
+                .scaledToFit()
+                .padding(scale(outlineInset))
         }
         .frame(width: frameSize, height: frameSize)
         .accessibilityHidden(true)
-    }
-
-    private var tint: Color {
-        reading.isAligned
-            ? DesignTokens.ColorToken.readyStatus
-            : DesignTokens.ColorToken.primaryText
     }
 
     // One thing to fix at a time, in the order it gets in the way.

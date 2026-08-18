@@ -14,9 +14,6 @@ final class MissionSceneController {
     // What the systems publish back to SwiftUI.
     let readings = ARSceneReadings()
 
-    // The outline of each part, traced from the entity as it is scattered.
-    let outlines = PartOutlineLibrary()
-
     private weak var arView: ARView?
     private var anchor: AnchorEntity?
     private let entityFactory: EntityFactory
@@ -318,8 +315,6 @@ final class MissionSceneController {
             part.transform = partSpawnTransform(index: index, of: kinds.count)
             part.updateComponent(PartComponent.self) { $0.baseHeight = part.position.y }
             anchor.addChild(part)
-
-            Task { await outlines.capture(kind, from: part) }
         }
     }
 
@@ -572,7 +567,6 @@ final class MissionSceneController {
         anchor?.updateComponent(BoardHintComponent.self) { $0.target = nil }
         setCaptureTarget(nil)
         setRobotVision(nil)
-        outlines.removeAll()
 
         readings.reticle = .unavailable
         readings.partGaze = .unavailable

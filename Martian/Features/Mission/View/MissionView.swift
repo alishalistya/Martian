@@ -59,7 +59,6 @@ struct MissionView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
         }
-        .environment(viewModel.partOutlines)
         .statusBarHidden()
         // The scene reports the match; collecting the part is the view model's call.
         .onChange(of: viewModel.isCaptureComplete) { _, isComplete in
@@ -158,6 +157,7 @@ struct MissionView: View {
                 onBeginRepair: viewModel.beginRepair,
                 onBeginPartHunt: viewModel.beginPartHunt,
                 onCancelCapture: viewModel.cancelCapture,
+                onDismissInspection: viewModel.dismissPartInspection,
                 onDismissAside: viewModel.dismissAside,
                 onContinue: viewModel.advanceMissionPhase
             )

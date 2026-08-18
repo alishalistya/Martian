@@ -111,11 +111,10 @@ final class MissionViewModel {
     // The card the robot is showing right now, if it is showing one.
     var currentAside: AssemblyAside? { pendingAsides.first }
 
-    // Nothing to hold until the hunt starts, so the bar stays out of the way —
-    // it steps aside while the robot talks over an assembled part, and goes for
-    // good once every part is on the board and there is nothing left to carry.
     var showsToolbox: Bool {
-        assemblyStage >= .searchingForParts && currentAside == nil && !isAssemblyComplete
+        assemblyStage >= .searchingForParts
+            && assemblyStage != .inspectingPart
+            && currentAside == nil && !isAssemblyComplete
     }
 
     // Drag-and-drop onto the board opens up as soon as there is a part in hand,
@@ -141,9 +140,6 @@ final class MissionViewModel {
         guard gaze.isPartPresent, !gaze.isOnScreen else { return nil }
         return gaze.yawDelta > 0 ? .left : .right
     }
-
-    // The traced part outlines the overlays draw.
-    var partOutlines: PartOutlineLibrary { scene.outlines }
 
     // Where the marker asking for a tap sits on screen.
     var tapPrompt: TapPromptReading { scene.readings.tapPrompt }
@@ -344,8 +340,20 @@ final class MissionViewModel {
         }
         collectedParts.append(kind)
 
-        let isLastPart = collectedParts.count == PartKind.allCases.count
-        endCapture(returningTo: isLastPart ? .partsCollected : .searchingForParts)
+        // The part stays named while the robot explains it, so `activePart` is
+        // deliberately kept — only the entity and the capture target go.
+        activePartEntity = nil
+        scene.setCaptureTarget(nil)
+        _ = setAssemblyStage(.inspectingPart, from: .capturingPart)
+    }
+
+    // The explanation card's Continue: back to the hunt, unless that was the last part.
+    func dismissPartInspection() {
+        guard assemblyStage == .inspectingPart else { return }
+
+        activePart = nil
+        let isDone = collectedParts.count == PartKind.allCases.count
+        _ = setAssemblyStage(isDone ? .partsCollected : .searchingForParts, from: .inspectingPart)
     }
 
     // Dragged out of the toolbox and dropped: assembles onto the board if the

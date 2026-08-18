@@ -76,11 +76,12 @@ private struct ToolboxSlot: View {
 
     // The space itself, and how far the artwork sits in from its edge.
     private let side: CGFloat = 96
-    private let artworkInset: CGFloat = -5
+    private let artworkInset: CGFloat = 20
 
-    // The two sets are authored on different canvases, so the full-colour art
-    // gets its own multiplier to bring it back in step with the outline.
-    private let collectedArtworkScale: CGFloat = 0.7
+    // The two sets are authored on different canvases, so each gets its own
+    // multiplier and they can be brought into step with one another.
+    private let outlineArtworkScale: CGFloat = 1
+    private let collectedArtworkScale: CGFloat = 1
 
     @Environment(\.layoutScale) private var scale
     @GestureState private var dragTranslation: CGSize = .zero
@@ -111,7 +112,9 @@ private struct ToolboxSlot: View {
     // Both are drawn and cross-faded, so finding a part reads as it filling in.
     private var content: some View {
         ZStack {
-            artwork(part.outlineImageName).opacity(isFilled ? 0 : 1)
+            artwork(part.outlineImageName)
+                .scaleEffect(outlineArtworkScale)
+                .opacity(isFilled ? 0 : 1)
             artwork(part.collectedImageName)
                 .scaleEffect(collectedArtworkScale)
                 .opacity(isFilled ? 1 : 0)

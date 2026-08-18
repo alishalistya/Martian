@@ -53,7 +53,10 @@ struct PartCaptureSystem: System {
         reading.isTracking = true
 
         let camera = arView.cameraTransform
-        let bounds = part.visualBounds(relativeTo: nil)
+        // The glow is a child of the part and dwarfs it, so the match is taken
+        // from the geometry alone.
+        let measured = part.descendant(named: PartComponent.Part.content.rawValue) ?? part
+        let bounds = measured.visualBounds(relativeTo: nil)
 
         reading.isCloseEnough = simd_distance(camera.translation, bounds.center) <= PartConfig.captureDistance
 
