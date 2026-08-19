@@ -67,7 +67,7 @@ struct EndStoryScreen: View {
     /// and reports it straight away if it cannot be played at all — so a missing
     /// file leaves the user at the title screen rather than stranded here.
     private var trollScene: some View {
-        VideoBackgroundView(introName: "troll_scene", isMuted: false, onFinished: onReturnHome)
+        VideoBackgroundView(introName: "troll_scene", fileExtension: "mov", isMuted: false, onFinished: onReturnHome)
             .ignoresSafeArea()
             .transition(.opacity)
     }
