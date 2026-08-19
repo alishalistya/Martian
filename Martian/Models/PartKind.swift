@@ -8,9 +8,9 @@
 import Foundation
 
 enum PartKind: String, CaseIterable, Identifiable, Hashable {
-    case ledLights
-    case headerPins
     case rangkaColor
+    case headerPins
+    case ledLights
     case photodiode
     case filterChipRed
     case filterChipGreen
