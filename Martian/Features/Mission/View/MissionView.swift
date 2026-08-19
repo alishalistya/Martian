@@ -59,6 +59,7 @@ struct MissionView: View {
             assembleHint
 
             if !viewModel.isRobotVisionActive {
+                finishSensorPrompt
                 finishSensorButton
             }
 
@@ -105,6 +106,20 @@ struct MissionView: View {
                     y: viewModel.assembleHint.point.y - scale(60)
                 )
                 .ignoresSafeArea()
+        }
+    }
+
+    /// The robot's last word on the assembly, in the same card it talks in
+    /// everywhere else. Its question is answered by the button tracked to the
+    /// sensor, so the card shows no button of its own.
+    @ViewBuilder
+    private var finishSensorPrompt: some View {
+        if viewModel.isInspectingSensor {
+            DialogueBox(text: AssemblyScript.sensorComplete)
+                .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
+                .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .transition(.opacity)
         }
     }
 
