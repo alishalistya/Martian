@@ -190,7 +190,8 @@ struct MissionView: View {
                 onCancelCapture: viewModel.cancelCapture,
                 onDismissInspection: viewModel.dismissPartInspection,
                 onDismissAside: viewModel.dismissAside,
-                onContinue: viewModel.advanceMissionPhase
+                onContinue: viewModel.advanceMissionPhase,
+                onSkipToHowItWorks: viewModel.debugSkipToHowItWorks
             )
         case .howItWorks:
             HowItWorksOverlay(
@@ -207,7 +208,7 @@ struct MissionView: View {
                 onNextStep: viewModel.nextExplainStep,
                 onPrevStep: viewModel.prevExplainStep,
                 onReset: viewModel.resetHowItWorks,
-                onContinue: viewModel.advanceMissionPhase
+                onAttachSensor: viewModel.attachSensor
             )
         case .endStory:
                 EndStoryScreen(onReturnHome: onFinished)

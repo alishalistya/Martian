@@ -112,7 +112,11 @@ final class MissionViewModel {
     var currentAside: AssemblyAside? { pendingAsides.first }
 
     var showsToolbox: Bool {
-        assemblyStage >= .searchingForParts
+        // The phase is what carries it: a skip out of an unfinished repair
+        // leaves the stage where it was, and the bar would follow into the
+        // explainer.
+        missionPhase == .assembly
+            && assemblyStage >= .searchingForParts
             && assemblyStage != .capturingPart
             && assemblyStage != .inspectingPart
             && currentAside == nil && !isAssemblyComplete
@@ -263,6 +267,20 @@ final class MissionViewModel {
         }
         greetingPage += 1
         syncTapPrompt()
+    }
+
+    /// Debug only: leaves the repair for the explainer, from whatever stage it
+    /// has reached. The queue is emptied first — an aside left in it would take
+    /// every tap in How It Works, including the one that locks the colour.
+    func debugSkipToHowItWorks() {
+        #if DEBUG
+        guard missionPhase == .assembly else { return }
+
+        pendingAsides = []
+        // Puts the pair back down if a card had lifted it; a no-op otherwise.
+        scene.settleSensorCore()
+        advanceMissionPhase()
+        #endif
     }
 
     // MARK: - Robot vision
@@ -547,6 +565,26 @@ final class MissionViewModel {
         guard howItWorksStage == .explaining, !isFirstExplainStep else { return }
         explainStep -= 1
         colorSensor.applyExplainStep(explainStep)
+    }
+
+    /// "Attach sensor" — the workboard goes, and the robot comes over to fit
+    /// the sensor it has been waiting for. Its animation is what ends the
+    /// phase, so the ending waits for it rather than cutting over the top.
+    func attachSensor() {
+        guard setHowItWorksStage(.attaching, from: .explaining) else { return }
+
+        // The explainer's own sensor has had its say, and a second one hanging
+        // on the wall while the robot works reads as a bug.
+        colorSensor.clear()
+        scene.removeBoard()
+
+        Task {
+            let duration = await scene.playRobotAssembly()
+            try? await Task.sleep(for: .seconds(duration))
+            // A reset mid-flight has already left the phase; don't step on it.
+            guard missionPhase == .howItWorks, howItWorksStage == .attaching else { return }
+            advanceMissionPhase()
+        }
     }
 
     // Drops the sensor and goes back to aiming at a fresh colour.

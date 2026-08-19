@@ -11,6 +11,7 @@ enum HowItWorksStage {
     case aiming
     case surfaceLocked
     case explaining
+    case attaching
 
     var isAiming: Bool { self == .aiming }
 }

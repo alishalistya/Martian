@@ -25,6 +25,7 @@ struct AssemblyOverlay: View {
     let onDismissInspection: () -> Void
     let onDismissAside: () -> Void
     let onContinue: () -> Void
+    var onSkipToHowItWorks: () -> Void = {}
 
     private enum BoardPage: Equatable {
         case workboard
@@ -38,7 +39,20 @@ struct AssemblyOverlay: View {
     var body: some View {
         phaseContent
             .overlay(alignment: .top) { hintLayer }
+            #if DEBUG
+            .overlay(alignment: .topLeading) { howItWorksSkipButton }
+            #endif
     }
+
+    #if DEBUG
+    /// Debug control: on to the explainer from wherever the repair has got to,
+    /// finished or not. Drawn over every stage, the robot's cards included.
+    private var howItWorksSkipButton: some View {
+        PillButton(title: "How It Works", style: .secondary, action: onSkipToHowItWorks)
+            .padding(scale(DesignTokens.Spacing.xl))
+            .accessibilityHint("Debug control; skips to the How It Works phase.")
+    }
+    #endif
 
     @ViewBuilder
     private var phaseContent: some View {

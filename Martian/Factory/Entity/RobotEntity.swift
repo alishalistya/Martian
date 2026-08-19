@@ -35,8 +35,71 @@ enum RobotEntity {
 
     /// Plays the asset's looping idle, if it has one.
     static func loopIdleAnimation(on robot: Entity) {
-        guard let (target, idle) = findIdleAnimation(in: robot) else { return }
+        guard let (target, idle) = findAnimation(named: "Idle", in: robot) else { return }
         target.playAnimation(idle.repeat(duration: .infinity))
+    }
+
+    /// Swaps the robot's model for the authored `robot_assemble` prim — the
+    /// robot and the color sensor in one rig — and plays the clip that fits one
+    /// into the other, returning how long it runs. The robot-only clip drives
+    /// no sensor, so the ending has to be played on the prim that carries both.
+    ///
+    /// The root is kept: it holds `RobotComponent` and the world transform the
+    /// scene has been moving all mission, so nothing outside notices the swap.
+    static func playSensorAttach(on robot: Entity) async -> TimeInterval {
+        guard let rig = await MartianScene.loadPrim(MartianScene.robotAssemble) else {
+            return playAssembleAnimation(on: robot)
+        }
+
+        robot.stopAllAnimations(recursive: true)
+        for child in robot.children.map({ $0 }) {
+            child.removeFromParent()
+        }
+        robot.addChild(rig)
+
+        // Only the prim's place in the authoring scene is dropped; its baked
+        // rotation and unit scale are corrections and are multiplied into.
+        rig.position = .zero
+        if let subject = rig.findEntity(named: MartianScene.robotAssembleRig) {
+            rig.scaleToHeight(RobotConfig.targetHeight, measuring: subject, in: robot)
+            rig.seatOnGround(measuring: subject, in: robot)
+        } else {
+            rig.scaleToHeight(RobotConfig.targetHeight, in: robot)
+            rig.seatOnGround(in: robot)
+        }
+
+        guard let (target, attach) = findAnimation(
+            named: MartianScene.robotAssembleSubtree,
+            in: rig
+        ) ?? rig.availableAnimations.first.map({ (rig, $0) }) else {
+            return RobotConfig.assembleAnimationDuration
+        }
+
+        target.playAnimation(attach)
+
+        let duration = attach.definition.duration
+        return duration.isFinite && duration > 0 ? duration : RobotConfig.assembleAnimationDuration
+    }
+
+    /// Plays the assemble clip authored on the robot, returning how long it
+    /// runs. The idle is stopped first: the two clips drive the same rig from
+    /// different entities and would otherwise fight over it.
+    @discardableResult
+    static func playAssembleAnimation(on robot: Entity) -> TimeInterval {
+        guard let (target, assemble) = findAnimation(
+            named: MartianScene.robotAssembleAnimation,
+            in: robot
+        ) else {
+            return RobotConfig.assembleAnimationDuration
+        }
+
+        robot.stopAllAnimations(recursive: true)
+        target.playAnimation(assemble)
+
+        // The clip is authored looping, so the controller's own duration is
+        // infinite; the definition still carries one pass of it.
+        let duration = assemble.definition.duration
+        return duration.isFinite && duration > 0 ? duration : RobotConfig.assembleAnimationDuration
     }
 
     /// Wraps the content in a root at identity, normalising the child instead.
@@ -62,13 +125,17 @@ enum RobotEntity {
         return root
     }
 
-    private static func findIdleAnimation(in entity: Entity) -> (Entity, AnimationResource)? {
+    /// The named clip and whichever entity's library carries it.
+    private static func findAnimation(
+        named name: String,
+        in entity: Entity
+    ) -> (Entity, AnimationResource)? {
         if let library = entity.components[AnimationLibraryComponent.self],
-           let idle = library.animations["Idle"] {
-            return (entity, idle)
+           let animation = library.animations[name] {
+            return (entity, animation)
         }
         for child in entity.children {
-            if let match = findIdleAnimation(in: child) {
+            if let match = findAnimation(named: name, in: child) {
                 return match
             }
         }

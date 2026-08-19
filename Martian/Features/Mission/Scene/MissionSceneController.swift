@@ -338,6 +338,61 @@ final class MissionSceneController {
         return translation + side * (reach - along)
     }
 
+    // MARK: - Attaching
+
+    /// Takes the board out of the world, and the sensor standing on it with it.
+    func removeBoard() {
+        sensorCoreFloat?.cancel()
+        sensorCoreFloat = nil
+        isSensorCoreFloating = false
+
+        arView?.scene.removeEntities(with: BoardComponent.self)
+        board = nil
+        boardAssemblyAnchor = nil
+        assembly = nil
+        setBoardHintEnabled(false)
+        anchor?.updateComponent(BoardHintComponent.self) { $0.target = nil }
+    }
+
+    /// Brings the robot to arm's length in front of the camera, turned to face
+    /// it, and fits the sensor there — the colour that was locked is rarely
+    /// anywhere near where the robot is standing, and the AR camera cannot be
+    /// flown to it. The robot and sensor are swapped in together as the one
+    /// authored rig, and only once the glide has run, so the animation's first
+    /// frame is not held through it. Returns how long it runs.
+    func playRobotAssembly() async -> TimeInterval {
+        guard let arView,
+              let robot = arView.scene.entities(with: RobotComponent.self).first
+        else { return RobotConfig.assembleAnimationDuration }
+
+        await move(
+            robot,
+            to: robotAttachTransform(camera: arView.cameraTransform),
+            over: RobotConfig.attachFocusDuration
+        )
+        return await entityFactory.playSensorAttach(on: robot)
+    }
+
+    /// Where the robot stands for that animation. The turn is written as a yaw
+    /// rather than through `faceCamera`, so the glide animates it along with
+    /// the move instead of snapping to it on arrival.
+    private func robotAttachTransform(camera: Transform) -> Transform {
+        let forward = camera.horizontalForward ?? SIMD3<Float>(0, 0, -1)
+
+        var translation = camera.translation + forward * RobotConfig.attachFocusDistance
+        translation.y = camera.translation.y - RobotConfig.attachFocusHeightDrop
+
+        // Facing back down the camera's own heading, with the same offset its
+        // landing used, so the robot is turned the way it was when it arrived.
+        let heading = atan2(forward.x, forward.z) + RobotConfig.forwardYawOffset
+
+        return Transform(
+            scale: .one,
+            rotation: simd_quatf(angle: heading, axis: [0, 1, 0]),
+            translation: translation
+        )
+    }
+
     // MARK: - Parts
 
     // Scatters every part around the user, fanned out behind their shoulder.

@@ -20,6 +20,20 @@ enum MartianScene {
     /// The How It Works explainer's own scene, authored as five step groups.
     static let bayerFilterAnimation = "BayerFilterAnimation"
 
+    /// The robot's assemble clip, bound onto `robot_shem`'s animation library.
+    /// It drives the robot alone, so it is only the fallback now.
+    static let robotAssembleAnimation = "robot-animation-assemble"
+
+    /// The authored assemble prim: the robot and the color sensor together,
+    /// which is what the ending needs, and the clip its library carries.
+    static let robotAssemble = "robot_assemble"
+    static let robotAssembleSubtree = "default subtree animation"
+
+    /// The rig inside that prim, which the robot's own normalisation is
+    /// measured against — the sensor starts well above it and would otherwise
+    /// be measured with it.
+    static let robotAssembleRig = "Robot_Rig"
+
     static let ledLights = "Led_Lights"
     static let headerPin1 = "HeaderPin1"
     static let headerPin2 = "HeaderPin2"
