@@ -51,6 +51,9 @@ struct StepBubble: View {
     var accent: Color = Palette.accentDefault
     var cardColor: Color = Palette.backgroundOverlay
 
+    /// Reported upward so the step chevrons can wait for the line to land.
+    var typingComplete: Binding<Bool>? = nil
+
     @Environment(\.layoutScale) private var scale
 
     var body: some View {
@@ -61,10 +64,9 @@ struct StepBubble: View {
                 .padding(.horizontal, scale(16))
 
             VStack(spacing: scale(16)) {
-                Text(description)
+                TypedText(text: description, isComplete: typingComplete)
                     .font(Typography.caption(scale))
                     .foregroundStyle(.white)
-                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, scale(30))
@@ -85,6 +87,7 @@ struct StepBubble: View {
                     .stroke(accent, lineWidth: scale.stroke(1))
             )
         }
+        .dialogueEntrance()
     }
 }
 
