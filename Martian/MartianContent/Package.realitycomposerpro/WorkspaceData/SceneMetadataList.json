@@ -4,6 +4,24 @@
       [
         "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
         "Root",
+        "Step3Components",
+        "ThroughLight"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
         "Step3",
         "Track"
       ],
@@ -23,16 +41,8 @@
       [
         "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
         "Root",
-        "Step3Components"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
-        "Step3_Green"
+        "Step3_Blue",
+        "Track4"
       ],
       {
         "isExpanded" : true,
@@ -51,65 +61,8 @@
       [
         "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
         "Root",
-        "Step3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
         "Step3",
         "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
-        "Step3",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
-        "Step3Components",
-        "ThroughLight"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
-        "Step3_Blue",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
-        "Root",
-        "Step3_Blue",
-        "Track3"
       ],
       {
         "isExpanded" : true,
@@ -119,6 +72,53 @@
         "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
         "Root",
         "Step3_Red"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
+        "Step3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
+        "Step3_Green"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
+        "Step3_Blue",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
+        "Step3",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "02538632-2A5D-4DD1-A5C6-CD4E25BD80FD",
+        "Root",
+        "Step3Components"
       ],
       {
         "isExpanded" : true,
@@ -178,6 +178,16 @@
       [
         "1B516267-1840-4746-9A29-1AEE3B7435C3",
         "Root",
+        "Timeline",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "1B516267-1840-4746-9A29-1AEE3B7435C3",
+        "Root",
         "bayer_filter"
       ],
       {
@@ -189,16 +199,6 @@
         "Root",
         "Timeline",
         "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "1B516267-1840-4746-9A29-1AEE3B7435C3",
-        "Root",
-        "Timeline",
-        "Track3"
       ],
       {
         "isExpanded" : true,
@@ -230,15 +230,6 @@
       },
       [
         "231ADF99-A01A-4ECB-8C40-F17EF630839C",
-        "Root",
-        "Step3_Red"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "231ADF99-A01A-4ECB-8C40-F17EF630839C",
         "Root"
       ],
       {
@@ -250,6 +241,15 @@
         "Root",
         "Step3_Red",
         "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "231ADF99-A01A-4ECB-8C40-F17EF630839C",
+        "Root",
+        "Step3_Red"
       ],
       {
         "isExpanded" : true,
@@ -262,540 +262,6 @@
       [
         "3DD5D439-EC57-4377-A4CA-891729330C1A",
         "Root",
-        "Step4",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track9"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track9"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step1",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_red",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track11"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track14"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step1"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track8"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step1",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track7"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track_1"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Red"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track7"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track10"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track10"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step1",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track10"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track8"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step1",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track_2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "RedBayerAnimate",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track_1"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track9"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track9"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track11"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Blue_revisi_",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track8"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step3_Red",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Timeline",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step4",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Timeline",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step5",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
-        "Step2",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "3DD5D439-EC57-4377-A4CA-891729330C1A",
-        "Root",
         "Step5"
       ],
       {
@@ -805,8 +271,8 @@
       [
         "3DD5D439-EC57-4377-A4CA-891729330C1A",
         "Root",
-        "Step3_Blue",
-        "Track2"
+        "Step2",
+        "Track6"
       ],
       {
         "isExpanded" : true,
@@ -816,7 +282,26 @@
         "3DD5D439-EC57-4377-A4CA-891729330C1A",
         "Root",
         "Step3_Blue",
-        "Track3"
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2",
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_"
       ],
       {
         "isExpanded" : true,
@@ -836,7 +321,303 @@
         "3DD5D439-EC57-4377-A4CA-891729330C1A",
         "Root",
         "Step5",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
         "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step1",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2",
+        "Track7"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track6"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step1",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track_2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track6"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Timeline",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track11"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "RedBayerAnimate",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_red",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track10"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track8"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track8"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track14"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Red",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track3"
       ],
       {
         "isExpanded" : true,
@@ -855,7 +636,226 @@
       [
         "3DD5D439-EC57-4377-A4CA-891729330C1A",
         "Root",
-        "Step2"
+        "Step5",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track8"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track11"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track7"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track10"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4",
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue_revisi_",
+        "Track10"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step2",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Red"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step1",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Timeline",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step1",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step5",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "3DD5D439-EC57-4377-A4CA-891729330C1A",
+        "Root",
+        "Step3_Blue",
+        "Track4"
       ],
       {
         "isExpanded" : true,
@@ -867,29 +867,9 @@
     "objectMetadataList" : [
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "LightAll",
-        "LightBars",
-        "Bar_L"
-      ],
-      {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Timeline"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "Timeline",
-        "Track7"
+        "Track"
       ],
       {
         "isExpanded" : true,
@@ -899,15 +879,7 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "RedBayerAnimate",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root"
+        "Track"
       ],
       {
         "isExpanded" : true,
@@ -916,48 +888,7 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "Timeline",
-        "Track16"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "WhiteBayerAnimate",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "BlueBayerAnimate",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Timeline",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track7"
+        "Timeline"
       ],
       {
         "isExpanded" : true,
@@ -976,28 +907,7 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "Timeline",
-        "Track12"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "RedBayerAnimate",
-        "Track7"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "WhiteBayerAnimate",
-        "Track2"
+        "RedBayerAnimate"
       ],
       {
         "isExpanded" : true,
@@ -1016,85 +926,6 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "GreenBayerAnimate"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Timeline",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track5"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Timeline",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "RedBayerAnimate",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "BlueBayerAnimate",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
         "WhiteBayerAnimate",
         "Track"
       ],
@@ -1105,8 +936,8 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "BlueBayerAnimate",
-        "Track4"
+        "Timeline",
+        "Track12"
       ],
       {
         "isExpanded" : true,
@@ -1117,36 +948,6 @@
         "Root",
         "Timeline",
         "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "WhiteBayerAnimate",
-        "Track3"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Timeline",
-        "Track15"
       ],
       {
         "isExpanded" : true,
@@ -1165,7 +966,18 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "WhiteBayerAnimate"
+        "GreenBayerAnimate",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
+        "Track4"
       ],
       {
         "isExpanded" : true,
@@ -1175,7 +987,7 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "WhiteBayerAnimate",
-        "Track_1"
+        "Track3"
       ],
       {
         "isExpanded" : true,
@@ -1184,27 +996,8 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "RedBayerAnimate"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Bar_B_7"
-      ],
-      {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "BlueBayerAnimate",
-        "Track"
+        "GreenBayerAnimate",
+        "Track7"
       ],
       {
         "isExpanded" : true,
@@ -1223,47 +1016,16 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "Timeline",
-        "Track9"
+        "WhiteBayerAnimate"
       ],
       {
         "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track2"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "Bar_L_7"
-      ],
-      {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
         "isLocked" : false
       },
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "RedBayerAnimate",
-        "Track4"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "WhiteBayerAnimate",
         "Track5"
       ],
       {
@@ -1274,17 +1036,7 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "Timeline",
-        "Track18"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
-        "Root",
-        "GreenBayerAnimate",
-        "Track4"
+        "Track7"
       ],
       {
         "isExpanded" : true,
@@ -1294,6 +1046,16 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "Timeline",
+        "Track16"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "RedBayerAnimate",
         "Track6"
       ],
       {
@@ -1313,6 +1075,76 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
+        "WhiteBayerAnimate",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate",
+        "Track6"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate",
+        "Track"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Bar_L_7"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "WhiteBayerAnimate",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
         "BlueBayerAnimate",
         "Track5"
       ],
@@ -1323,7 +1155,18 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
-        "BlueBayerAnimate"
+        "Bar_B_7"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate",
+        "Track3"
       ],
       {
         "isExpanded" : true,
@@ -1342,7 +1185,26 @@
       [
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
+        "BlueBayerAnimate"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
         "Timeline",
+        "Track6"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "BlueBayerAnimate",
         "Track"
       ],
       {
@@ -1353,7 +1215,37 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "RedBayerAnimate",
-        "Track"
+        "Track7"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "BlueBayerAnimate",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
+        "Track18"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "WhiteBayerAnimate",
+        "Track6"
       ],
       {
         "isExpanded" : true,
@@ -1363,7 +1255,146 @@
         "61392F27-EA4B-48EB-A210-B789B63C2E6B",
         "Root",
         "RedBayerAnimate",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "BlueBayerAnimate",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "LightAll",
+        "LightBars",
+        "Bar_L"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "RedBayerAnimate",
+        "Track4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "GreenBayerAnimate"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "WhiteBayerAnimate",
+        "Track_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
+        "Track15"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "BlueBayerAnimate",
+        "Track3"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "61392F27-EA4B-48EB-A210-B789B63C2E6B",
+        "Root",
+        "Timeline",
         "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "6DEF4D76-B379-42D9-8332-D4AF7379E426" : {
+    "objectMetadataList" : [
+      [
+        "6DEF4D76-B379-42D9-8332-D4AF7379E426",
+        "Root",
+        "SensorInRobot"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "6DEF4D76-B379-42D9-8332-D4AF7379E426",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "6DEF4D76-B379-42D9-8332-D4AF7379E426",
+        "Root",
+        "SensorInRobot",
+        "Track"
       ],
       {
         "isExpanded" : true,
@@ -1376,7 +1407,17 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "SensorInRobot",
+        "Components",
+        "Bayer_Filter"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "Root",
+        "BayerFilter",
         "Track"
       ],
       {
@@ -1386,8 +1427,16 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "SensorInRobot",
-        "Track4"
+        "BayerFilter"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "robot_shem",
+        "Robot"
       ],
       {
         "isExpanded" : true,
@@ -1396,8 +1445,43 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "Components",
-        "Color_Sensor__Completed_"
+        "SensorInRobot",
+        "Track5"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "Root",
+        "RangkaColor"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "Root",
+        "SensorInRobot"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
+        "Root",
+        "BayerPhotodiode"
       ],
       {
         "isExpanded" : true,
@@ -1425,43 +1509,8 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "SensorInRobot"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "Root",
-        "BayerFilter"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "Root",
-        "BayerFilter",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "Root",
-        "RangkaColor"
+        "Components",
+        "Color_Sensor__Completed_"
       ],
       {
         "isExpanded" : true,
@@ -1471,7 +1520,7 @@
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
         "SensorInRobot",
-        "Track5"
+        "Track"
       ],
       {
         "isExpanded" : true,
@@ -1480,26 +1529,7 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "Components",
-        "Bayer_Filter"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "Root",
-        "BayerPhotodiode"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
-        "robot_shem",
-        "Robot"
+        "robot_shem"
       ],
       {
         "isExpanded" : true,
@@ -1518,7 +1548,8 @@
       [
         "9CF06E81-22AA-42A9-BCAD-1D260B0B1F40",
         "Root",
-        "robot_shem"
+        "SensorInRobot",
+        "Track4"
       ],
       {
         "isExpanded" : true,
@@ -1540,7 +1571,35 @@
       },
       [
         "B166FE6C-067B-48DE-A872-125B17D0BA87",
+        "Root",
+        "Filter"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "B166FE6C-067B-48DE-A872-125B17D0BA87",
+        "Root",
+        "Untitled",
+        "Geom"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "B166FE6C-067B-48DE-A872-125B17D0BA87",
         "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "B166FE6C-067B-48DE-A872-125B17D0BA87",
+        "Root",
+        "SensorSequence"
       ],
       {
         "isExpanded" : true,
@@ -1559,11 +1618,11 @@
       [
         "B166FE6C-067B-48DE-A872-125B17D0BA87",
         "Root",
-        "LED_Light"
+        "SensorSequence",
+        "Track"
       ],
       {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false
       },
       [
@@ -1579,48 +1638,20 @@
       [
         "B166FE6C-067B-48DE-A872-125B17D0BA87",
         "Root",
-        "SensorSequence"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "B166FE6C-067B-48DE-A872-125B17D0BA87",
-        "Root",
-        "Filter"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "B166FE6C-067B-48DE-A872-125B17D0BA87",
-        "Root",
-        "SensorSequence",
-        "Track"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "B166FE6C-067B-48DE-A872-125B17D0BA87",
-        "Root",
-        "Untitled",
-        "Geom"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "B166FE6C-067B-48DE-A872-125B17D0BA87",
-        "Root",
         "Cube_1"
       ],
       {
         "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "B166FE6C-067B-48DE-A872-125B17D0BA87",
+        "Root",
+        "LED_Light"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
         "isLocked" : false
       }
     ]
@@ -1651,6 +1682,15 @@
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
+        "SensorSequence"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
         "ScoreCombiner"
       ],
       {
@@ -1660,8 +1700,8 @@
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
-        "SensorSequence",
-        "Track4"
+        "ScoreCombiner",
+        "ScoreBlock_B"
       ],
       {
         "isExpanded" : true,
@@ -1670,7 +1710,7 @@
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
-        "ColorSensorAssembly"
+        "TargetObject"
       ],
       {
         "isExpanded" : true,
@@ -1678,58 +1718,17 @@
       },
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence",
-        "Track8"
+        "ScoreCombiner"
       ],
       {
-        "isExpanded" : true,
+        "disallowsFraming" : false,
+        "isExpanded" : false,
         "isLocked" : false
       },
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
-        "SensorSequence",
-        "Track_1"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence",
-        "Track9"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "RGBBars"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence",
-        "Track6"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence",
-        "Track2"
+        "IncomingBeam"
       ],
       {
         "isExpanded" : true,
@@ -1738,15 +1737,6 @@
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "ReflectedBeam"
       ],
       {
         "isExpanded" : true,
@@ -1766,6 +1756,93 @@
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
         "SensorSequence",
+        "Track8"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "ReflectedBeam"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
+        "Track2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
+        "Track6"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
+        "Track9"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
+        "Track7"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "RGBBars"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
+        "Track_1"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "ColorSensorAssembly"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
+        "Root",
+        "SensorSequence",
         "Track"
       ],
       {
@@ -1775,7 +1852,8 @@
       [
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
-        "IncomingBeam"
+        "SensorSequence",
+        "Track4"
       ],
       {
         "isExpanded" : true,
@@ -1795,57 +1873,10 @@
         "ED6D400F-AA60-4059-B737-C9285ED5F70D",
         "Root",
         "SensorSequence",
-        "Track7"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "ScoreCombiner",
-        "ScoreBlock_B"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence",
         "Track3"
       ],
       {
         "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "TargetObject"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "Root",
-        "SensorSequence"
-      ],
-      {
-        "isExpanded" : true,
-        "isLocked" : false
-      },
-      [
-        "ED6D400F-AA60-4059-B737-C9285ED5F70D",
-        "ScoreCombiner"
-      ],
-      {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
         "isLocked" : false
       }
     ]

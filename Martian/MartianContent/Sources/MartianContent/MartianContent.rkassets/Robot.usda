@@ -10,7 +10,7 @@
 
 def Xform "Root"
 {
-    reorder nameChildren = ["Photodiode__Bayer", "Led_Lights", "HeaderPin1", "HeaderPin2", "RangkaColor", "Photodiode", "FilterChip_Red", "FilterChip_Green", "FilterChip_Clear", "FilterChip_Blue", "Components", "robot_shem", "BayerFilter", "BayerPhotodiode", "SensorInRobot"]
+    reorder nameChildren = ["robot_assemble", "Photodiode__Bayer", "Led_Lights", "HeaderPin1", "HeaderPin2", "RangkaColor", "Photodiode", "FilterChip_Red", "FilterChip_Green", "FilterChip_Clear", "FilterChip_Blue", "Components", "robot_shem", "BayerFilter", "BayerPhotodiode", "SensorInRobot"]
     float3 xformOp:scale = (0.1, 0.1, 0.1)
     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
 
@@ -1280,7 +1280,6 @@ def Xform "Root"
     }
 
     def "robot_shem" (
-        active = true
         customData = {
             float3 rotationEulerHint = (0, -1.5707963, 0)
         }
@@ -1300,6 +1299,13 @@ def Xform "Root"
             {
                 uniform bool looping = 1
                 uniform string name = "/Root/robot_shem/Confused"
+            }
+
+            def RealityKitAnimationFile "robot_animation_assemble"
+            {
+                uniform asset file = @robot-animation-assemble.usdc@
+                uniform bool looping = 1
+                uniform string name = "robot-animation-assemble"
             }
         }
     }
@@ -1377,96 +1383,46 @@ def Xform "Root"
         }
     }
 
+    def "robot_assemble" (
+        customData = {
+            float3 rotationEulerHint = (-4.712389, -1.5707963, 0)
+        }
+        references = @robot-animation-assemble.usdc@
+    )
+    {
+        quatf xformOp:orient = (-0.5, 0.5, 0.5, 0.5)
+        float3 xformOp:scale = (3, 3, 3)
+        float3 xformOp:translate = (-10, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+
+        def RealityKitComponent "AnimationLibrary"
+        {
+            token info:id = "RealityKit.AnimationLibrary"
+
+            def RealityKitAnimationFile "default_subtree_animation"
+            {
+                uniform bool looping = 1
+                uniform string name = "default subtree animation"
+            }
+        }
+    }
+
     def RealityKitTimeline "SensorInRobot"
     {
-        reorder nameChildren = ["Track", "Track3", "Track4", "Track2", "Track5"]
         def RealityKitTrack "Track"
         {
             def RealityKitAction "Animation"
             {
                 string actionKind = "animation"
-                string animation = "Confused"
+                string animation = "default subtree animation"
                 int blendLayer = 500
-                double duration = 2.2330555555555556
-                uniform token info:id = "FA259CAD-0383-48B3-9857-430F0A2157FA"
-                double loopCount = 2
+                double duration = 6.958333492279053
+                uniform token info:id = "7238D6B6-056D-4DFE-89DC-2423C844EF53"
                 bool separateAnimatedValue = 1
-                double startTime = 0
-                rel target = </Root/robot_shem/Robot>
+                double startTime = 0.009455932875264271
+                rel target = </Root/robot_assemble>
 
                 def RealityKitStruct "handoffType"
-                {
-                }
-            }
-        }
-
-        def RealityKitTrack "Track4"
-        {
-            def RealityKitAction "Animation"
-            {
-                string actionKind = "animation"
-                string animation = "Happy"
-                int blendLayer = 500
-                double duration = 1.85088888888889
-                uniform token info:id = "3E2730BD-1D03-48EA-9E43-E87C99EE65FB"
-                double loopCount = 3
-                bool separateAnimatedValue = 1
-                double startTime = 4.000231405433358
-                rel target = </Root/robot_shem/Robot>
-
-                def RealityKitStruct "handoffType"
-                {
-                }
-            }
-        }
-
-        def RealityKitTrack "Track2"
-        {
-            def RealityKitAction "Transform_To"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 2.0122295413779763
-                uniform token info:id = "35D7D8B5-9B9B-43FB-BD98-A33AE0A49F71"
-                float3 position = (-3.9850562, 5.244015, 0)
-                quatf rotation = (0.7071067, -0.70710677, 0, 0)
-                float3 scale = (0.4999999, 0.4999999, 0.4999999)
-                double startTime = 0.003903858984305602
-                rel target = </Root/Components/Color_Sensor__Completed_>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
-                {
-                }
-            }
-        }
-
-        def RealityKitTrack "Track5"
-        {
-            def RealityKitAction "Transform_To"
-            {
-                string actionKind = "moveTo"
-                int blendLayer = 300
-                double duration = 2.00323011908784
-                uniform token info:id = "0547EACF-9992-4AE1-9429-018D108C448E"
-                float3 position = (-9.862071, 1.3022652, -0.6013834)
-                quatf rotation = (0.7071067, -0.70710677, 0, 0)
-                float3 scale = (0.4999999, 0.4999999, 0.4999999)
-                double startTime = 2.0136926506097623
-                rel target = </Root/Components/Color_Sensor__Completed_>
-
-                def RealityKitStruct "transformMode"
-                {
-                    rel referenceEntity = </Root>
-                    token type = "parent"
-                }
-
-                def RealityKitStruct "timingFunction"
                 {
                 }
             }
