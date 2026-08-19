@@ -56,6 +56,8 @@ struct StepBubble: View {
 
     @Environment(\.layoutScale) private var scale
 
+    @State private var isTypingRushed = false
+
     var body: some View {
         VStack(spacing: 0) {
             StepBanner(title: title, fill: accent)
@@ -64,7 +66,11 @@ struct StepBubble: View {
                 .padding(.horizontal, scale(16))
 
             VStack(spacing: scale(16)) {
-                TypedText(text: description, isComplete: typingComplete)
+                TypedText(
+                    text: description,
+                    isComplete: typingComplete,
+                    isRushed: $isTypingRushed
+                )
                     .font(Typography.caption(scale))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
@@ -87,6 +93,12 @@ struct StepBubble: View {
                     .stroke(accent, lineWidth: scale.stroke(1))
             )
         }
+        .contentShape(Rectangle())
+        .gesture(
+            typingComplete?.wrappedValue == false
+                ? TapGesture().onEnded { isTypingRushed = true }
+                : nil
+        )
         .dialogueEntrance()
     }
 }

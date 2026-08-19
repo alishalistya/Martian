@@ -212,6 +212,7 @@ struct DialogueBox: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var isTypingComplete = false
+    @State private var isTypingRushed = false
 
     private let titleOverhang: CGFloat = 18
     private let buttonOverhang: CGFloat = 24
@@ -257,7 +258,8 @@ struct DialogueBox: View {
             typesOut: typesOut,
             charactersPerSecond: charactersPerSecond,
             speaksWhileTyping: speaksWhileTyping,
-            isComplete: $isTypingComplete
+            isComplete: $isTypingComplete,
+            isRushed: $isTypingRushed
         )
             .font(Typography.caption(scale))
             .foregroundStyle(Palette.textPrimary)
@@ -281,6 +283,10 @@ struct DialogueBox: View {
                 }
             }
             .animation(DialogueMotion.actionsReveal, value: showsActions)
+            // A tap anywhere on the card hurries the rest of the line along.
+            // Gone once the line has landed, so a finished card takes no taps.
+            .contentShape(RoundedRectangle(cornerRadius: scale(cornerRadius)))
+            .gesture(isTypingComplete ? nil : TapGesture().onEnded { isTypingRushed = true })
     }
 
     private var titleBanner: some View {

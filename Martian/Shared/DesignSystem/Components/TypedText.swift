@@ -9,7 +9,9 @@ import SwiftUI
 
 // How a card types its line out, comes and goes, and sounds while it talks.
 enum DialogueMotion {
-    static let charactersPerSecond: Double = 45
+    static let charactersPerSecond: Double = 60
+    /// A tap on the card asks for the rest of the line sooner.
+    static let rushedCharactersPerSecond: Double = 180
     static let entrance = Animation.spring(response: 0.42, dampingFraction: 0.82)
     static let actionsReveal = Animation.easeOut(duration: 0.22)
 
@@ -70,6 +72,10 @@ struct TypedText: View {
     /// Reported upward so a card can hold its controls back until the line lands.
     var isComplete: Binding<Bool>? = nil
 
+    /// Set by the card when it is tapped, and cleared here on every new line —
+    /// the hurry is asked for one line at a time.
+    var isRushed: Binding<Bool>? = nil
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var line = AttributedString()
@@ -120,6 +126,7 @@ struct TypedText: View {
 
         revealedCount = 0
         isComplete?.wrappedValue = false
+        isRushed?.wrappedValue = false
 
         // Cancellation is how a line is cut short, so the chatter stops on the
         // way out of this function rather than at the end of the loop.
@@ -132,9 +139,13 @@ struct TypedText: View {
         }
         defer { voice.stop(fadeDuration: DialogueMotion.voiceFadeOut) }
 
-        let tick = UInt64(1_000_000_000 / max(charactersPerSecond, 1))
         while revealedCount < total {
-            try? await Task.sleep(nanoseconds: tick)
+            // Read per character, so a tap mid-line speeds up what is left of it.
+            let speed = isRushed?.wrappedValue == true
+                ? DialogueMotion.rushedCharactersPerSecond
+                : charactersPerSecond
+
+            try? await Task.sleep(nanoseconds: UInt64(1_000_000_000 / max(speed, 1)))
             guard !Task.isCancelled else { return }
             revealedCount += 1
         }

@@ -43,7 +43,7 @@ enum RobotVisionScript {
     but the picture still isn't right. What else am I missing?
     """
 
-    static let complete = "Yay, you did it! Now I can see colors again! Great Work!."
+    static let complete = "Yay, you did it! Now I can see colors again! Great Work!"
 
     static func line(for assembledParts: Set<PartKind>) -> String? {
         guard assembledParts.count < PartKind.allCases.count else { return complete }
