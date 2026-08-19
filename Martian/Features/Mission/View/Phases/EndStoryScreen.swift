@@ -17,22 +17,39 @@ struct EndStoryScreen: View {
     /// early tap cannot cut the closing short.
     @State private var showsReturn = false
 
+    /// Taking the way out plays the last gag before the title screen returns.
+    @State private var isPlayingTroll = false
+
     private let returnDelay: Duration = .seconds(5)
 
     var body: some View {
         ZStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
+            Color.black.ignoresSafeArea()
 
-                VideoBackgroundView(introName: "ending", loopName: "ending_loop")
-                    .ignoresSafeArea()
+            if isPlayingTroll {
+                trollScene
+            } else {
+                endingScene
             }
-            .contentShape(Rectangle())
-            .onTapGesture { if showsReturn { withButtonTap(onReturnHome)() } }
-            .accessibilityElement()
-            .accessibilityLabel("Closing scene")
-            .accessibilityAddTraits(showsReturn ? .isButton : [])
-            .accessibilityHint(showsReturn ? "Returns to the title screen." : "")
+        }
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: showsReturn)
+        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isPlayingTroll)
+        .task {
+            try? await Task.sleep(for: returnDelay)
+            showsReturn = true
+        }
+    }
+
+    private var endingScene: some View {
+        ZStack {
+            VideoBackgroundView(introName: "ending", loopName: "ending_loop")
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { if showsReturn { withButtonTap { isPlayingTroll = true }() } }
+                .accessibilityElement()
+                .accessibilityLabel("Closing scene")
+                .accessibilityAddTraits(showsReturn ? .isButton : [])
+                .accessibilityHint(showsReturn ? "Returns to the title screen." : "")
 
             // Its own layer, clear of the safe area the video bleeds under.
             if showsReturn {
@@ -40,12 +57,19 @@ struct EndStoryScreen: View {
                     .transition(.opacity)
             }
         }
+        // The music belongs to the closing loop alone: it fades out with this
+        // branch, leaving the gag clip's own audio to carry that beat.
         .loopingSound("ending_bgm", fileExtension: "mp3")
-        .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: showsReturn)
-        .task {
-            try? await Task.sleep(for: returnDelay)
-            showsReturn = true
-        }
+        .transition(.opacity)
+    }
+
+    /// Plays once and then hands over: a clip with no loop reports its own end,
+    /// and reports it straight away if it cannot be played at all — so a missing
+    /// file leaves the user at the title screen rather than stranded here.
+    private var trollScene: some View {
+        VideoBackgroundView(introName: "troll_scene", isMuted: false, onFinished: onReturnHome)
+            .ignoresSafeArea()
+            .transition(.opacity)
     }
 }
 
