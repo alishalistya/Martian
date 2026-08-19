@@ -114,8 +114,13 @@ struct VideoBackgroundView: UIViewRepresentable {
 
         func stop() {
             player.pause()
+            // The item goes with the view: left on the player, a half-hour
+            // composition and its decode buffers stay resident behind the
+            // screen that has already been replaced.
+            player.replaceCurrentItem(with: nil)
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
+            sources = []
         }
 
         /// The intro, then the loop repeated enough times to outlast the screen.

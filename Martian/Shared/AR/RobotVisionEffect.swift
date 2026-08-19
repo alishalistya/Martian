@@ -80,7 +80,18 @@ enum RobotVisionEffect {
         case .frozen, .none: break
         }
 
-        return colored(image, channels: mode.channels)
+        image = colored(image, channels: mode.channels)
+
+        return mode.isDim ? dimmed(image) : image
+    }
+
+    /// Without the clear chip nothing measures total light, so the picture the
+    /// sensor puts together is short of it. Drawn after the channels, so a lone
+    /// red chip reads as dark red rather than an unlit red.
+    private nonisolated static func dimmed(_ image: CIImage) -> CIImage {
+        image.applyingFilter("CIExposureAdjust", parameters: [
+            kCIInputEVKey: RobotVisionConfig.dimExposure
+        ])
     }
 
     /// What the filter chips let through. None of them in is brightness only;

@@ -49,6 +49,12 @@ struct PartGazeReading: Equatable {
     static let unavailable = PartGazeReading()
 }
 
+/// What the user has to do to bring the part into its outline. Copy lives in the view.
+enum CaptureGuidance: Equatable {
+    case moveCloser
+    case moveBack
+}
+
 /// How well the part being captured matches the on-screen silhouette.
 /// `fillRatio` is how much of the frame the part covers — under 1 means step closer.
 struct PartCaptureReading: Equatable {
@@ -59,6 +65,7 @@ struct PartCaptureReading: Equatable {
     var fillRatio: CGFloat = 0
     var centerOffset: CGFloat = .greatestFiniteMagnitude
     var progress: Float = 0
+    var guidance: CaptureGuidance? = nil
 
     var isComplete: Bool { progress >= 1 }
 

@@ -24,6 +24,14 @@ final class ARSessionController: NSObject {
 
     private(set) weak var arView: ARView?
 
+    // The planes big enough to stand a robot on, kept by id so a delegate call
+    // costs only the anchors it was handed.
+    private var usablePlanes: Set<UUID> = []
+
+    // Held rather than built per run, so plane detection can be switched
+    // without disturbing anything else about the session.
+    private let configuration = ARWorldTrackingConfiguration()
+
     /// The camera image right now. Read it once and use it immediately — holding
     /// onto ARKit's buffers starves the session's pool.
     var currentPixelBuffer: CVPixelBuffer? {
@@ -36,16 +44,24 @@ final class ARSessionController: NSObject {
         arView.session.delegate = self
         arView.automaticallyConfigureSession = false
 
-        let configuration = ARWorldTrackingConfiguration()
-        configuration.planeDetection = [.horizontal, .vertical]
+        configuration.planeDetection = Self.planeDetection
         configuration.environmentTexturing = .automatic
-
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            configuration.sceneReconstruction = .mesh
-        }
 
         arView.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
         isRunning = true
+    }
+
+    /// Plane detection is one of the session's larger costs and only the
+    /// raycast needs it, so it runs where the reticle does and nowhere else.
+    /// Re-running the configuration without options keeps tracking, the world
+    /// map and every placed anchor — only ARKit's own plane anchors go, and
+    /// nothing in the mission holds one.
+    func setPlaneDetectionEnabled(_ enabled: Bool) {
+        let detection: ARWorldTrackingConfiguration.PlaneDetection = enabled ? Self.planeDetection : []
+        guard configuration.planeDetection != detection, let session = arView?.session else { return }
+
+        configuration.planeDetection = detection
+        session.run(configuration)
     }
 
     /// Clears tracking state ahead of a restart. It deliberately leaves the
@@ -54,9 +70,12 @@ final class ARSessionController: NSObject {
     /// suspending the reticle's raycast for the rest of the session.
     func prepareForRestart() {
         isTrackingPlanes = true
+        usablePlanes = []
         detectedPlaneCount = 0
         isRunning = false
     }
+
+    private static let planeDetection: ARWorldTrackingConfiguration.PlaneDetection = [.horizontal, .vertical]
 
     func setCoachingActive(_ active: Bool) {
         isCoachingActive = active
@@ -68,29 +87,41 @@ final class ARSessionController: NSObject {
 extension ARSessionController: ARSessionDelegate {
 
     nonisolated func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
+        recordPlanes(in: anchors, removing: false)
     }
 
     nonisolated func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
+        recordPlanes(in: anchors, removing: false)
     }
 
     nonisolated func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
-        refreshPlaneCount(with: session)
+        recordPlanes(in: anchors, removing: true)
     }
 
-    // Counts the planes big enough to stand a robot on.
-    nonisolated private func refreshPlaneCount(with session: ARSession) {
-        guard let frame = session.currentFrame else { return }
+    /// Tracks the usable planes from the anchors this call was handed, rather
+    /// than re-walking every anchor in the session: these callbacks are hot, and
+    /// reading `currentFrame` here would retain an `ARFrame` on each one.
+    /// Reduced to plain values before the hop, so no anchor crosses actors.
+    nonisolated private func recordPlanes(in anchors: [ARAnchor], removing: Bool) {
+        let planes = anchors.compactMap { $0 as? ARPlaneAnchor }
+        guard !planes.isEmpty else { return }
 
-        let usablePlanes = frame.anchors
-            .compactMap { $0 as? ARPlaneAnchor }
-            .filter { max($0.extent.x, $0.extent.z) >= CalibrationConfig.minimumPlaneExtent }
-            .count
+        let measured = Dictionary(
+            planes.map { ($0.identifier, max($0.extent.x, $0.extent.z) >= CalibrationConfig.minimumPlaneExtent) },
+            uniquingKeysWith: { _, latest in latest }
+        )
 
         Task { @MainActor [weak self] in
             guard let self, self.isTrackingPlanes else { return }
-            self.detectedPlaneCount = usablePlanes
+
+            for (id, isUsable) in measured {
+                if removing || !isUsable {
+                    self.usablePlanes.remove(id)
+                } else {
+                    self.usablePlanes.insert(id)
+                }
+            }
+            self.detectedPlaneCount = self.usablePlanes.count
         }
     }
 

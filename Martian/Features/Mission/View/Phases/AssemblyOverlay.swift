@@ -14,6 +14,7 @@ struct AssemblyOverlay: View {
     let activePart: PartKind?
     let capture: PartCaptureReading
     let collectedCount: Int
+    let assembledCount: Int
     let showsZoomTip: Bool
     let showsRotateTip: Bool
     let isBoardIntroPlaying: Bool
@@ -145,35 +146,67 @@ struct AssemblyOverlay: View {
 
     /// Rides above the phase content so it survives the tap that starts a capture:
     /// the instruction is only finished once that first part is actually matched.
+    /// One banner at a time — a capture in progress has the more urgent thing to say.
     @ViewBuilder
     private var hintLayer: some View {
-        if collectedCount == 0, stage == .searchingForParts || stage == .capturingPart {
-            huntHint
-                .padding(.top, scale(DesignTokens.Spacing.xxxl))
-                .transition(.opacity)
+        Group {
+            if stage == .capturingPart, let guidance = capture.guidance {
+                captureHint(guidance)
+            } else if collectedCount == 0, stage == .searchingForParts || stage == .capturingPart {
+                huntHint
+            } else if showsAssembleHint {
+                assembleHint
+            }
         }
+        .padding(.top, scale(DesignTokens.Spacing.xxxl))
+        .transition(.opacity)
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: capture.guidance)
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsAssembleHint)
     }
 
     // What to do with a part once it is spotted. The action carries the weight,
     // since the rest is the question it answers.
     private var huntHint: some View {
-        (
+        HintBanner {
             Text("Spot a component? ")
             + Text("Tap and walk closer").fontWeight(.bold)
             + Text(" to match!")
-        )
-        .font(Typography.caption(scale))
-        .foregroundStyle(Palette.textPrimary)
-        .multilineTextAlignment(.center)
-        // Sized to the copy itself, so it stays on one line.
-        .fixedSize()
-        .padding(.horizontal, scale(28))
-        .padding(.vertical, scale(DesignTokens.Spacing.lg))
-        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: scale(24)))
-        .overlay(
-            RoundedRectangle(cornerRadius: scale(24))
-                .stroke(Palette.accentDefault, lineWidth: scale.stroke(1))
-        )
+        }
+    }
+
+    /// A part is in hand and none has landed yet, so the drop is the thing left
+    /// to learn. Retires on the first one, and stays off any stage showing a card.
+    private var showsAssembleHint: Bool {
+        collectedCount > 0 && assembledCount == 0 && aside == nil
+            && (stage == .searchingForParts || stage == .partsCollected)
+    }
+
+    // Where a collected part goes, alongside the badge marking the spot.
+    private var assembleHint: some View {
+        HintBanner {
+            Text("Got a component? ")
+            + Text("Drag it from the toolbox").fontWeight(.bold)
+            + Text(" to the workboard!")
+        }
+    }
+
+    // How far off the part is from filling its outline, in the same voice.
+    private func captureHint(_ guidance: CaptureGuidance) -> some View {
+        HintBanner { captureHintText(guidance) }
+    }
+
+    private func captureHintText(_ guidance: CaptureGuidance) -> Text {
+        switch guidance {
+        case .moveCloser:
+            Text("Too far? ")
+            + Text("Move closer").fontWeight(.bold)
+            + Text(" to match!")
+
+        case .moveBack:
+            Text("Too close! ")
+            + Text("Step back").fontWeight(.bold)
+            + Text(" to match!")
+        }
     }
 
     @ViewBuilder
@@ -271,6 +304,7 @@ private struct PartTurnHintView: View {
             activePart: nil,
             capture: .unavailable,
             collectedCount: 0,
+            assembledCount: 0,
             showsZoomTip: false,
             showsRotateTip: false,
             isBoardIntroPlaying: false,

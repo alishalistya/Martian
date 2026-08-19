@@ -180,6 +180,7 @@ struct MissionView: View {
                 activePart: viewModel.activePart,
                 capture: viewModel.partCapture,
                 collectedCount: viewModel.collectedComponentCount,
+                assembledCount: viewModel.assembledParts.count,
                 showsZoomTip: viewModel.showsZoomTip,
                 showsRotateTip: viewModel.showsRotateTip,
                 isBoardIntroPlaying: viewModel.isBoardIntroPlaying,

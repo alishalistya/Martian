@@ -30,9 +30,12 @@ nonisolated struct RobotVisionMode: Equatable {
 
     var channels: ColorChannels = []
 
+    /// No clear chip, so nothing reads total light and the picture comes out dim.
+    var isDim: Bool = false
+
     var isColorBlind: Bool { channels.isEmpty }
 
-    var isIntact: Bool { defect == .none && channels == .all }
+    var isIntact: Bool { defect == .none && channels == .all && !isDim }
 
     static let colorBlind = RobotVisionMode()
 
@@ -52,6 +55,8 @@ nonisolated struct RobotVisionMode: Equatable {
         for part in assembledParts {
             channels.formUnion(part.colorChannel)
         }
+
+        isDim = !assembledParts.contains(.filterChipClear)
     }
 
     private init() {}
