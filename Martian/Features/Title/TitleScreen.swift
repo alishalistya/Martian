@@ -19,29 +19,35 @@ struct TitleScreen: View {
 
     private static let tagline = "What if you could give a robot vision?"
 
+    private static let taglineRise: CGFloat = 0.04
+    private static let playButtonDrop: CGFloat = 0.18
+    private static let taglineMaxWidthFraction: CGFloat = 0.8
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            // The opening animation, then its loop, until Play is tapped.
             VideoBackgroundView(introName: "title", loopName: "title_loop")
                 .ignoresSafeArea()
 
-            // The wordmark is in the clip, so the screen only owns the question
-            // it poses and the button answering it.
             if showsPlay {
-                VStack(spacing: scale(DesignTokens.Spacing.xxxl)) {
-                    TypedText(text: Self.tagline, alignment: .center, speaksWhileTyping: false)
-                        .font(Typography.caption(scale))
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer()
+                GeometryReader { geo in
+                    let centre = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+
+                    tagline
+                        .frame(maxWidth: geo.size.width * Self.taglineMaxWidthFraction)
+                        .position(
+                            x: centre.x,
+                            y: centre.y - geo.size.height * Self.taglineRise
+                        )
+
                     PlayButton(action: onPlay)
-                        .offset(y: scale(-50))
+                        .position(
+                            x: centre.x,
+                            y: centre.y + geo.size.height * Self.playButtonDrop
+                        )
                 }
-                .frame(height: 280)
                 .transition(.opacity)
-                .offset(y: scale(60))
             }
         }
         .loopingSound("title_bgm")
@@ -50,6 +56,13 @@ struct TitleScreen: View {
             try? await Task.sleep(for: playDelay)
             showsPlay = true
         }
+    }
+
+    private var tagline: some View {
+        TypedText(text: Self.tagline, alignment: .center, speaksWhileTyping: false)
+            .font(Typography.caption(scale))
+            .foregroundStyle(Palette.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
