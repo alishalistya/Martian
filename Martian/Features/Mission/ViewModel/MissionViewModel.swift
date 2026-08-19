@@ -162,12 +162,11 @@ final class MissionViewModel {
         }
     }
 
-    /// The hunt's theme: from the quest's Start until the last part is in hand.
-    /// Spans the capture and the robot's explanation card, which are the same beat.
+    /// The hunt's theme: from the quest's Start until the finished sensor hands
+    /// over to How It Works. Runs through the capture, the robot's cards and the
+    /// last parts going onto the board — the repair is one beat to its end.
     var isHuntMusicPlaying: Bool {
-        missionPhase == .assembly
-            && assemblyStage >= .searchingForParts
-            && assemblyStage < .partsCollected
+        missionPhase == .assembly && assemblyStage >= .searchingForParts
     }
 
     /// The explainer's theme. The phase opens on aiming and ends on the last

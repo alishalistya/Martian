@@ -60,8 +60,8 @@ struct StoryScreen: View {
     private var scene: some View {
         VideoBackgroundView(
             introName: "story_scene",
+            fileExtension: "mov",
             isMuted: false,
-            videoGravity: .resizeAspect,
             onFinished: onSceneFinished
         )
         .ignoresSafeArea()

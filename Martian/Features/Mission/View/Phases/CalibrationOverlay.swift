@@ -50,7 +50,7 @@ struct CalibrationOverlay: View {
 
     private var bannerText: String {
         if phase == .aiming && isReticleValid && !isPlacementAllowed {
-            return "You cannot place on a wall... Search for a flat floor!"
+            return "You cannot place on a wall... Search for a flat surface!"
         }
         return phase.instruction
     }

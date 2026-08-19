@@ -18,6 +18,8 @@ struct VideoBackgroundView: UIViewRepresentable {
 
     /// The backdrops are silent by design; a story scene is not.
     var isMuted: Bool = true
+    /// Fills the screen and crops the overflow: every clip is 4:3, and a bar
+    /// down the side of a full-bleed backdrop reads as a bug rather than a frame.
     var videoGravity: AVLayerVideoGravity = .resizeAspectFill
     var onFinished: (() -> Void)?
 
