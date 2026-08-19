@@ -8,10 +8,15 @@
 import SwiftUI
 
 enum Typography {
+    static let labelSize: CGFloat = 15
     static let captionSize: CGFloat = 20
     static let storySize: CGFloat = 28
     static let questTitleSize: CGFloat = 40
 
+    static func label(_ scale: LayoutScale) -> Font {
+        .custom("SudoVar-Regular", size: scale(labelSize))
+    }
+    
     static func caption(_ scale: LayoutScale) -> Font {
         .custom("SudoVar-Regular", size: scale(captionSize))
     }

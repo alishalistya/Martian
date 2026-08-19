@@ -7,34 +7,39 @@
 
 import SwiftUI
 
+/// Which page of how many, as a counter — "1 / 5".
 struct PageSlider: View {
     let total: Int
     let current: Int
-    var activeColor: Color = Color(red: 0.42, green: 0.86, blue: 0.55)
-    var inactiveColor: Color = Color.white.opacity(0.25)
-    var dotSize: CGFloat = 3
-    var activeDotSize: CGFloat = 4
-    var spacing: CGFloat = 4
+    var activeColor: Color = Palette.accentDefault
 
     @Environment(\.layoutScale) private var scale
 
-    var body: some View {
-        HStack(spacing: scale(spacing)) {
-            ForEach(1...max(total, 1), id: \.self) { page in
-                let diameter = scale(page == current ? activeDotSize : dotSize)
+    /// How far the separator sits back from the numbers it divides.
+    private let separatorOpacity: Double = 0.55
 
-                Circle()
-                    .fill(page == current ? activeColor : inactiveColor)
-                    .frame(width: diameter, height: diameter)
-            }
+    var body: some View {
+        HStack(spacing: scale(10)) {
+            Text("\(current)")
+            Text("/").foregroundStyle(activeColor.opacity(separatorOpacity))
+            Text("\(max(total, 1))")
         }
+        // Monospaced digits, so the counter keeps its width as the page turns.
+        .font(Typography.label(scale).bold())
+        .foregroundStyle(activeColor)
+        .contentTransition(.numericText())
         .animation(.easeInOut(duration: 0.2), value: current)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \(current) of \(max(total, 1))")
     }
 }
 
 #Preview {
-    PageSlider(total: 5, current: 3)
+    PageSlider(total: 5, current: 1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(.white.opacity(0.14)))
         .padding()
-        .background(Color.black)
+        .background(Palette.backgroundSurface)
         .measureViewport()
 }
