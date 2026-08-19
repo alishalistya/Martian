@@ -17,6 +17,8 @@ struct TitleScreen: View {
 
     private let playDelay: Duration = .seconds(5)
 
+    private static let tagline = "What if you could give a robot vision?"
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -25,12 +27,21 @@ struct TitleScreen: View {
             VideoBackgroundView(introName: "title", loopName: "title_loop")
                 .ignoresSafeArea()
 
-            // The wordmark is in the clip, so the screen only owns the button.
+            // The wordmark is in the clip, so the screen only owns the question
+            // it poses and the button answering it.
             if showsPlay {
-                PlayCircleButton(action: onPlay)
-                    .padding(.top, scale(DesignTokens.Spacing.xxxl))
-                    .transition(.opacity)
-                    .offset(y: scale(60))
+                VStack(spacing: scale(DesignTokens.Spacing.xxxl)) {
+                    TypedText(text: Self.tagline, alignment: .center, speaksWhileTyping: false)
+                        .font(Typography.caption(scale))
+                        .foregroundStyle(Palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    PlayButton(action: onPlay)
+                        .offset(y: scale(-50))
+                }
+                .frame(height: 280)
+                .transition(.opacity)
+                .offset(y: scale(60))
             }
         }
         .loopingSound("title_bgm")
@@ -42,30 +53,53 @@ struct TitleScreen: View {
     }
 }
 
-/// The title's own control: an accent-ringed disc with an accent glyph.
-private struct PlayCircleButton: View {
+/// The title's own control: the button is artwork, so the screen draws no
+/// shape of its own — only the width it should occupy.
+private struct PlayButton: View {
     let action: () -> Void
 
     @Environment(\.layoutScale) private var scale
+    @State private var isHovering = false
 
-    private let diameter: CGFloat = 120
+    private let width: CGFloat = 320
 
     var body: some View {
-        Button(action: withButtonTap(action)) {
-            Circle()
-                .fill(Palette.backgroundSurface)
-                .overlay(Circle().stroke(Palette.accentDefault, lineWidth: scale.stroke(1)))
-                .overlay {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: scale(diameter * 0.36)))
-                        .foregroundStyle(Palette.accentDefault)
-                }
-                .frame(width: scale(diameter), height: scale(diameter))
-                .shadow(color: .black.opacity(0.35), radius: scale(14), y: scale(6))
+        // The label is empty because the style owns the artwork: lighting up on
+        // a press means reading `isPressed`, and only a ButtonStyle is handed it.
+        Button(action: withButtonTap(action)) { EmptyView() }
+            .buttonStyle(PlayButtonStyle(width: scale(width), isHovering: isHovering))
+            .onHover { isHovering = $0 }
+            .accessibilityLabel("Play")
+            .accessibilityHint("Starts the mission.")
+    }
+}
+
+/// Lit by a pointer hovering over it or by a finger holding it down — a touch
+/// device never hovers, so the press is what gives it feedback there.
+private struct PlayButtonStyle: ButtonStyle {
+    let width: CGFloat
+    let isHovering: Bool
+
+    @Environment(\.layoutScale) private var scale
+
+    func makeBody(configuration: Configuration) -> some View {
+        let isLit = isHovering || configuration.isPressed
+
+        // Both are drawn and cross-faded, so it reads as the button lighting up
+        // rather than as one image swapping for another.
+        return ZStack {
+            artwork("play_button").opacity(isLit ? 0 : 1)
+            artwork("play_button_hover").opacity(isLit ? 1 : 0)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Play")
-        .accessibilityHint("Starts the mission.")
+        .shadow(color: .black.opacity(0.35), radius: scale(14), y: scale(6))
+        .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: isLit)
+    }
+
+    private func artwork(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: width)
     }
 }
 

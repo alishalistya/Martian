@@ -68,11 +68,11 @@ struct StoryScreen: View {
         .transition(.opacity)
     }
 
+    // Narration rather than the robot talking, so it types out in silence.
     private var page: some View {
-        Text(line)
+        TypedText(text: line, alignment: .center, speaksWhileTyping: false)
             .font(Typography.story(scale))
             .foregroundStyle(Palette.textPrimary)
-            .multilineTextAlignment(.center)
             .frame(maxWidth: scale(700))
             .id(line)
             .transition(.opacity)
