@@ -313,12 +313,12 @@ struct DialogueBox: View {
 
     private var actionButtons: some View {
         HStack(spacing: scale(12)) {
-            if showsNextButton {
-                nextButton
-            }
-
             if showsReset {
                 resetButton
+            }
+
+            if showsNextButton {
+                nextButton
             }
         }
     }
@@ -331,21 +331,18 @@ struct DialogueBox: View {
         Button(action: withButtonTap { onReset?() }) {
             Image(systemName: resetSymbol)
                 .font(Typography.caption(scale).bold())
-                .foregroundStyle(Palette.textPrimary)
-                // Sized to the touch target rather than the glyph: at phone
-                // scale the icon alone is a 10pt square.
-                .frame(width: scale.tapTarget(), height: scale.tapTarget())
+                .foregroundStyle(resetTint)
+                .padding(.horizontal, scale(7))
+                .padding(scale(14))
+                .background(Palette.backgroundOverlay, in: resetShape)
+                .glassEffect(.clear.interactive(), in: resetShape)
         }
-        .buttonStyle(.glass)
-        .tint(resetTint)
-        .buttonBorderShape(.roundedRectangle(radius: scale(resetCornerRadius)))
-        .controlSize(.large)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: scale(resetCornerRadius))
-            ZStack {
-                shape.fill(.black)
-            }
-        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Try another color")
+    }
+
+    private var resetShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: scale(resetCornerRadius), style: .continuous)
     }
 }
 
