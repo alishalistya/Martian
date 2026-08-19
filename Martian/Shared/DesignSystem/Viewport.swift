@@ -16,6 +16,9 @@ struct LayoutScale: Equatable {
     /// Clamped so a phone stays legible and a big iPad doesn't turn cartoonish.
     static let bounds: ClosedRange<CGFloat> = 0.45 ... 1.15
 
+    /// Nothing is drawn smaller than this, however small the device.
+    static let minimumTypeSize: CGFloat = 11
+
     var factor: CGFloat
 
     init(factor: CGFloat = 1) {
@@ -41,6 +44,18 @@ struct LayoutScale: Equatable {
     /// Strokes scale too, but never thin out below a visible hairline.
     func stroke(_ value: CGFloat) -> CGFloat {
         max(value * factor, 1)
+    }
+
+    /// Touch targets grow with the device, but never below the 44pt minimum —
+    /// at phone scale a control drawn to the design's metrics is half that.
+    func tapTarget(_ value: CGFloat = DesignTokens.Size.minTapTarget) -> CGFloat {
+        max(value * factor, DesignTokens.Size.minTapTarget)
+    }
+
+    /// Type shrinks more slowly than layout does — the square root of the same
+    /// factor — so a phone gets a smaller card rather than an unreadable one.
+    func type(_ value: CGFloat) -> CGFloat {
+        max(value * factor.squareRoot(), Self.minimumTypeSize)
     }
 }
 

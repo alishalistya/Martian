@@ -27,7 +27,6 @@ enum DesignTokens {
         static let minTapTarget: CGFloat = 44
         static let hudButtonDiameter: CGFloat = 52
         static let badgeMinDiameter: CGFloat = 20
-        static let hudIconPointSize: CGFloat = 22
         static let appTitlePointSize: CGFloat = 52
     }
 
@@ -39,7 +38,6 @@ enum DesignTokens {
     enum Opacity {
         static let subtleBorder: Double = 0.25
         static let dimmedFill: Double = 0.35
-        static let mutedFill: Double = 0.6
     }
 
     enum Motion {
@@ -58,12 +56,11 @@ enum DesignTokens {
 
     enum Typography {
         static func appTitle(_ scale: LayoutScale) -> Font {
-            .system(size: scale(Size.appTitlePointSize), weight: .heavy, design: .rounded)
+            .system(size: scale.type(Size.appTitlePointSize), weight: .heavy, design: .rounded)
         }
         static let instruction: Font = .subheadline.weight(.medium)
         static let buttonLabel: Font = .subheadline.weight(.semibold)
         static let badgeLabel: Font = .caption2.weight(.bold)
-        static let hudIcon: Font = .system(size: Size.hudIconPointSize, weight: .medium)
     }
 
     enum MaterialToken {

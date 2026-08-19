@@ -6,10 +6,12 @@
 import RealityKit
 import Foundation
 
+/// One filter colour on the Bayer grid.
 enum BayerCellFilter: CaseIterable {
     case red, green, blue, clear
 }
 
+/// One cell of the grid, with the light bar arriving at it and the one leaving it.
 struct BayerCell {
     let filter: BayerCellFilter
     let row: Int
@@ -21,6 +23,7 @@ struct BayerCell {
     let lengthFactor: Float
 }
 
+/// Everything `BayerStepAnimator` needs to run the step.
 struct BayerFilterStepEntities {
     let step3: Entity
     let filter: Entity?
@@ -28,35 +31,27 @@ struct BayerFilterStepEntities {
 
     let incomingTravel: Float
     let throughTravel: Float
-
-    var blockedCells: [BayerCell] { cells.filter { !$0.passesLight } }
 }
 
 enum BayerFilterStepError: Error {
     case missingPrim(String)
 }
 
+/// Builds step 3 of the explainer: light bars falling onto the Bayer filter, colour by colour.
 enum BayerFilterStepFactory {
-    static var groupScale: Float = 0.2
+    private static let groupScale: Float = 0.2
+    private static let groupPosition = SIMD3<Float>(0, 0.0085, 0)
+    private static let groupRotationDegrees = SIMD3<Float>(180, 0, 0)
 
-    static var groupPosition = SIMD3<Float>(0, 0.0085, 0)
-
-    static var groupRotationDegrees = SIMD3<Float>(180, 0, 0)
-
-    static var keepAssemblyCentredOnRotate = true
-
-    static func groupRotation() -> simd_quatf {
+    private static func groupRotation() -> simd_quatf {
         let radians = groupRotationDegrees * (.pi / 180)
         return simd_quatf(angle: radians.x, axis: [1, 0, 0])
              * simd_quatf(angle: radians.y, axis: [0, 1, 0])
              * simd_quatf(angle: radians.z, axis: [0, 0, 1])
     }
 
-    static var filterPosition = SIMD3<Float>(0, 0, 0)
-
-    static var filterOffset = SIMD3<Float>.zero
-
-    static var filterScale: Float = 0.08
+    private static let filterPosition = SIMD3<Float>(0, 0, 0)
+    private static let filterScale: Float = 0.08
 
     static private(set) var filterRestBounds: BoundingBox?
 
@@ -64,28 +59,18 @@ enum BayerFilterStepFactory {
         filterRestBounds = nil
     }
 
-    static var photodiodeEntityName = "Comp___Photodiode"
+    private static let photodiodeEntityName = "Comp___Photodiode"
+    private static let photodiodeScale: Float = 0.8
 
-    static var photodiodeScale: Float = 0.8
-
-    static var photodiodeOffset = SIMD3<Float>.zero
-
-    static var forcePhotodiodeOpaque = true
-
-    static var photodiodeDoubleSided = true
-
-    static func makeOpaque(_ root: Entity) {
-        guard forcePhotodiodeOpaque else { return }
-
+    /// The authored photodiode is translucent and single-sided, which reads as a hole in AR.
+    private static func makeOpaque(_ root: Entity) {
         func visit(_ entity: Entity) {
             if var model = entity.components[ModelComponent.self] {
                 model.materials = model.materials.map { material in
                     guard var pbr = material as? PhysicallyBasedMaterial else { return material }
                     pbr.blending = .opaque
                     pbr.opacityThreshold = nil
-                    if photodiodeDoubleSided {
-                        pbr.faceCulling = .none
-                    }
+                    pbr.faceCulling = .none
                     return pbr
                 }
                 entity.components.set(model)
@@ -96,128 +81,75 @@ enum BayerFilterStepFactory {
     }
 
     private static var photodiodeBaseScale: SIMD3<Float>?
-
     private static var photodiodeBasePosition: SIMD3<Float>?
 
     static private(set) var photodiodeRestPosition: SIMD3<Float>?
-
     static private(set) var photodiodeRestScale: SIMD3<Float>?
-
     static private(set) var photodiodeRestExtents: SIMD3<Float>?
 
-    static private(set) var filterRestExtents: SIMD3<Float>?
+    private static let assemblyStartScaleFactor: Float = 0.3
+    private static let assemblyStartOffset = SIMD3<Float>(0, -0.06, 0)
+    private static let assemblyGrowDuration: TimeInterval = 2.03
 
-    static var animateAssemblyEntrance = true
+    static let filterRestScale: Float = 0.025
+    static let filterRestPosition = SIMD3<Float>(0, -0.05, -0.0015)
 
-    static var assemblyStartScaleFactor: Float = 0.3
+    private static let filterGrowDuration: TimeInterval = 2.03
 
-    static var assemblyStartOffset = SIMD3<Float>(0, -0.06, 0)
+    /// The bars wait for the assembly to finish growing in before they start falling.
+    static var barStartDelay: TimeInterval { assemblyGrowDuration + filterGrowDuration }
 
-    static var assemblyGrowDuration: TimeInterval = 2.03
+    private static let incomingTravel: Float = 0.032
+    static let throughTravel: Float = 0.028
 
-    static var filterRestScale: Float = 0.025
+    /// How far a blocked bar flattens against the filter, and the lift that keeps it clear of it.
+    static let blockedSquashScale: Float = 0.02
+    static let blockedSquashLift: Float = -0.004
 
-    static var filterRestPosition = SIMD3<Float>(0, -0.05, -0.0015)
-
-    static var animateFilterGrowth = true
-    static var filterGrowDuration: TimeInterval = 2.03
-
-    static var barsWaitForEntrance = true
-
-    static var barStartDelay: TimeInterval {
-        guard barsWaitForEntrance, animateAssemblyEntrance else { return 0 }
-        return assemblyGrowDuration + (animateFilterGrowth ? filterGrowDuration : 0)
-    }
-
-    static var autoAlignBarsToFilter = true
-
-    static var filterContactGap: Float = 0
-
-    static var incomingTravel: Float = 0.032
-    static var throughTravel: Float = 0.028
-
-    static var blockedSquashFactor: Float = 0
-
-    static var minimumSquashScale: Float = 0.02
-
-    static var hideBlockedBarsAfterSquash = false
-
-    static var blockedSquashLift: Float = -0.004
-
-    static var incomingDuration: TimeInterval = 1.8
-    static var throughDuration: TimeInterval = 1.8
-    static var holdDuration: TimeInterval = 2.0
+    static let incomingDuration: TimeInterval = 1.8
+    static let throughDuration: TimeInterval = 1.8
+    static let holdDuration: TimeInterval = 2.0
 
     static var cycleDuration: TimeInterval {
         incomingDuration + throughDuration + holdDuration
     }
 
-    static var logAlignment = true
-
-    static var removeAssetLights = true
-
-    @discardableResult
-    static func stripLights(from root: Entity) -> Int {
-        guard removeAssetLights else { return 0 }
-
-        var removed = 0
+    /// Blender lights ride along in the asset and blow out the AR scene.
+    static func stripLights(from root: Entity) {
         func visit(_ entity: Entity) {
-            if entity.components.has(PointLightComponent.self) {
-                entity.components.remove(PointLightComponent.self)
-                removed += 1
-            }
-            if entity.components.has(SpotLightComponent.self) {
-                entity.components.remove(SpotLightComponent.self)
-                removed += 1
-            }
-            if entity.components.has(DirectionalLightComponent.self) {
-                entity.components.remove(DirectionalLightComponent.self)
-                removed += 1
-            }
+            entity.components.remove(PointLightComponent.self)
+            entity.components.remove(SpotLightComponent.self)
+            entity.components.remove(DirectionalLightComponent.self)
             for child in entity.children { visit(child) }
         }
         visit(root)
-        return removed
     }
 
-    static var matchIncomingBarToThrough = true
+    private static let minimumThroughLengthFactor: Float = 0.25
 
-    static var scaleThroughBarsByChannel = true
-
-    static var minimumThroughLengthFactor: Float = 0.25
-
-    static var throughLengthScale: Float = 1
-
+    /// A channel that passes little light gets a correspondingly short bar leaving the filter.
     static func lengthFactor(passing: Int, outOf total: Int) -> Float {
-        guard scaleThroughBarsByChannel, total > 0 else { return throughLengthScale }
+        guard total > 0 else { return 1 }
         let share = min(max(Float(passing) / Float(total), 0), 1)
-        let shape = minimumThroughLengthFactor + (1 - minimumThroughLengthFactor) * share
-        return shape * throughLengthScale
+        return minimumThroughLengthFactor + (1 - minimumThroughLengthFactor) * share
     }
 
     static func applyThroughBarLengths(to cells: [BayerCell]) {
-        guard scaleThroughBarsByChannel else { return }
         for cell in cells where cell.passesLight {
             cell.through.transform.scale.y *= cell.lengthFactor
         }
     }
 
     static func applyBarScaleMatch(to cells: [BayerCell]) {
-        guard matchIncomingBarToThrough else { return }
         for cell in cells {
             cell.incoming.transform.scale = cell.through.transform.scale
         }
     }
 
-    static var barGridScale: Float = 0.80
+    private static let barGridScale: Float = 0.80
 
-    static var barThicknessScale: Float = 1
-
+    /// Pulls the authored bar grid in around the filter, thinning the bars by the same amount.
     static func applyBarGrid(to entities: BayerFilterStepEntities) {
-        let spread = barGridScale
-        let thickness = barGridScale * barThicknessScale
-        guard spread != 1 || thickness != 1 else { return }
-
         let step3 = entities.step3
         let bars = entities.cells.flatMap { [$0.incoming, $0.through] }
         guard !bars.isEmpty else { return }
@@ -233,16 +165,12 @@ enum BayerFilterStepFactory {
 
         for bar in bars {
             let p = bar.position(relativeTo: step3)
-            bar.setPosition(SIMD3(pivot.x + (p.x - pivot.x) * spread,
+            bar.setPosition(SIMD3(pivot.x + (p.x - pivot.x) * barGridScale,
                                    p.y,
-                                   pivot.z + (p.z - pivot.z) * spread),
+                                   pivot.z + (p.z - pivot.z) * barGridScale),
                              relativeTo: step3)
-            bar.transform.scale.x *= thickness
-            bar.transform.scale.z *= thickness
-        }
-
-        if logAlignment {
-            print("BayerFilterStep: bar grid spread \(spread), thickness \(thickness), pivot \(pivot)")
+            bar.transform.scale.x *= barGridScale
+            bar.transform.scale.z *= barGridScale
         }
     }
 
@@ -266,15 +194,13 @@ enum BayerFilterStepFactory {
         applyStaging(in: step3)
     }
 
+    /// Sizes and squares up the step group, and records the rest poses the later steps reuse.
     @discardableResult
     static func applyStaging(in step3: Entity) -> Entity? {
-        let removedLights = stripLights(from: step3)
-        if removedLights > 0, logAlignment {
-            print("BayerFilterStep: removed \(removedLights) light component(s) from \(step3GroupName)")
-        }
+        stripLights(from: step3)
 
         let filter = child(named: filterName, of: step3)
-        filter?.position = filterPosition + filterOffset
+        filter?.position = filterPosition
         filter?.transform.scale = SIMD3(repeating: filterScale)
 
         if let diode = child(named: photodiodeEntityName, of: step3) {
@@ -284,7 +210,7 @@ enum BayerFilterStepFactory {
 
             let basePosition = photodiodeBasePosition ?? diode.position
             photodiodeBasePosition = basePosition
-            diode.position = basePosition + photodiodeOffset
+            diode.position = basePosition
             photodiodeRestPosition = diode.position
             photodiodeRestScale = diode.transform.scale
 
@@ -299,11 +225,9 @@ enum BayerFilterStepFactory {
 
         let rotation = groupRotation()
 
-        guard keepAssemblyCentredOnRotate, let parent = step3.parent else {
+        // The flip is around the group's origin, so undo the shift it puts on the contents.
+        guard let parent = step3.parent else {
             step3.orientation = rotation
-            if let owner = step3.parent {
-                capturePhotodiodeExtents(in: step3, relativeTo: owner)
-            }
             return filter
         }
 
@@ -321,31 +245,26 @@ enum BayerFilterStepFactory {
         return filter
     }
 
+    /// Step 4 rebuilds the photodiode at this size, so the two steps read as the same part.
     private static func capturePhotodiodeExtents(in step3: Entity, relativeTo reference: Entity) {
-        if let diode = child(named: photodiodeEntityName, of: step3) {
-            let extents = diode.visualBounds(relativeTo: reference).extents
-            if extents.y > 0 {
-                photodiodeRestExtents = extents
-            }
-        }
+        guard let diode = child(named: photodiodeEntityName, of: step3) else { return }
 
-        if let filter = child(named: filterName, of: step3), filterScale > 0 {
-            let extents = filter.visualBounds(relativeTo: reference).extents
-            if extents.y > 0 {
-                filterRestExtents = extents * (filterRestScale / filterScale)
-            }
+        let extents = diode.visualBounds(relativeTo: reference).extents
+        if extents.y > 0 {
+            photodiodeRestExtents = extents
         }
     }
 
     private static var entranceGeneration = 0
 
+    /// Drops the pending entrance moves when the step is left.
     static func cancelEntranceAnimations() {
         entranceGeneration += 1
     }
 
+    /// Grows the photodiode and filter in from small, then floats the filter to its final pose.
     static func playEntranceAnimations(in scene: Entity) {
-        guard animateAssemblyEntrance,
-              let step3 = scene.descendant(named: step3GroupName),
+        guard let step3 = scene.descendant(named: step3GroupName),
               let diode = child(named: photodiodeEntityName, of: step3) else { return }
 
         entranceGeneration += 1
@@ -376,7 +295,6 @@ enum BayerFilterStepFactory {
         playEntrance(filter, from: startPose(for: filterRest), to: filterRest,
                      duration: assemblyGrowDuration)
 
-        guard animateFilterGrowth else { return }
         scheduleMove(filter, to: filterFinal, duration: filterGrowDuration,
                      delay: assemblyGrowDuration, token: token)
     }
@@ -406,6 +324,7 @@ enum BayerFilterStepFactory {
         }
     }
 
+    /// Pairs every incoming bar with the one leaving below it and decides which cells pass light.
     static func make(reading: RGBReading, in scene: Entity) throws -> BayerFilterStepEntities {
         guard let step3 = scene.descendant(named: step3GroupName) else {
             throw BayerFilterStepError.missingPrim(step3GroupName)
@@ -476,10 +395,8 @@ enum BayerFilterStepFactory {
                                     lengthFactor: lengthFactors[item.filter] ?? 1))
         }
 
-        if matchIncomingBarToThrough {
-            for item in collected {
-                item.incoming.transform.scale = item.through.transform.scale
-            }
+        for item in collected {
+            item.incoming.transform.scale = item.through.transform.scale
         }
 
         let travel = resolveIncomingTravel(filter: filterEntity,
@@ -493,31 +410,20 @@ enum BayerFilterStepFactory {
                                         throughTravel: throughTravel)
     }
 
+    /// Measures the drop from the bars to the filter's top rather than trusting the authored gap.
     private static func resolveIncomingTravel(filter: Entity?, sampleBar: Entity?, in step3: Entity) -> Float {
-        guard autoAlignBarsToFilter, let filter, let sampleBar else { return incomingTravel }
+        guard let filter, let sampleBar else { return incomingTravel }
 
         let filterBounds = filter.visualBounds(relativeTo: step3)
         let barBounds = sampleBar.visualBounds(relativeTo: step3)
 
         guard filterBounds.extents.y > 0, barBounds.extents.y > 0 else { return incomingTravel }
 
-        let filterTopY = filterBounds.max.y
-        let barBottomY = barBounds.min.y
-        let travel = barBottomY - (filterTopY + filterContactGap)
-
-        if logAlignment {
-            print("""
-            BayerFilterStep alignment:
-              filter position   = \(filterPosition + filterOffset)
-              filter top Y      = \(filterTopY)
-              bar bottom Y      = \(barBottomY)
-              computed travel   = \(travel)   (manual fallback was \(incomingTravel))
-            """)
-        }
-
+        let travel = barBounds.min.y - filterBounds.max.y
         return travel > 0 ? travel : incomingTravel
     }
 
+    /// A channel's share of the reading, as a count of grid cells that let light through.
     static func passingCellCount(for filter: BayerCellFilter, reading: RGBReading, cellCount: Int) -> Int {
         let fraction: Float
         switch filter {
@@ -530,6 +436,7 @@ enum BayerFilterStepFactory {
         return Int((clamped * Float(cellCount)).rounded())
     }
 
+    /// Spreads the passing cells across the grid instead of bunching them at one end.
     private static func spreadIndices(count: Int, outOf total: Int) -> [Int] {
         guard count > 0, total > 0 else { return [] }
         guard count < total else { return Array(0..<total) }

@@ -11,18 +11,17 @@ enum LightRayAssetError: Error {
     case missingLightRay
 }
 
+/// Loads the authored light ray from step 1 and drives its shine loop.
 enum LightRayAssetFactory {
-    static var targetDiameter: Float = 0.005
-    static var lightColor: UIColor = .white
-    static var lightIntensityScale: Float = 0.001
-    static var lightInnerAngleDegrees: Float?
-    static var lightOuterAngleDegrees: Float?
-    static var beamTintColor: UIColor?
+    private static let targetDiameter: Float = 0.005
+    private static let lightColor: UIColor = .white
+    private static let lightIntensityScale: Float = 0.001
 
     private static let sceneName = MartianScene.bayerFilterAnimation
     private static let step1ComponentsName = "Step1Components"
     private static let lightRayName = "LightRay"
 
+    /// Clones the authored ray `count` times, each hanging from its own top edge.
     static func makeIncidentRays(count: Int, rayHeight: Float) async -> [Entity] {
         guard count > 0 else { return [] }
         do {
@@ -48,18 +47,7 @@ enum LightRayAssetFactory {
             if var spot = template.components[SpotLightComponent.self] {
                 spot.color = lightColor
                 spot.intensity *= lightIntensityScale
-                if let inner = lightInnerAngleDegrees { spot.innerAngleInDegrees = inner }
-                if let outer = lightOuterAngleDegrees { spot.outerAngleInDegrees = outer }
                 template.components[SpotLightComponent.self] = spot
-            }
-
-            if let tint = beamTintColor, var model = template.components[ModelComponent.self] {
-                model.materials = model.materials.map { material in
-                    guard var pbr = material as? PhysicallyBasedMaterial else { return material }
-                    pbr.baseColor = .init(tint: tint)
-                    return pbr
-                }
-                template.components[ModelComponent.self] = model
             }
 
             return (0..<count).map { _ in topAnchoredContainer(wrapping: template.clone(recursive: true)) }
@@ -90,6 +78,7 @@ enum LightRayAssetFactory {
 
     private static var loopGeneration: [Entity.ID: Int] = [:]
 
+    /// Grows the ray down from its top edge, over and over, so light reads as arriving.
     static func playShineInLoop(_ rayContainer: Entity, duration: TimeInterval = 3.0, delay: TimeInterval = 0) {
         let fullScaleY = loopFullScaleY[rayContainer.id] ?? rayContainer.transform.scale.y
         loopFullScaleY[rayContainer.id] = fullScaleY

@@ -6,72 +6,41 @@
 import RealityKit
 import Foundation
 
+/// Places and reveals the four channel waves that rise out of the photodiode in step 3.
 enum RGBWaveFactory {
-    static var step3GroupName = "Step3Components"
-    static var groupName = "RGBWave"
-    static var waveNames = ["BlueWave", "GreenWave", "RedWave", "WhiteWave"]
+    private static let step3GroupName = "Step3Components"
+    private static let groupName = "RGBWave"
+    private static let waveNames = ["BlueWave", "GreenWave", "RedWave", "WhiteWave"]
 
-    static var alignToSensorAxis = true
+    private static let centerOffset = SIMD3<Float>(0, -0.025, 0)
+    private static let spreadScale: Float = 0.6
 
-    static var centerOffset = SIMD3<Float>(0, -0.025, 0)
-
-    static var forceSquare = true
-
-    static var squareSide: Float?
-
-    static var spreadScale: Float = 0.6
-
-    static var waveScale: Float = 1
-
-    static var perWaveOffset: [String: SIMD3<Float>] = [:]
-
-    static var channels: [String: BayerCellFilter] = [
+    private static let channels: [String: BayerCellFilter] = [
         "RedWave": .red,
         "GreenWave": .green,
         "BlueWave": .blue,
         "WhiteWave": .clear
     ]
 
-    static var scaleByChannel = true
+    static let minChannelScale: Float = 0.2
+    static let maxChannelScale: Float = 1
 
-    static var normaliseToPeak = false
-
-    static var minChannelScale: Float = 0.2
-
-    static var maxChannelScale: Float = 1
-
-    static var amplitudeOnly = true
-
-    static var revealAfterFirstBarCycle = true
-
-    static var loopWithBarCycle = true
-
-    static var revealDelay: TimeInterval?
-
-    static var visibleWindow: TimeInterval?
-
-    static var resolvedRevealDelay: TimeInterval {
-        revealDelay ?? (BayerFilterStepFactory.barStartDelay
-                        + BayerFilterStepFactory.incomingDuration
-                        + BayerFilterStepFactory.throughDuration)
+    /// The waves come up once the first bar cycle has reached the photodiode, and last as long as its hold.
+    private static var revealDelay: TimeInterval {
+        BayerFilterStepFactory.barStartDelay
+            + BayerFilterStepFactory.incomingDuration
+            + BayerFilterStepFactory.throughDuration
     }
 
-    static var resolvedVisibleWindow: TimeInterval {
-        visibleWindow ?? BayerFilterStepFactory.holdDuration
-    }
+    private static var visibleWindow: TimeInterval { BayerFilterStepFactory.holdDuration }
 
-    static var animateReveal = true
-
-    static var emergeStartScale: Float = 0.05
-
-    static var emergeDuration: TimeInterval = 1.2
-
-    static var emergeStagger: TimeInterval = 0.12
-
-    static var emergeLateral = false
+    private static let emergeStartScale: Float = 0.05
+    private static let emergeDuration: TimeInterval = 1.2
+    private static let emergeStagger: TimeInterval = 0.12
 
     private static var revealGeneration = 0
 
+    /// Drops the pending reveal cycles when the step is left.
     static func cancelReveal() {
         revealGeneration += 1
     }
@@ -82,27 +51,12 @@ enum RGBWaveFactory {
         revealGeneration += 1
         let token = revealGeneration
 
-        guard revealAfterFirstBarCycle else {
-            for target in targets { target.entity.isEnabled = true }
-            return
-        }
-
         for target in targets { target.entity.isEnabled = false }
 
-        let delay = resolvedRevealDelay
-        scheduleCycle(after: delay, token: token, targets, origin: origin, in: step3)
-
-        if logPlacement {
-            let window = resolvedVisibleWindow
-            print("""
-            RGBWave reveal:
-              first at \(delay)s, then every \(BayerFilterStepFactory.cycleDuration)s
-              visible \(window)s, emerge \(emergeDuration)s\(emergeDuration > window ? "  (LEBIH PANJANG DARI WINDOW)" : "")
-              loop \(loopWithBarCycle), lateral \(emergeLateral)
-            """)
-        }
+        scheduleCycle(after: revealDelay, token: token, targets, origin: origin, in: step3)
     }
 
+    /// One reveal, hidden again after the hold, then rescheduled in step with the bar cycle.
     private static func scheduleCycle(after delay: TimeInterval,
                                        token: Int,
                                        _ targets: [(entity: Entity, transform: Transform)],
@@ -112,16 +66,13 @@ enum RGBWaveFactory {
             guard token == revealGeneration else { return }
 
             for (index, target) in targets.enumerated() {
-                let stagger = animateReveal ? emergeStagger * Double(index) : 0
-                DispatchQueue.main.asyncAfter(deadline: .now() + stagger) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + emergeStagger * Double(index)) {
                     guard token == revealGeneration else { return }
                     emerge(target, origin: origin, in: step3)
                 }
             }
 
-            guard loopWithBarCycle else { return }
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + resolvedVisibleWindow) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + visibleWindow) {
                 guard token == revealGeneration else { return }
                 for target in targets {
                     target.entity.stopAllAnimations()
@@ -138,11 +89,11 @@ enum RGBWaveFactory {
         }
     }
 
+    /// Grows a wave out of the photodiode into its placed pose.
     private static func emerge(_ target: (entity: Entity, transform: Transform),
                                 origin: SIMD3<Float>?,
                                 in step3: Entity) {
-        guard animateReveal,
-              let origin,
+        guard let origin,
               let parent = target.entity.parent else {
             target.entity.isEnabled = true
             return
@@ -152,11 +103,9 @@ enum RGBWaveFactory {
         start.scale = target.transform.scale * emergeStartScale
 
         let source = parent.convert(position: origin, from: step3)
-        start.translation = emergeLateral
-            ? source
-            : SIMD3(target.transform.translation.x,
-                    source.y,
-                    target.transform.translation.z)
+        start.translation = SIMD3(target.transform.translation.x,
+                                  source.y,
+                                  target.transform.translation.z)
 
         target.entity.transform = start
         target.entity.isEnabled = true
@@ -166,6 +115,7 @@ enum RGBWaveFactory {
                             timingFunction: .easeOut)
     }
 
+    /// How much of the reading a channel accounts for, 0...1.
     static func channelShare(for channel: BayerCellFilter, reading: RGBReading) -> Float {
         let r = Float(reading.r), g = Float(reading.g), b = Float(reading.b)
 
@@ -177,19 +127,17 @@ enum RGBWaveFactory {
         case .clear: value = (r + g + b) / 3
         }
 
-        let peak = max(max(r, g), b)
-        let divisor = (normaliseToPeak && peak > 0) ? peak : 255
-        return min(max(value / divisor, 0), 1)
+        return min(max(value / 255, 0), 1)
     }
 
+    /// The amplitude a named wave gets from the reading.
     static func channelFactor(for name: String, reading: RGBReading?) -> Float {
-        guard scaleByChannel, let reading, let channel = channels[name] else { return 1 }
+        guard let reading, let channel = channels[name] else { return 1 }
         let share = channelShare(for: channel, reading: reading)
         return minChannelScale + (maxChannelScale - minChannelScale) * share
     }
 
-    static var logPlacement = true
-
+    /// The authored layout, captured once so repeated applies do not compound.
     private struct Authored {
         let positions: [String: SIMD3<Float>]
         let scales: [String: SIMD3<Float>]
@@ -199,6 +147,7 @@ enum RGBWaveFactory {
 
     private static var authored: Authored?
 
+    /// Squares the four waves up over the sensor, scales each by its channel and starts the reveal.
     static func apply(in scene: Entity, reading: RGBReading? = nil) {
         guard let step3 = scene.descendant(named: step3GroupName),
               let group = step3.descendant(named: groupName) else { return }
@@ -206,24 +155,18 @@ enum RGBWaveFactory {
         let waves = waveNames.compactMap { name in
             group.descendant(named: name).map { (name: name, entity: $0) }
         }
-        guard !waves.isEmpty else {
-            if logPlacement { print("RGBWave: no waves found under \(groupName)") }
-            return
-        }
+        guard !waves.isEmpty else { return }
 
         let state = authored ?? capture(waves, in: step3)
         authored = state
 
         var centre = state.centroid
-        if alignToSensorAxis {
-            centre.x = 0
-            centre.z = 0
-        }
+        centre.x = 0
+        centre.z = 0
         centre += centerOffset
 
-        let half = ((squareSide.map { $0 / 2 } ?? state.squareHalf)) * spreadScale
+        let half = state.squareHalf * spreadScale
 
-        var factors: [String: Float] = [:]
         var targets: [(entity: Entity, transform: Transform)] = []
 
         for wave in waves {
@@ -231,23 +174,13 @@ enum RGBWaveFactory {
                   let baseScale = state.scales[wave.name] else { continue }
 
             var spread = (basePosition - state.centroid) * spreadScale
-            if forceSquare {
-                spread.x = spread.x < 0 ? -half : half
-                spread.z = spread.z < 0 ? -half : half
-            }
+            spread.x = spread.x < 0 ? -half : half
+            spread.z = spread.z < 0 ? -half : half
 
-            let extra = perWaveOffset[wave.name] ?? .zero
-            let factor = channelFactor(for: wave.name, reading: reading)
-            factors[wave.name] = factor
+            var scale = baseScale
+            scale.y *= channelFactor(for: wave.name, reading: reading)
 
-            var scale = baseScale * waveScale
-            if amplitudeOnly {
-                scale.y *= factor
-            } else {
-                scale *= factor
-            }
-
-            wave.entity.setPosition(centre + spread + extra, relativeTo: step3)
+            wave.entity.setPosition(centre + spread, relativeTo: step3)
             wave.entity.transform.scale = scale
 
             targets.append((wave.entity, wave.entity.transform))
@@ -256,18 +189,6 @@ enum RGBWaveFactory {
         scheduleReveal(targets,
                         origin: BayerFilterStepFactory.photodiodeRestPosition,
                         in: step3)
-
-        if logPlacement {
-            print("""
-            RGBWave placement:
-              authored centre \(state.centroid)
-              applied centre  \(centre)
-              square \(forceSquare), side \(half * 2)
-              spread \(spreadScale), wave \(waveScale), amplitudeOnly \(amplitudeOnly)
-              reading \(reading.map { "\($0.r), \($0.g), \($0.b)" } ?? "none")
-              channel factors \(factors.sorted { $0.key < $1.key }.map { "\($0.key) \(String(format: "%.2f", $0.value))" }.joined(separator: "  "))
-            """)
-        }
     }
 
     private static func capture(_ waves: [(name: String, entity: Entity)], in step3: Entity) -> Authored {

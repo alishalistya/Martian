@@ -13,6 +13,12 @@ struct MissionView: View {
     @State private var viewModel = MissionViewModel()
     @Environment(\.layoutScale) private var scale
 
+    /// Where the Finish button is drawn, held still between meaningful moves.
+    @State private var finishSensorAnchor: CGPoint = .zero
+
+    /// How far the projection must travel before the button follows it.
+    private let finishSensorDeadband: CGFloat = 8
+
     var body: some View {
         ZStack {
             // Mounted for the AR phases only, so the session survives their transitions.
@@ -136,6 +142,15 @@ struct MissionView: View {
                     .position(finishSensorPoint(in: proxy))
             }
             .transition(.opacity)
+            // The scene reprojects every frame, and a button that drifts under
+            // the finger loses the tap: it only follows once the move is real.
+            .onAppear { finishSensorAnchor = viewModel.assembleHint.point }
+            .onChange(of: viewModel.assembleHint.point) { _, point in
+                let moved = hypot(point.x - finishSensorAnchor.x, point.y - finishSensorAnchor.y)
+                guard moved > scale(finishSensorDeadband) else { return }
+
+                finishSensorAnchor = point
+            }
         }
     }
 
@@ -143,8 +158,8 @@ struct MissionView: View {
         let frame = proxy.frame(in: .global)
         let margin = scale(80)
         let point = CGPoint(
-            x: viewModel.assembleHint.point.x - frame.minX,
-            y: viewModel.assembleHint.point.y - frame.minY - scale(80)
+            x: finishSensorAnchor.x - frame.minX,
+            y: finishSensorAnchor.y - frame.minY - scale(80)
         )
 
         return CGPoint(
@@ -190,8 +205,7 @@ struct MissionView: View {
                 onCancelCapture: viewModel.cancelCapture,
                 onDismissInspection: viewModel.dismissPartInspection,
                 onDismissAside: viewModel.dismissAside,
-                onContinue: viewModel.advanceMissionPhase,
-                onSkipToHowItWorks: viewModel.debugSkipToHowItWorks
+                onContinue: viewModel.advanceMissionPhase
             )
         case .howItWorks:
             HowItWorksOverlay(

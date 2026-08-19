@@ -145,7 +145,7 @@ private struct ToolboxSlot: View {
     /// Rides the slot's own corner, so the space still reads as the part's.
     private var assembledCheck: some View {
         Image(systemName: "checkmark")
-            .font(.system(size: scale(14), weight: .bold))
+            .font(.system(size: scale.type(14), weight: .bold))
             .foregroundStyle(Palette.textSecondary)
             .frame(width: scale(26), height: scale(26))
             .background(Circle().fill(Palette.accentDefault))
