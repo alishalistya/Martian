@@ -75,8 +75,23 @@ struct PartCaptureSystem: System {
         reading.isAligned = reading.isCloseEnough
             && reading.centerOffset <= PartConfig.captureCenterTolerance(in: viewport)
             && PartConfig.captureFillRange.contains(reading.fillRatio)
+        reading.guidance = guidance(for: reading)
 
         return reading
+    }
+
+    // Read off the same numbers the alignment test uses, so the hint can never
+    // contradict the frame: silent once matched, or while there is nothing to measure.
+    private static func guidance(for reading: PartCaptureReading) -> CaptureGuidance? {
+        guard reading.isOnScreen, !reading.isAligned else { return nil }
+
+        if !reading.isCloseEnough || reading.fillRatio < PartConfig.captureFillRange.lowerBound {
+            return .moveCloser
+        }
+        if reading.fillRatio > PartConfig.captureFillRange.upperBound {
+            return .moveBack
+        }
+        return nil
     }
 
     // The screen-space box the part's world bounds project into.

@@ -200,6 +200,7 @@ final class MissionViewModel {
         )
         // Covers `-startPhase howItWorks`, which lands here already aiming.
         scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
+        syncPlaneDetection()
     }
 
     // Clears the placed entities and restarts at calibration.
@@ -309,6 +310,7 @@ final class MissionViewModel {
 
         // The explainer aims with the same reticle; nothing else may.
         scene.setColorAimingEnabled(missionPhase == .howItWorks && howItWorksStage.isAiming)
+        syncPlaneDetection()
         if missionPhase != .howItWorks { colorSensor.clear() }
     }
 
@@ -558,6 +560,7 @@ final class MissionViewModel {
         showsGestureTips = false
         howItWorksStage = .aiming
         scene.setColorAimingEnabled(true)
+        syncPlaneDetection()
     }
 
     // Refuses any transition that does not start from the stage it expects.
@@ -567,6 +570,7 @@ final class MissionViewModel {
 
         howItWorksStage = stage
         scene.setColorAimingEnabled(stage.isAiming)
+        syncPlaneDetection()
         return true
     }
 
@@ -591,8 +595,9 @@ final class MissionViewModel {
             return
         }
 
-        // The robot is tappable from the moment it lands, in any AR phase.
-        if isRobotPlaced, scene.isRobot(at: point) {
+        // The robot is tappable from the moment it lands, in every AR phase but
+        // How It Works — its visor has no place in the explainer.
+        if isRobotPlaced, missionPhase != .howItWorks, scene.isRobot(at: point) {
             enterRobotVision()
             return
         }
@@ -618,11 +623,20 @@ final class MissionViewModel {
         session.isTrackingPlanes = false
         // Placement is done, so the reticle leaves and a second tap can't re-place.
         scene.setPlacementEnabled(false)
+        syncPlaneDetection()
         syncTapPrompt()
     }
 
     // The single point where the greeting's pulse is switched.
     private func syncTapPrompt() {
         scene.setTapPromptEnabled(wantsTapPrompt)
+    }
+
+    /// The single point where ARKit's plane detection is switched. It runs only
+    /// where the reticle raycasts — landing the robot, and aiming at a colour —
+    /// so the assembly, the longest phase, carries none of its cost.
+    private func syncPlaneDetection() {
+        let isAimingAtColor = missionPhase == .howItWorks && howItWorksStage.isAiming
+        session.setPlaneDetectionEnabled(!isRobotPlaced || isAimingAtColor)
     }
 }

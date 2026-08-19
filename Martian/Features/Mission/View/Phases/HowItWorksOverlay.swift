@@ -125,19 +125,11 @@ struct HowItWorksOverlay: View {
     }
 
     private var aimingHint: some View {
-        (
+        HintBanner(accent: accent, wraps: true) {
             Text("Point the reticle at the color you want to detect, then ")
             + Text("tap anywhere on screen").fontWeight(.bold)
             + Text(" to lock.")
-        )
-        .font(Typography.caption(scale))
-        .foregroundStyle(Palette.textPrimary)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, scale(28))
-        .padding(.vertical, scale(DesignTokens.Spacing.lg))
-        .background(Palette.backgroundOverlay, in: RoundedRectangle(cornerRadius: scale(24)))
-        .overlay(RoundedRectangle(cornerRadius: scale(24)).stroke(accent, lineWidth: scale.stroke(1)))
+        }
     }
 
     // MARK: - Explaining

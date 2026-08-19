@@ -54,13 +54,42 @@ enum MartianScene {
     /// Loads several prims in one pass, keeping each one's authored transform.
     /// The scene is the frame those transforms are written in, so prims taken
     /// out of it together still line up with one another.
+    ///
+    /// They are cloned out of a template loaded once, rather than out of a
+    /// scene read again per call — that was eleven full loads of the asset
+    /// across one mission. The template is never handed out or mutated, so each
+    /// caller sees exactly the intact scene a fresh load would have given it,
+    /// and a clone keeps the same local transform `removeFromParent()` leaves
+    /// behind. Clones share the underlying meshes and materials.
     static func loadPrims(_ prims: [String]) async -> [String: Entity] {
-        guard let scene = await loadScene() else { return [:] }
-        return detach(prims, from: scene)
+        guard let template = await template() else { return [:] }
+
+        var loaded: [String: Entity] = [:]
+        for prim in prims {
+            guard let entity = template.findEntity(named: prim) else {
+                print("MartianScene: \"\(prim)\" not found in \(name)")
+                continue
+            }
+            loaded[prim] = entity.clone(recursive: true)
+        }
+        return loaded
     }
 
-    /// The whole scene, for the callers that need what is left of it as well as
-    /// the prims they take out.
+    /// The scene kept for cloning. Held as the task rather than the result, so
+    /// callers arriving together share one load instead of racing into several.
+    private static var loading: Task<Entity?, Never>?
+
+    private static func template() async -> Entity? {
+        if let loading { return await loading.value }
+
+        let task = Task { await loadScene() }
+        loading = task
+        return await task.value
+    }
+
+    /// The whole scene, freshly loaded, for the callers that need what is left
+    /// of it as well as the prims they take out — and that prune it, which is
+    /// why they cannot be handed the shared template.
     static func loadScene() async -> Entity? {
         do {
             return try await Entity(named: name, in: martianContentBundle)
