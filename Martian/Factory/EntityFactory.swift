@@ -6,6 +6,7 @@
 //  Creation of the mission's entities, already tagged with their components.
 //
 
+import Foundation
 import RealityKit
 
 protocol EntityFactory {
@@ -16,6 +17,7 @@ protocol EntityFactory {
     func makeSensorAssembly() async -> Entity
 
     func startIdleAnimation(on robot: Entity)
+    func playSensorAttach(on robot: Entity) async -> TimeInterval
     func floatSensorCore(in assembly: Entity)
     func settleSensorCore(in assembly: Entity)
 }

@@ -6,6 +6,7 @@
 //  The app's entity factory: asset-backed, with placeholder fallbacks.
 //
 
+import Foundation
 import RealityKit
 
 struct MartianEntityFactory: EntityFactory {
@@ -31,6 +32,10 @@ struct MartianEntityFactory: EntityFactory {
 
     func startIdleAnimation(on robot: Entity) {
         RobotEntity.loopIdleAnimation(on: robot)
+    }
+
+    func playSensorAttach(on robot: Entity) async -> TimeInterval {
+        await RobotEntity.playSensorAttach(on: robot)
     }
 
     func floatSensorCore(in assembly: Entity) {

@@ -22,7 +22,7 @@ struct HowItWorksOverlay: View {
     let onNextStep: () -> Void
     let onPrevStep: () -> Void
     let onReset: () -> Void
-    let onContinue: () -> Void
+    let onAttachSensor: () -> Void
 
     @Environment(\.layoutScale) private var scale
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -72,7 +72,7 @@ struct HowItWorksOverlay: View {
                 // against a new colour as many times as the user likes.
                 HStack(spacing: scale(DesignTokens.Spacing.md)) {
                     PillButton(title: "Try another color", style: .secondary, action: onReset)
-                    PillButton(title: "Attach sensor", action: onContinue)
+                        PillButton(title: "Attach sensor", action: onAttachSensor)
                 }
                 .padding(.top, scale(DesignTokens.Spacing.xxxl))
                 .padding(.trailing, scale(DesignTokens.Spacing.xl))
@@ -184,7 +184,8 @@ struct HowItWorksOverlay: View {
             }
 
             switch stage {
-            case .aiming:
+            // Nothing to say while the robot fits the sensor: the screen is its.
+            case .aiming, .attaching:
                 EmptyView()
 
             case .surfaceLocked:

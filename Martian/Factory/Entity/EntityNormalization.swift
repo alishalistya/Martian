@@ -18,6 +18,20 @@ extension Entity {
         scale *= height / extent
     }
 
+    /// Sizes the content by one part of it, for assets carrying props that sit
+    /// far outside the subject's own bounds.
+    func scaleToHeight(_ height: Float, measuring subject: Entity, in root: Entity) {
+        let extent = subject.visualBounds(relativeTo: root).extents.y
+        guard extent > 0 else { return }
+        scale *= height / extent
+    }
+
+    func seatOnGround(measuring subject: Entity, in root: Entity) {
+        let bounds = subject.visualBounds(relativeTo: root)
+        guard bounds.extents.y > 0 else { return }
+        position.y -= bounds.min.y
+    }
+
     func scaleToWidth(_ width: Float, in root: Entity) {
         let extents = visualBounds(relativeTo: root).extents
         let widest = max(extents.x, extents.z)
