@@ -6,28 +6,23 @@
 import RealityKit
 import UIKit
 
-enum LightWaveTint {
-    case authored
-    case fixed(UIColor)
-    case reflectedReading
-}
-
+/// Where a step's light beam sits and how tall it stands.
 struct LightWaveStage {
-    var groupName: String
-    var entityName: String
-    var beamHeight: Float
-    var position: SIMD3<Float>
-    var rotationDegrees: SIMD3<Float>?
-
-    var alignsToFilter: Bool = false
+    let groupName: String
+    let entityName: String
+    let beamHeight: Float
+    let position: SIMD3<Float>
+    let alignsToFilter: Bool
 }
 
+/// Places and tints the light beam shared by steps 2 and 3.
 enum LightWaveStageFactory {
-    static var stages: [Int: LightWaveStage] = [
+    private static let stages: [Int: LightWaveStage] = [
         2: LightWaveStage(groupName: "Step2Components",
                           entityName: "LightWave",
                           beamHeight: 0.030,
-                          position: SIMD3<Float>(0, 0.020, 0)),
+                          position: SIMD3<Float>(0, 0.020, 0),
+                          alignsToFilter: false),
         3: LightWaveStage(groupName: "Step3Components",
                           entityName: "LightWaveRevised",
                           beamHeight: 0.025,
@@ -35,36 +30,21 @@ enum LightWaveStageFactory {
                           alignsToFilter: true)
     ]
 
-    static var logPlacement = true
+    private static let emissiveIntensity: Float = 5
+    private static let arrowEntityName = "Cylinder_001"
+    private static let arrowTint: UIColor = .white
 
-    static var tint: LightWaveTint = .reflectedReading
+    private static let beamSurfaceGap: Float = 0.002
+    private static let beamFilterGap: Float = 0.002
+    private static let surfaceEntityName = "surfaceSnapshot"
 
-    static var emissiveIntensity: Float = 5
-
-    static var normaliseTintBrightness = true
-
-    static var arrowEntityName = "Cylinder_001"
-    static var arrowTint: UIColor? = .white
-
-    static var removeAssetLights = true
-
-    static var flattenBeamShading = true
-
-    static var alignBeamToFilter = true
-
-    static var beamSurfaceGap: Float = 0.002
-    static var beamFilterGap: Float = 0.002
-
-    static var surfaceEntityName = "surfaceSnapshot"
-
+    /// Shows the beam for a step, tinted with the colour the user locked.
     static func apply(forStep step: Int, in scene: Entity, reading: RGBReading? = nil) {
         guard let stage = stages[step],
               let group = scene.findEntity(named: stage.groupName),
               let wave = group.descendant(named: stage.entityName) else { return }
 
-        if removeAssetLights {
-            stripLights(from: wave)
-        }
+        stripLights(from: wave)
 
         if let colour = tintColour(for: reading) {
             applyTint(colour, to: wave)
@@ -76,32 +56,15 @@ enum LightWaveStageFactory {
         wave.transform.scale *= (stage.beamHeight / before)
         wave.position = stage.position
 
-        if let degrees = stage.rotationDegrees {
-            let radians = degrees * (.pi / 180)
-            wave.orientation = simd_quatf(angle: radians.x, axis: [1, 0, 0])
-                             * simd_quatf(angle: radians.y, axis: [0, 1, 0])
-                             * simd_quatf(angle: radians.z, axis: [0, 0, 1])
-        }
-
-        let aligned = stage.alignsToFilter && alignBeam(wave, in: group)
-
-        if logPlacement {
-            let after = wave.visualBounds(relativeTo: group).extents
-            print("""
-            LightWave placement (step \(step), \(stage.entityName)):
-              height  \(before) -> \(after.y)   (target \(stage.beamHeight))
-              extents \(after)
-              position \(wave.position)
-              aligned \(aligned)
-            """)
+        if stage.alignsToFilter {
+            alignBeam(wave, in: group)
         }
     }
 
-    @discardableResult
-    private static func alignBeam(_ wave: Entity, in group: Entity) -> Bool {
-        guard alignBeamToFilter,
-              let filter = BayerFilterStepFactory.filterRestBounds,
-              let surfaceY = surfaceHeight(in: group) else { return false }
+    /// Stretches the beam to exactly span the gap between the surface and the filter.
+    private static func alignBeam(_ wave: Entity, in group: Entity) {
+        guard let filter = BayerFilterStepFactory.filterRestBounds,
+              let surfaceY = surfaceHeight(in: group) else { return }
 
         let bottom: Float
         let top: Float
@@ -114,19 +77,10 @@ enum LightWaveStageFactory {
         }
 
         let height = top - bottom
-        guard height > 0 else {
-            if logPlacement {
-                print("""
-                LightWave align skipped: no room
-                  surface Y     = \(surfaceY)
-                  filter bounds = \(filter.min.y) ... \(filter.max.y)
-                """)
-            }
-            return false
-        }
+        guard height > 0 else { return }
 
         let current = wave.visualBounds(relativeTo: group).extents.y
-        guard current > 0 else { return false }
+        guard current > 0 else { return }
 
         wave.transform.scale *= (height / current)
 
@@ -134,8 +88,6 @@ enum LightWaveStageFactory {
         let delta = (bottom + height / 2) - centre
         wave.setPosition(wave.position(relativeTo: group) + SIMD3<Float>(0, delta, 0),
                           relativeTo: group)
-
-        return true
     }
 
     private static func surfaceHeight(in group: Entity) -> Float? {
@@ -146,24 +98,21 @@ enum LightWaveStageFactory {
         return group.convert(position: .zero, from: surface).y
     }
 
+    /// The reading normalised to its brightest channel, so a dim colour still reads as itself.
     private static func tintColour(for reading: RGBReading?) -> UIColor? {
-        switch tint {
-        case .authored:
-            return nil
-        case .fixed(let colour):
-            return colour
-        case .reflectedReading:
-            guard let reading else { return nil }
-            let r = Float(reading.r), g = Float(reading.g), b = Float(reading.b)
-            let peak = max(max(r, g), b)
-            let divisor = (normaliseTintBrightness && peak > 0) ? peak : 255
-            return UIColor(red: CGFloat(r / divisor),
-                           green: CGFloat(g / divisor),
-                           blue: CGFloat(b / divisor),
-                           alpha: 1)
-        }
+        guard let reading else { return nil }
+
+        let r = Float(reading.r), g = Float(reading.g), b = Float(reading.b)
+        let peak = max(max(r, g), b)
+        let divisor = peak > 0 ? peak : 255
+
+        return UIColor(red: CGFloat(r / divisor),
+                       green: CGFloat(g / divisor),
+                       blue: CGFloat(b / divisor),
+                       alpha: 1)
     }
 
+    /// Blender lights ride along in the asset and blow out the AR scene.
     private static func stripLights(from entity: Entity) {
         entity.components.remove(PointLightComponent.self)
         entity.components.remove(SpotLightComponent.self)
@@ -173,24 +122,22 @@ enum LightWaveStageFactory {
         for child in entity.children { stripLights(from: child) }
     }
 
+    /// Paints the beam in the locked colour, leaving the arrow inside it white.
     private static func applyTint(_ colour: UIColor, to root: Entity) {
         func visit(_ entity: Entity, isArrow: Bool) {
             let arrow = isArrow || entity.name == arrowEntityName
             let entityColour = arrow ? arrowTint : colour
 
-            if let entityColour, var model = entity.components[ModelComponent.self] {
+            if var model = entity.components[ModelComponent.self] {
                 model.materials = model.materials.map { material in
                     guard var pbr = material as? PhysicallyBasedMaterial else { return material }
                     pbr.baseColor = .init(tint: entityColour)
                     pbr.emissiveColor = .init(color: entityColour)
                     pbr.emissiveIntensity = emissiveIntensity
-
-                    if flattenBeamShading {
-                        pbr.roughness = 1.0
-                        pbr.metallic = 0.0
-                        pbr.specular = 0.0
-                        pbr.clearcoat = 0.0
-                    }
+                    pbr.roughness = 1.0
+                    pbr.metallic = 0.0
+                    pbr.specular = 0.0
+                    pbr.clearcoat = 0.0
                     return pbr
                 }
                 entity.components.set(model)

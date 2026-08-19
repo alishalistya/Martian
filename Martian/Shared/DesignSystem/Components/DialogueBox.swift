@@ -252,6 +252,21 @@ struct DialogueBox: View {
     }
 
     private var card: some View {
+        // The actions go on outside `cardSurface`'s hit shape: they overhang the
+        // bottom edge, and a `contentShape` covering them would clip the part
+        // that hangs past the card away from every tap.
+        cardSurface
+            .overlay(alignment: .bottomTrailing) {
+                if showsActions {
+                    actionButtons
+                        .offset(y: scale(buttonOverhang))
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                }
+            }
+            .animation(DialogueMotion.actionsReveal, value: showsActions)
+    }
+
+    private var cardSurface: some View {
         TypedText(
             text: text,
             alignment: textAlignment,
@@ -275,14 +290,6 @@ struct DialogueBox: View {
                         .offset(y: -scale(titleOverhang))
                 }
             }
-            .overlay(alignment: .bottomTrailing) {
-                if showsActions {
-                    actionButtons
-                        .offset(y: scale(buttonOverhang))
-                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
-                }
-            }
-            .animation(DialogueMotion.actionsReveal, value: showsActions)
             // A tap anywhere on the card hurries the rest of the line along.
             // Gone once the line has landed, so a finished card takes no taps.
             .contentShape(RoundedRectangle(cornerRadius: scale(cornerRadius)))
@@ -325,8 +332,9 @@ struct DialogueBox: View {
             Image(systemName: resetSymbol)
                 .font(Typography.caption(scale).bold())
                 .foregroundStyle(Palette.textPrimary)
-                .frame(width: scale(20), height: scale(20))
-//                .padding(scale(2))
+                // Sized to the touch target rather than the glyph: at phone
+                // scale the icon alone is a 10pt square.
+                .frame(width: scale.tapTarget(), height: scale.tapTarget())
         }
         .buttonStyle(.glass)
         .tint(resetTint)

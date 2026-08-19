@@ -11,10 +11,11 @@ struct LightPathEntities {
     let incidentRays: [Entity]
 }
 
+/// Builds step 1's incident rays, one over each of the sensor's four LEDs.
 enum LightPathEntityFactory {
-    static var rayLength: Float = 0.0045
-    static var raySourceHeight: Float = 0.047
-    static var ledOffsets: [SIMD2<Float>] = [
+    private static let rayLength: Float = 0.0045
+    private static let raySourceHeight: Float = 0.047
+    private static let ledOffsets: [SIMD2<Float>] = [
         SIMD2(-0.005, -0.009),
         SIMD2(-0.005,  0.009),
         SIMD2( 0.005, -0.009),

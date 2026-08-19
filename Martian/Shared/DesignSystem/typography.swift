@@ -14,18 +14,18 @@ enum Typography {
     static let questTitleSize: CGFloat = 40
 
     static func label(_ scale: LayoutScale) -> Font {
-        .custom("SudoVar-Regular", size: scale(labelSize))
+        .custom("SudoVar-Regular", size: scale.type(labelSize))
     }
     
     static func caption(_ scale: LayoutScale) -> Font {
-        .custom("SudoVar-Regular", size: scale(captionSize))
+        .custom("SudoVar-Regular", size: scale.type(captionSize))
     }
 
     static func story(_ scale: LayoutScale) -> Font {
-        .custom("SudoVar-Regular", size: scale(storySize))
+        .custom("SudoVar-Regular", size: scale.type(storySize))
     }
 
     static func questTitle(_ scale: LayoutScale) -> Font {
-        .custom("SudoVar-Regular", size: scale(questTitleSize)).bold()
+        .custom("SudoVar-Regular", size: scale.type(questTitleSize)).bold()
     }
 }

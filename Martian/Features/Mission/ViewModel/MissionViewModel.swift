@@ -269,20 +269,6 @@ final class MissionViewModel {
         syncTapPrompt()
     }
 
-    /// Debug only: leaves the repair for the explainer, from whatever stage it
-    /// has reached. The queue is emptied first — an aside left in it would take
-    /// every tap in How It Works, including the one that locks the colour.
-    func debugSkipToHowItWorks() {
-        #if DEBUG
-        guard missionPhase == .assembly else { return }
-
-        pendingAsides = []
-        // Puts the pair back down if a card had lifted it; a no-op otherwise.
-        scene.settleSensorCore()
-        advanceMissionPhase()
-        #endif
-    }
-
     // MARK: - Robot vision
 
     // Tapping the robot shows the world through its broken colour sensor.

@@ -6,6 +6,7 @@
 import RealityKit
 import Foundation
 
+/// Runs step 3's light cycle: bars fall to the filter, then pass through it or flatten against it.
 final class BayerStepAnimator {
     private var generation = 0
     private var entities: BayerFilterStepEntities?
@@ -16,6 +17,7 @@ final class BayerStepAnimator {
 
     var isRunning: Bool { entities != nil }
 
+    /// Sizes the bars, records their rest poses and starts the loop.
     func start(_ entities: BayerFilterStepEntities, after delay: TimeInterval = 0) {
         stop()
 
@@ -93,16 +95,6 @@ final class BayerStepAnimator {
             }
         }
 
-        if BayerFilterStepFactory.hideBlockedBarsAfterSquash {
-            let squashEnd = BayerFilterStepFactory.incomingDuration + BayerFilterStepFactory.throughDuration
-            schedule(after: squashEnd, token: token) { [weak self] in
-                guard let entities = self?.entities else { return }
-                for cell in entities.blockedCells {
-                    cell.incoming.isEnabled = false
-                }
-            }
-        }
-
         let total = BayerFilterStepFactory.incomingDuration
             + BayerFilterStepFactory.throughDuration
             + BayerFilterStepFactory.holdDuration
@@ -132,6 +124,7 @@ final class BayerStepAnimator {
         entity.move(to: target, relativeTo: entity.parent, duration: duration, timingFunction: .easeInOut)
     }
 
+    /// Lines the outgoing bar up with where the incoming one ended, so the light reads as continuous.
     private func placeAtHandoff(_ cell: BayerCell, travel: Float) {
         guard let incomingBase = baseTransforms[cell.incoming.id],
               let throughBase = baseTransforms[cell.through.id] else { return }
@@ -148,11 +141,11 @@ final class BayerStepAnimator {
         cell.through.transform = handoff
     }
 
+    /// A blocked bar flattens onto the filter instead of passing through it.
     private func squash(_ entity: Entity, travel: Float, duration: TimeInterval) {
         guard let base = baseTransforms[entity.id] else { return }
 
-        let factor = max(BayerFilterStepFactory.blockedSquashFactor,
-                         BayerFilterStepFactory.minimumSquashScale)
+        let factor = BayerFilterStepFactory.blockedSquashScale
 
         var target = base
         target.translation.y -= travel

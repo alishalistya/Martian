@@ -21,7 +21,7 @@ struct AssembleHereBadge: View {
                 .overlay(Capsule().strokeBorder(Palette.accentDefault, lineWidth: scale.stroke(1)))
 
             Image(systemName: "chevron.down")
-                .font(.system(size: scale(13), weight: .bold))
+                .font(.system(size: scale.type(13), weight: .bold))
                 .foregroundStyle(Palette.accentDefault)
                 .frame(width: scale(30), height: scale(30))
                 .background(Palette.backgroundOverlay, in: Circle())

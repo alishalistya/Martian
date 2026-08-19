@@ -11,11 +11,12 @@ enum StepTimelineError: Error {
     case missingAnimation(String)
 }
 
+/// Loads the explainer scene and drives the authored timeline and step group it draws from.
 enum StepTimelineFactory {
     private static let sceneName = MartianScene.bayerFilterAnimation
     private static let stepCount = 5
 
-    static var stepComponentGroupNames: [String] {
+    private static var stepComponentGroupNames: [String] {
         (1...stepCount).map { "Step\($0)Components" }
     }
 
@@ -115,7 +116,8 @@ enum StepTimelineFactory {
         visit(root)
     }
 
-    static var hiddenEntitiesByStep: [Int: [String]] = [
+    /// Props authored into a step group that the explainer does not want on screen.
+    private static let hiddenEntitiesByStep: [Int: [String]] = [
         2: ["PlaneObject_Temp_"]
     ]
 
@@ -142,7 +144,8 @@ enum StepTimelineFactory {
         }
     }
 
-    static var stepsHidingScene: Set<Int> = [1, 5]
+    /// The steps that talk over the world rather than the sensor, and so hide the scene.
+    private static let stepsHidingScene: Set<Int> = [1, 5]
 
     static func applySceneVisibility(forStep step: Int, in scene: Entity) {
         scene.isEnabled = !stepsHidingScene.contains(step)

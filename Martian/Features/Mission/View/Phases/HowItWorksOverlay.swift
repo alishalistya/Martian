@@ -153,7 +153,7 @@ struct HowItWorksOverlay: View {
     ) -> some View {
         Button(action: withButtonTap(action)) {
             Image(systemName: systemName)
-                .font(.system(size: scale(34), weight: .semibold))
+                .font(.system(size: scale.type(34), weight: .semibold))
                 .foregroundStyle(disabled ? Color.white.opacity(0.3) : accent)
                 .frame(
                     width: max(scale(68), DesignTokens.Size.minTapTarget),
