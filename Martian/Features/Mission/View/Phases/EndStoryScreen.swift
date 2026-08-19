@@ -28,7 +28,7 @@ struct EndStoryScreen: View {
                     .ignoresSafeArea()
             }
             .contentShape(Rectangle())
-            .onTapGesture { if showsReturn { onReturnHome() } }
+            .onTapGesture { if showsReturn { withButtonTap(onReturnHome)() } }
             .accessibilityElement()
             .accessibilityLabel("Closing scene")
             .accessibilityAddTraits(showsReturn ? .isButton : [])

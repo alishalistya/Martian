@@ -9,6 +9,7 @@ import SwiftUI
 
 /// The always-on inventory: one slot per part, its outline filling in with colour
 /// as the part is collected, and dragged out again to assemble it on the board.
+/// A part that has landed keeps its colour and is checked off.
 struct ToolboxBar: View {
     let collectedParts: [PartKind]
     var assembledParts: Set<PartKind> = []
@@ -66,7 +67,7 @@ struct ToolboxBar: View {
 }
 
 /// One toolbox space: the part's dashed outline until it is found, its full-colour
-/// art after — and back to the outline once it is assembled on the board.
+/// art after — checked off, and no longer draggable, once it is on the board.
 private struct ToolboxSlot: View {
     let part: PartKind
     let isCollected: Bool
@@ -87,8 +88,11 @@ private struct ToolboxSlot: View {
     @GestureState private var dragTranslation: CGSize = .zero
     @State private var isDragging = false
 
-    // A part that has already landed on the board leaves its space behind.
-    private var isFilled: Bool { isCollected && !isAssembled }
+    // Colour marks the part as found; it keeps it after landing on the board.
+    private var isFilled: Bool { isCollected }
+
+    // Only a part still in hand can be carried out of the toolbox.
+    private var canDrag: Bool { isDraggable && isCollected && !isAssembled }
 
     var body: some View {
         RoundedRectangle(cornerRadius: scale(25), style: .continuous)
@@ -104,6 +108,12 @@ private struct ToolboxSlot: View {
             )
             .overlay(content)
             .frame(width: scale(side), height: scale(side))
+            .overlay(alignment: .topTrailing) {
+                if isAssembled {
+                    assembledCheck
+                }
+            }
+            .animation(.spring(duration: DesignTokens.Motion.standard), value: isAssembled)
             // Lifts the whole slot, so a part dragged out of it is drawn over
             // its neighbours rather than behind the ones to its right.
             .zIndex(isDragging ? 1 : 0)
@@ -128,8 +138,20 @@ private struct ToolboxSlot: View {
         }
         .padding(scale(artworkInset))
         .contentShape(Rectangle())
-        .gesture(isDraggable && isFilled ? dragGesture(for: part) : nil)
+        .gesture(canDrag ? dragGesture(for: part) : nil)
         .animation(.easeInOut(duration: DesignTokens.Motion.standard), value: isFilled)
+    }
+
+    /// Rides the slot's own corner, so the space still reads as the part's.
+    private var assembledCheck: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: scale(14), weight: .bold))
+            .foregroundStyle(Palette.textSecondary)
+            .frame(width: scale(26), height: scale(26))
+            .background(Circle().fill(Palette.accentDefault))
+            .overlay(Circle().strokeBorder(Palette.backgroundSlot, lineWidth: scale.stroke(1.5)))
+            .offset(x: scale(7), y: -scale(7))
+            .transition(.scale.combined(with: .opacity))
     }
 
     private func artwork(_ name: String) -> some View {
@@ -167,7 +189,11 @@ private struct ToolboxSlot: View {
         Color.black.ignoresSafeArea()
         VStack {
             Spacer()
-            ToolboxBar(collectedParts: [.ledLights, .photodiode], isAssemblyEnabled: true)
+            ToolboxBar(
+                collectedParts: [.ledLights, .photodiode],
+                assembledParts: [.photodiode],
+                isAssemblyEnabled: true
+            )
         }
     }
     .measureViewport()

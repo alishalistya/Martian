@@ -27,6 +27,9 @@ struct HowItWorksOverlay: View {
     @Environment(\.layoutScale) private var scale
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    /// The step card types its line out; its controls wait for it to finish.
+    @State private var stepTypingComplete = false
+
     private let accent = Palette.accentDefault
 
     /// How much bigger the reading card gets on the last step.
@@ -40,7 +43,9 @@ struct HowItWorksOverlay: View {
         stage == .surfaceLocked || (isShortViewport && showsRGBValue)
     }
 
-    private var showsDoneButton: Bool { stage == .explaining && isLastStep }
+    private var showsDoneButton: Bool {
+        stage == .explaining && isLastStep && stepTypingComplete
+    }
 
     /// On a short viewport the reading card shares the top-trailing corner with
     /// the done button, so it drops below it rather than under it.
@@ -87,6 +92,7 @@ struct HowItWorksOverlay: View {
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsZoomTip)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsRotateTip)
         .animation(.easeInOut(duration: DesignTokens.Motion.quick), value: showsRGBValue)
+        .animation(DialogueMotion.actionsReveal, value: stepTypingComplete)
     }
 
     /// The reading card, drawn larger on the last step — the values are what
@@ -138,12 +144,12 @@ struct HowItWorksOverlay: View {
 
     private var stepNavigation: some View {
         HStack {
-            navButton("chevron.left", disabled: isFirstStep, action: onPrevStep)
+            navButton("chevron.left", disabled: isFirstStep || !stepTypingComplete, action: onPrevStep)
                 .padding(.leading, scale(DesignTokens.Spacing.xl))
 
             Spacer()
 
-            navButton("chevron.right", disabled: isLastStep, action: onNextStep)
+            navButton("chevron.right", disabled: isLastStep || !stepTypingComplete, action: onNextStep)
                 .padding(.trailing, scale(DesignTokens.Spacing.xl))
         }
     }
@@ -153,7 +159,7 @@ struct HowItWorksOverlay: View {
         disabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button(action: withButtonTap(action)) {
             Image(systemName: systemName)
                 .font(.system(size: scale(34), weight: .semibold))
                 .foregroundStyle(disabled ? Color.white.opacity(0.3) : accent)
@@ -205,7 +211,8 @@ struct HowItWorksOverlay: View {
                         title: step.title,
                         description: step.description,
                         currentStep: stepNumber,
-                        totalSteps: stepCount
+                        totalSteps: stepCount,
+                        typingComplete: $stepTypingComplete
                     )
                 }
                 .padding(.horizontal, chevronClearance)

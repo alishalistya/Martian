@@ -202,14 +202,25 @@ struct DialogueBox: View {
     var resetCornerRadius: CGFloat = 24
     var onReset: (() -> Void)? = nil
 
+    /// Types the line out a character at a time; actions wait for it to finish.
+    var typesOut: Bool = true
+    var charactersPerSecond: Double = DialogueMotion.charactersPerSecond
+    /// Plays the robot's chatter for as long as the typing runs.
+    var speaksWhileTyping: Bool = true
+
     @Environment(\.layoutScale) private var scale
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    @State private var isTypingComplete = false
+    @State private var isTypingRushed = false
 
     private let titleOverhang: CGFloat = 18
     private let buttonOverhang: CGFloat = 24
 
-    /// What overhangs the card's bottom edge.
-    private var showsActions: Bool { showsNextButton || showsReset }
+    /// What overhangs the card's bottom edge — held back until the line is typed.
+    private var showsActions: Bool { hasActions && isTypingComplete }
+
+    private var hasActions: Bool { showsNextButton || showsReset }
 
     private var showsReset: Bool { onReset != nil }
 
@@ -221,7 +232,6 @@ struct DialogueBox: View {
         }
     }
 
-    /// A narrow window can't spare the full portrait, so the avatar gives way first.
     private var resolvedAvatarSize: CGFloat {
         horizontalSizeClass == .compact ? avatarSize * 0.7 : avatarSize
     }
@@ -235,16 +245,24 @@ struct DialogueBox: View {
             card
         }
         .padding(.top, showsTitle ? scale(titleOverhang) : 0)
-        .padding(.bottom, showsActions ? scale(buttonOverhang) : 0)
+        // Reserved whether or not the actions are showing yet, so revealing
+        // them does not shift the card.
+        .padding(.bottom, hasActions ? scale(buttonOverhang) : 0)
+        .dialogueEntrance()
     }
 
     private var card: some View {
-        // Through `LocalizedStringKey`, so a script can emphasise a term with
-        // markdown rather than the box needing a second text parameter.
-        Text(.init(text))
+        TypedText(
+            text: text,
+            alignment: textAlignment,
+            typesOut: typesOut,
+            charactersPerSecond: charactersPerSecond,
+            speaksWhileTyping: speaksWhileTyping,
+            isComplete: $isTypingComplete,
+            isRushed: $isTypingRushed
+        )
             .font(Typography.caption(scale))
             .foregroundStyle(Palette.textPrimary)
-            .multilineTextAlignment(textAlignment)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: frameAlignment)
             .padding(scale(30))
@@ -259,9 +277,16 @@ struct DialogueBox: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 if showsActions {
-                    actionButtons.offset(y: scale(buttonOverhang))
+                    actionButtons
+                        .offset(y: scale(buttonOverhang))
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
             }
+            .animation(DialogueMotion.actionsReveal, value: showsActions)
+            // A tap anywhere on the card hurries the rest of the line along.
+            // Gone once the line has landed, so a finished card takes no taps.
+            .contentShape(RoundedRectangle(cornerRadius: scale(cornerRadius)))
+            .gesture(isTypingComplete ? nil : TapGesture().onEnded { isTypingRushed = true })
     }
 
     private var titleBanner: some View {
@@ -296,7 +321,7 @@ struct DialogueBox: View {
     }
 
     private var resetButton: some View {
-        Button { onReset?() } label: {
+        Button(action: withButtonTap { onReset?() }) {
             Image(systemName: resetSymbol)
                 .font(Typography.caption(scale).bold())
                 .foregroundStyle(Palette.textPrimary)

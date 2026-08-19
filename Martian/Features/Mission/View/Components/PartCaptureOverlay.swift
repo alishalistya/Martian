@@ -17,8 +17,6 @@ struct PartCaptureOverlay: View {
 
     private var frameSize: CGFloat { PartConfig.captureFrameSize(in: viewport) }
 
-    // How far the outline art sits in from the match frame. Shrink it to draw the
-    // outline larger; the frame the capture is judged against does not move.
     private let outlineInset: CGFloat = 0
 
     var body: some View {
@@ -40,7 +38,6 @@ struct PartCaptureOverlay: View {
         .transition(.opacity)
     }
 
-    // The outline, with the dwell filling its border as the match holds.
     private var captureFrame: some View {
         ZStack {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.medium)
@@ -50,9 +47,7 @@ struct PartCaptureOverlay: View {
                     style: StrokeStyle(lineWidth: DesignTokens.Stroke.emphasized * 2, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-
-            // The same dashed art the toolbox slot shows, so the outline the user
-            // is filling is the one they saw waiting for this part.
+            
             Image(kind.outlineImageName)
                 .resizable()
                 .scaledToFit()

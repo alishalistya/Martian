@@ -31,6 +31,11 @@ struct MissionView: View {
 
             // Score: zero-sized views whose only job is to own a looping track for
             // exactly as long as its beat lasts.
+            if viewModel.isIdleMusicPlaying {
+                Color.clear.frame(width: 0, height: 0)
+                    .loopingSound("idle_soundtrack", fileExtension: "mp3", volume: 0.15)
+            }
+
             if viewModel.isHuntMusicPlaying {
                 Color.clear.frame(width: 0, height: 0)
                     .loopingSound("component_searching", volume: 0.1)
@@ -51,13 +56,10 @@ struct MissionView: View {
                 phaseContent
             }
 
-            #if DEBUG
-            debugPhaseSkip
-            #endif
-
             assembleHint
 
             if !viewModel.isRobotVisionActive {
+                finishSensorPrompt
                 finishSensorButton
             }
 
@@ -107,6 +109,20 @@ struct MissionView: View {
         }
     }
 
+    /// The robot's last word on the assembly, in the same card it talks in
+    /// everywhere else. Its question is answered by the button tracked to the
+    /// sensor, so the card shows no button of its own.
+    @ViewBuilder
+    private var finishSensorPrompt: some View {
+        if viewModel.isInspectingSensor {
+            DialogueBox(text: AssemblyScript.sensorComplete)
+                .padding(.horizontal, scale(DesignTokens.Spacing.xxxl))
+                .padding(.bottom, scale(DesignTokens.Spacing.xxxl))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .transition(.opacity)
+        }
+    }
+
     /// Ends the assembly, from over the sensor it finishes. The scene tracks
     /// the same anchor the badge used, so the button follows the sensor as it
     /// floats — but it is something to tap, so it is laid out *inside* the safe
@@ -116,7 +132,7 @@ struct MissionView: View {
     private var finishSensorButton: some View {
         if viewModel.isInspectingSensor, viewModel.assembleHint.isOnScreen {
             GeometryReader { proxy in
-                PillButton(title: "Finish Sensor", action: viewModel.advanceMissionPhase)
+                PillButton(title: "Let's see how it works!", action: viewModel.advanceMissionPhase)
                     .position(finishSensorPoint(in: proxy))
             }
             .transition(.opacity)
@@ -196,25 +212,6 @@ struct MissionView: View {
                 EndStoryScreen(onReturnHome: onFinished)
         }
     }
-
-    #if DEBUG
-    // Temporary: jumps past the earlier phases so How It Works is one tap away.
-    @ViewBuilder
-    private var debugPhaseSkip: some View {
-        if viewModel.missionPhase < .howItWorks, !viewModel.isRobotVisionActive {
-            CapsuleActionButton(
-                title: "Skip to How It Works",
-                systemImage: "forward.end.fill",
-                horizontalInset: DesignTokens.Spacing.md
-            ) {
-                viewModel.debugJump(to: .howItWorks)
-            }
-            .accessibilityHint("Debug control; skips the story, calibration and assembly.")
-            .padding(DesignTokens.Spacing.md)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-    }
-    #endif
 }
 
 #Preview {

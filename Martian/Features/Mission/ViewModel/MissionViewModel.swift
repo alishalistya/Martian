@@ -150,6 +150,18 @@ final class MissionViewModel {
 
     // MARK: - Score
 
+    /// The idle bed: from the first tap through the story until the hunt's own
+    /// theme takes over on the quest's Start. Runs under the rest of the story,
+    /// the landing and the greeting, and the board's introduction.
+    var isIdleMusicPlaying: Bool {
+        switch missionPhase {
+        case .story: !isStoryScenePlaying && storyPage > 0
+        case .calibration: true
+        case .assembly: assemblyStage < .searchingForParts
+        default: false
+        }
+    }
+
     /// The hunt's theme: from the quest's Start until the last part is in hand.
     /// Spans the capture and the robot's explanation card, which are the same beat.
     var isHuntMusicPlaying: Bool {
@@ -253,27 +265,13 @@ final class MissionViewModel {
         syncTapPrompt()
     }
 
-    #if DEBUG
-    /// Temporary debug jump: drops straight into `phase`, skipping the ones before it.
-    func debugJump(to phase: MissionPhase) {
-        guard phase != missionPhase else { return }
-
-        exitRobotVision()
-        missionPhase = phase
-        scene.setPlacementEnabled(phase.allowsPlacement)
-        syncTapPrompt()
-        syncSensorInspection()
-        scene.setColorAimingEnabled(phase == .howItWorks && howItWorksStage.isAiming)
-        if phase != .howItWorks { colorSensor.clear() }
-    }
-    #endif
-
     // MARK: - Robot vision
 
     // Tapping the robot shows the world through its broken colour sensor.
     func enterRobotVision() {
         guard isRobotPlaced, !isRobotVisionActive else { return }
 
+        SFX.play(.robotPulse)
         isRobotVisionActive = true
         scene.setRobotVision(robotVisionMode)
         // Order matters: the prompt is gated on the robot, so it goes off first.
@@ -354,6 +352,7 @@ final class MissionViewModel {
             scene.removePart(entity)
         }
         collectedParts.append(kind)
+        SFX.play(.componentCollected)
 
         // The part stays named while the robot explains it, so `activePart` is
         // deliberately kept — only the entity and the capture target go.
@@ -382,6 +381,7 @@ final class MissionViewModel {
         else { return false }
 
         assembledParts.insert(kind)
+        SFX.play(.componentPlaced)
         syncBoardHint()
 
         // The last chip in turns all four into the one filter they really are,
@@ -511,6 +511,7 @@ final class MissionViewModel {
         Task {
             do {
                 try await colorSensor.place(at: transform, pixelBuffer: pixelBuffer, in: arView)
+                SFX.play(.colorSensorLocked)
             } catch {
                 print("MissionViewModel: failed to place the colour sensor - \(error)")
             }
@@ -614,6 +615,7 @@ final class MissionViewModel {
         guard missionPhase.allowsPlacement, !isRobotPlaced, await scene.placeRobot() else { return }
 
         isRobotPlaced = true
+        SFX.play(.robotSpawn)
         session.isTrackingPlanes = false
         // Placement is done, so the reticle leaves and a second tap can't re-place.
         scene.setPlacementEnabled(false)

@@ -35,6 +35,13 @@ enum AssemblyScript {
     Whoaaaa!!! Can I see colors now?
     """
 
+    // The last word on the assembly: its question is answered by the button
+    // tracked to the finished sensor, so the card carries none of its own.
+    static let sensorComplete = """
+    Yay, you did it! All components are assembled and now my sensor can work perfectly!
+    Great work! Wanna see how my eyes works?
+    """
+
     static let firstPartPlaced = """
     Found one!
     Tap me to see from my view, can I see colors yet?
