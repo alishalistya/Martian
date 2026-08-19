@@ -315,7 +315,7 @@ struct DialogueBox: View {
     }
 
     private var resetButton: some View {
-        Button { onReset?() } label: {
+        Button(action: withButtonTap { onReset?() }) {
             Image(systemName: resetSymbol)
                 .font(Typography.caption(scale).bold())
                 .foregroundStyle(Palette.textPrimary)

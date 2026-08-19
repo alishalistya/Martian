@@ -37,7 +37,7 @@ struct PillButton: View {
     private let cornerRadius: CGFloat = 34
 
     var body: some View {
-        Button(action: action) {
+        Button(action: withButtonTap(action)) {
             HStack(spacing: scale(12)) {
                 Text(title)
 

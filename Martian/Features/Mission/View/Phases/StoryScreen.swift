@@ -43,7 +43,7 @@ struct StoryScreen: View {
             }
         }
         .contentShape(Rectangle())
-        .onTapGesture { if !isScenePlaying { onContinue() } }
+        .onTapGesture { if !isScenePlaying { withButtonTap(onContinue)() } }
         .accessibilityElement()
         .accessibilityLabel(isScenePlaying ? "Opening scene" : line)
         .accessibilityAddTraits(isScenePlaying ? [] : .isButton)

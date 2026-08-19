@@ -51,7 +51,7 @@ private struct PlayCircleButton: View {
     private let diameter: CGFloat = 120
 
     var body: some View {
-        Button(action: action) {
+        Button(action: withButtonTap(action)) {
             Circle()
                 .fill(Palette.backgroundSurface)
                 .overlay(Circle().stroke(Palette.accentDefault, lineWidth: scale.stroke(1)))

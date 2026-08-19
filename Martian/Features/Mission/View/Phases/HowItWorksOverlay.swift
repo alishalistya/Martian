@@ -159,7 +159,7 @@ struct HowItWorksOverlay: View {
         disabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button(action: withButtonTap(action)) {
             Image(systemName: systemName)
                 .font(.system(size: scale(34), weight: .semibold))
                 .foregroundStyle(disabled ? Color.white.opacity(0.3) : accent)

@@ -31,6 +31,11 @@ struct MissionView: View {
 
             // Score: zero-sized views whose only job is to own a looping track for
             // exactly as long as its beat lasts.
+            if viewModel.isIdleMusicPlaying {
+                Color.clear.frame(width: 0, height: 0)
+                    .loopingSound("idle_soundtrack", fileExtension: "mp3", volume: 0.15)
+            }
+
             if viewModel.isHuntMusicPlaying {
                 Color.clear.frame(width: 0, height: 0)
                     .loopingSound("component_searching", volume: 0.1)

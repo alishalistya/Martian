@@ -20,7 +20,7 @@ struct CapsuleActionButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: withButtonTap(action)) {
             styledLabel
         }
         .accessibilityLabel(title)
