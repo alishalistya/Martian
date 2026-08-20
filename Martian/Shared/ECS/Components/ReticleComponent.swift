@@ -21,4 +21,9 @@ struct ReticleComponent: Component {
 
     // Check if it can be applied on the surface
     var appliedPlacementAllowed: Bool?
+
+    // True only while a reticle that accepts walls is sitting on one.
+    var isOnVerticalSurface: Bool = false
+
+    var appliedVerticalSurface: Bool?
 }

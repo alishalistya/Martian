@@ -5,6 +5,7 @@
 //  Geometry of the placement marker.
 //
 
+import CoreGraphics
 import Foundation
 
 enum ReticleConfig {
@@ -16,4 +17,7 @@ enum ReticleConfig {
     static let dashLength: Float = 0.024
     static let dashThickness: Float = 0.008
     static let colorAimingScale: Float = 0.25
+
+    // Extra opacity for the marker while it sits on a wall.
+    static let verticalOpacityBoost: CGFloat = 0.15
 }

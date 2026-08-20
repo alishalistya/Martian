@@ -78,7 +78,7 @@ Entity tags: `ReticleComponent` (current/last-painted validity), `RobotComponent
 
 Systems (`Shared/ECS/Systems`):
 
-- `ReticleRaycastSystem` — raycasts screen centre and parks the reticle (horizontal = placeable, vertical = tracked but rejected, miss = hidden); publishes `ReticleReading`.
+- `ReticleRaycastSystem` — raycasts screen centre and parks the reticle (horizontal = placeable, vertical = tracked but rejected, miss = hidden); publishes `ReticleReading`. While `acceptsAnyAlignment` (How It Works aiming alone) it runs **one** `.any` query instead — an `.estimatedPlane` horizontal query answers on a wall too, so probing horizontal-first never sees one — takes the hit whatever its alignment, and rerolls a wall's arbitrary roll upright, so the marker and the sensor placed from the same reading both stand up. That reticle alone carries `isOnVerticalSurface`, which `ReticleAppearanceSystem` paints double-sided (an estimated wall normal can point either way) and a touch more opaque; the robot's reticle rejects walls and is unchanged.
 - `ReticleAppearanceSystem` — `.after` it; repaints only on a validity change, so raycast logic knows nothing about appearance.
 - `PartHuntSystem` — publishes the nearest part (on screen first, then least turn) as `PartGazeReading` with a signed `yawDelta`; flags highlights individually.
 - `PartCaptureSystem` — projects the target's bounds and publishes distance, `fillRatio` against `PartConfig.captureFrameSize(in:)`, centre offset, and a dwell `progress` that fills on a match and drains faster on a break.
